@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111c1b">
+  <title>Wildbound — The Verdant Reach</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Wildbound home"><span class="brand-mark">✦</span><span>WILDBOUND<small>FIELD JOURNAL · VOL. I</small></span></a>
+      <div class="world-tag"><span class="live-dot"></span><span id="zoneName">THE VERDANT REACH</span><i>✧</i><b id="waveLabel">WAVE 01 / 30</b></div>
+      <div class="header-right"><div class="currency"><span class="coin-icon">◉</span><b id="goldCount">120</b><small>GOLD</small></div><button class="sound-btn" id="soundBtn" aria-label="Toggle sound">♫</button><button class="pause-btn" id="pauseBtn">Ⅱ <span>PAUSE</span></button></div>
+    </header>
+
+    <section class="adventure" aria-label="Walking adventure">
+      <canvas id="world" aria-label="Game world. Move with WASD or arrow keys, attack with Space"></canvas>
+      <div class="scene-vignette"></div>
+      <div class="scene-topline"><div class="location"><span class="location-icon">⌖</span><div><strong id="mapTitle">MOSSGLEN WOOD</strong><small id="mapSub">WESTERN WILDS · DAY 01</small></div></div><div class="weather"><span>☀</span> CLEAR <i>·</i> 18°</div></div>
+      <div class="quest-card"><div class="quest-icon">⚔</div><div class="quest-copy"><small>ACTIVE BOUNTY</small><strong id="questText">Clear the trail</strong><span id="killProgress">Creatures defeated <b>0 / 3</b></span></div><div class="quest-mark">✦</div></div>
+      <div class="wave-card"><div class="wave-top"><span>WAVE PROGRESS</span><b id="waveNum">01 <i>/ 30</i></b></div><div class="wave-track"><span id="waveFill"></span></div><div class="wave-foot"><span id="waveDesc">The woods stir...</span><span id="enemyCount">3 HOSTILES</span></div></div>
+      <div class="player-hud"><div class="portrait"><span>❧</span><small>LV <b id="levelTag">01</b></small></div><div class="vitals"><div class="vital-label"><span>VITALITY</span><b id="hpText">100 / 100</b></div><div class="hp-track"><span id="hpFill"></span></div><div class="vital-label xp-label"><span>EXPERIENCE</span><b id="xpText">0 / 100</b></div><div class="xp-track"><span id="xpFill"></span></div></div></div>
+      <div class="boss-banner hidden" id="bossBanner"><span>☠</span><div><small>ANCIENT GUARDIAN</small><b id="bossName">THE HOLLOW STAG</b></div><strong>BOSS</strong></div>
+      <div class="center-message hidden" id="centerMessage"></div>
+      <div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE</span><i>·</i><kbd>SPACE</kbd><span>STRIKE</span></div>
+      <div class="mobile-controls"><div class="dpad"><button data-move="up">▲</button><div><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div></div><button class="attack-touch" id="attackTouch">⚔<small>STRIKE</small></button></div>
+      <button class="attack-button" id="attackButton"><span>⚔</span> STRIKE <kbd>SPACE</kbd></button>
+      <div class="scene-bottom-fade"></div>
+    </section>
+
+    <section class="inventory" aria-label="Character and inventory">
+      <div class="inventory-heading"><div><span class="eyebrow">YOUR JOURNEY</span><h1>Adventurer <em>·</em> <span id="levelTitle">Wayfarer</span></h1></div><div class="inventory-tabs"><button class="tab active" data-tab="gear">EQUIPMENT</button><button class="tab" data-tab="pack">BACKPACK <span id="bagCount">0</span></button></div><div class="power-rating"><span>✦</span><div><small>POWER RATING</small><b id="powerRating">102</b></div></div></div>
+      <div class="inventory-content" id="gearPanel">
+        <div class="gear-column left-gear"><div class="gear-slot" data-slot="weapon"><div class="slot-art weapon-art">⚔</div><div><small>MAIN HAND</small><b id="weaponName">Wayfarer’s Blade</b><span id="weaponStat">+4 damage</span></div><i class="slot-rarity rarity-common"></i></div><div class="gear-slot" data-slot="head"><div class="slot-art">♙</div><div><small>HEAD</small><b id="headName">Empty slot</b><span id="headStat">—</span></div><i class="slot-rarity"></i></div><div class="gear-slot" data-slot="hands"><div class="slot-art">♧</div><div><small>HANDS</small><b id="handsName">Empty slot</b><span id="handsStat">—</span></div><i class="slot-rarity"></i></div><div class="gear-slot" data-slot="ring"><div class="slot-art">◎</div><div><small>RING</small><b id="ringName">Empty slot</b><span id="ringStat">—</span></div><i class="slot-rarity"></i></div></div>
+        <div class="character-card"><div class="character-glow"></div><div class="character-art"><span class="char-cape"></span><span class="char-body">♟</span><span class="char-weapon">╱</span></div><div class="character-caption"><span>✦</span> THE TRAILBLAZER <span>✦</span></div><div class="char-stats"><div><small>ATK</small><b id="attackStat">12</b></div><i></i><div><small>SPD</small><b id="speedStat">8</b></div><i></i><div><small>HP</small><b id="healthStat">100</b></div></div></div>
+        <div class="gear-column right-gear"><div class="gear-slot" data-slot="chest"><div class="slot-art">⬡</div><div><small>CHEST</small><b id="chestName">Trailweave Tunic</b><span id="chestStat">+10 health</span></div><i class="slot-rarity rarity-common"></i></div><div class="gear-slot" data-slot="necklace"><div class="slot-art">◇</div><div><small>NECKLACE</small><b id="necklaceName">Empty slot</b><span id="necklaceStat">—</span></div><i class="slot-rarity"></i></div><div class="gear-slot" data-slot="earrings"><div class="slot-art">❋</div><div><small>EARRINGS</small><b id="earringsName">Empty slot</b><span id="earringsStat">—</span></div><i class="slot-rarity"></i></div><div class="gear-slot" data-slot="feet"><div class="slot-art">⌁</div><div><small>BOOTS</small><b id="feetName">Empty slot</b><span id="feetStat">—</span></div><i class="slot-rarity"></i></div></div>
+      </div>
+      <div class="inventory-content backpack hidden" id="packPanel"><div class="bag-intro"><span class="bag-icon">▤</span><div><b>Field pack</b><small>Loot you find along the trail. Equip an item to improve your build.</small></div></div><div class="bag-grid" id="bagGrid"></div></div>
+      <footer class="inventory-footer"><div class="footer-tip"><span>✧</span> <span id="tipText">A steady hand and a sharp blade will see you through.</span></div><div class="footer-right"><span>✦ THE WILD IS WAITING</span><b id="stageLabel">01 <i>/</i> 03</b></div></footer>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <div class="modal-overlay hidden" id="modal"><div class="modal-card"><div class="modal-sigil">✦</div><p class="eyebrow" id="modalEyebrow">A NEW CHAPTER</p><h2 id="modalTitle">Trail cleared</h2><p id="modalText">The path opens before you.</p><button id="modalButton">CONTINUE THE JOURNEY <span>→</span></button></div></div>
+  <script src="game.js"></script>
+</body>
+</html>
