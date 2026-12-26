@@ -9,11 +9,26 @@
     {name:'VEIL OF THE VOID', title:'VEIL OF THE VOID', label:'VEIL OF THE VOID', subtitle:'THE SUNDERED EDGE · NIGHT 09', zone:'THE SUNDERED EDGE', palette:['#201a34','#382c4d','#685074','#a37e92'], boss:'NYX, WORLD-EATER'}
   ];
   const enemyTypes = [
-    {name:'Mossling',kind:'slime',color:'#aec66d',accent:'#506a3f'}, {name:'Bramble wolf',kind:'wolf',color:'#b58658',accent:'#5c4636'},
-    {name:'Thorn wisp',kind:'wisp',color:'#a6d1a0',accent:'#547965'}, {name:'Mire crawler',kind:'bug',color:'#c5a369',accent:'#656040'},
-    {name:'Hollow bandit',kind:'hood',color:'#bd775d',accent:'#583a37'}, {name:'Gloom bat',kind:'bat',color:'#9990bd',accent:'#514862'},
-    {name:'Ashfang',kind:'wolf',color:'#d18a59',accent:'#704133'}, {name:'Cinderling',kind:'slime',color:'#ef9860',accent:'#9d4934'},
-    {name:'Veil stalker',kind:'hood',color:'#ad7da7',accent:'#40344e'}, {name:'Void wisp',kind:'wisp',color:'#db8ac8',accent:'#664060'}
+    {name:'Mossling',kind:'slime',color:'#aec66d',accent:'#506a3f'},
+    {name:'Bramble wolf',kind:'wolf',color:'#b58658',accent:'#5c4636'},
+    {name:'Thorn wisp',kind:'wisp',color:'#a6d1a0',accent:'#547965'},
+    {name:'Mire crawler',kind:'bug',color:'#c5a369',accent:'#656040'},
+    {name:'Hollow bandit',kind:'hood',color:'#bd775d',accent:'#583a37'},
+    {name:'Gloom bat',kind:'bat',color:'#9990bd',accent:'#514862'},
+    {name:'Ashfang',kind:'wolf',color:'#d18a59',accent:'#704133'},
+    {name:'Cinderling',kind:'slime',color:'#ef9860',accent:'#9d4934'},
+    {name:'Veil stalker',kind:'hood',color:'#ad7da7',accent:'#40344e'},
+    {name:'Void wisp',kind:'wisp',color:'#db8ac8',accent:'#664060'},
+    {name:'Green slime',kind:'slime',color:'#86b66a',accent:'#3d653a'},
+    {name:'Skeleton guard',kind:'skeleton',color:'#d3cfad',accent:'#77745f'},
+    {name:'Lizard man',kind:'lizard',color:'#78a76e',accent:'#3c6248'},
+    {name:'Boar man',kind:'boar',color:'#9a7458',accent:'#594237'},
+    {name:'Stone golem',kind:'golem',color:'#8e9180',accent:'#50574d'},
+    {name:'Goblin dwarf',kind:'goblin',color:'#87a95d',accent:'#49613a'},
+    {name:'Alligator man',kind:'alligator',color:'#718e62',accent:'#3e5941'},
+    {name:'Rotten zombie',kind:'zombie',color:'#73826a',accent:'#48523f'},
+    {name:'Giant insect',kind:'insect',color:'#9e8065',accent:'#514338'},
+    {name:'Chimera',kind:'chimera',color:'#b17a77',accent:'#684c55'}
   ];
   const rarityList = [
     {name:'Normal',chance:50,color:'#a9ada8',scale:1.0,class:'normal'}, {name:'Rare',chance:30,color:'#68a8ed',scale:1.5,class:'rare'},
@@ -42,14 +57,31 @@
   function setMessage(text){$('centerMessage').textContent=text;$('centerMessage').classList.remove('hidden');}
   function clearMessage(){$('centerMessage').classList.add('hidden');}
   function updateHUD(){const boss=state.wave===30;$('zoneName').textContent=map().zone;$('mapTitle').textContent=map().title;$('mapSub').textContent=map().subtitle;$('waveLabel').textContent=`WAVE ${String(state.wave).padStart(2,'0')} / 30`;$('waveNum').innerHTML=`${String(state.wave).padStart(2,'0')} <i>/ 30</i>`;$('waveFill').style.width=`${state.wave/30*100}%`;$('enemyCount').textContent=boss?'BOSS ENCOUNTER':`${Math.max(0,3-state.waveKills)} HOSTILES`;$('waveDesc').textContent=boss?'A great evil stirs…':state.wave<5?'The woods stir…':state.wave<15?'More danger ahead…':'The wild grows restless…';$('questText').textContent=boss?'Defeat the guardian':'Clear the trail';$('killProgress').innerHTML=boss?`Guardian health <b>${Math.ceil(state.enemies[0]?.hp||0)} / ${Math.ceil(state.enemies[0]?.maxHp||0)}</b>`:`Creatures defeated <b>${state.waveKills} / 3</b>`;$('levelTag').textContent=String(state.level).padStart(2,'0');$('xpText').textContent=`${state.xp} / ${state.xpNext}`;$('xpFill').style.width=`${state.xp/state.xpNext*100}%`;$('goldCount').textContent=state.gold.toLocaleString();$('stageLabel').innerHTML=`${String(state.stage+1).padStart(2,'0')} <i>/</i> 03`;$('bossBanner').classList.toggle('hidden',!boss||!state.enemies.length);$('bossName').textContent=map().boss;updateShop();}
-  function getEnemy(){const type=enemyTypes[(state.wave-1+state.stage*3)%enemyTypes.length];const boss=state.wave===30;const level=state.wave+(state.stage*30);const hp=(26+level*8)*(boss?8:1);return {type,boss,hp,maxHp:hp,damage:(3+level*1.15)*(boss?1.6:1),x:rand(.68,.88),y:rand(.43,.72),phase:rand(0,6),attack:rand(.3,1.3),hit:0,dead:false};}
-  function startWave(){if(state.ended||state.paused)return;state.kills=0;state.waveKills=0;state.enemies=[];const count=state.wave===30?1:3;for(let i=0;i<count;i++){const e=getEnemy();e.x=Math.min(.9,e.x+i*.045);state.enemies.push(e);}updateHUD();if(state.wave===30){setMessage(`${map().boss} emerges`);setTimeout(clearMessage,1600);} }
+  function getEnemy(){
+    const type=enemyTypes[(state.wave-1+state.stage*3)%enemyTypes.length];
+    const boss=state.wave===30;
+    const elite=!boss&&state.wave%10===0;
+    const level=state.wave+(state.stage*30);
+    const scale= boss?8:elite?2.35:1;
+    const hp=(26+level*8)*scale;
+    return {type,boss,elite,hp,maxHp:hp,damage:(3+level*1.15)*(boss?1.6:elite?1.55:1),x:rand(.78,.86),y:rand(.43,.72),phase:rand(0,6),attack:rand(.3,1.3),hit:0,dead:false};
+  }
+  function startWave(){
+    if(state.ended||state.paused)return;
+    state.kills=0;state.waveKills=0;state.enemies=[];
+    const e=getEnemy();state.enemies.push(e);
+    updateHUD();
+    if(state.wave===30){setMessage(`${map().boss} emerges`);setTimeout(clearMessage,1600);}
+    else if(e.elite){setMessage('Elite enemy approaches');setTimeout(clearMessage,1400);}
+  }
   function nextWave(){if(state.ended)return;if(state.wave<30){state.wave++;state.waveKills=0;startWave();return;}if(state.stage<2){state.stage++;state.wave=1;state.hp=state.maxHp;state.player.x=.49;toast(`New region discovered: ${map().zone}`);startWave();return;}state.ended=true;showModal('THE WILD REMEMBERS','The Void is quiet','You defeated Nyx and crossed all 90 waves. Your legend will outlive the trail.','PLAY AGAIN',resetGame);}
   function gainXp(amount){state.xp+=amount;while(state.xp>=state.xpNext){state.xp-=state.xpNext;state.level++;state.statPoints+=3;state.xpNext=Math.round(state.xpNext*1.28);updateStats();state.hp=Math.min(state.maxHp,state.hp+28);toast(`Level ${state.level}! +3 stat points to spend.`);} }
   function rarityRoll(){const n=Math.random()*100;let at=0;for(const r of rarityList){at+=r.chance;if(n<at)return r;}return null;}
   function maybeDrop(){const rarity=rarityRoll();if(!rarity)return;const kind=pick(itemKinds);const idx=Math.floor(Math.random()*kind.names.length);const stat=kind.stats[idx]||kind.stats[0];const base=stat==='damage'?3:stat==='hp'?12:2;const power=Math.max(1,Math.round((base+state.wave*.48+state.stage*10)*rarity.scale*rand(.82,1.22)));const item={id:Date.now()+Math.random(),name:kind.names[idx],type:kind.type,slot:kind.slot,icon:kind.icons[idx],rarity:rarity.name,color:rarity.color,rarityClass:rarity.class,statType:stat,power,stat:`+${power} ${stat==='hp'?'health':stat==='damage'?'damage':'speed'}`};state.bag.unshift(item);renderBag();toast(`${rarity.name} ${kind.type} found: ${item.name}`);if(rarity.name!=='Normal')particlesAt(state.player.x*state.sceneW,state.player.y*state.sceneH,rarity.color,18);}
   function killEnemy(e){if(e.dead)return;e.dead=true;state.gold+=Math.round((7+state.wave*1.2+state.stage*24)*(e.boss?12:1));const xp=Math.round((20+state.wave*2.1+state.stage*40)*(e.boss?8:1));gainXp(xp);maybeDrop();particlesAt(e.x*state.sceneW,e.y*state.sceneH,e.type.color,16);if(e.boss){state.enemies=state.enemies.filter(x=>x!==e);updateHUD();$('goldCount').textContent=state.gold.toLocaleString();if(state.stage===2){state.ended=true;showModal('THE WILD REMEMBERS','The Void is quiet','You defeated Nyx and crossed all 90 waves. Your legend will outlive the trail.','PLAY AGAIN',resetGame);}else showModal('GUARDIAN SLAIN','The path opens','A new region lies beyond the old road. You are restored for the journey ahead.','ENTER THE NEXT REGION',()=>{state.stage++;state.wave=1;state.hp=state.maxHp;state.player.x=.49;startWave();});return;}
-    state.waveKills++;state.kills++;state.enemies=state.enemies.filter(x=>x!==e);$('goldCount').textContent=state.gold.toLocaleString();$('killProgress').innerHTML=`Creatures defeated <b>${state.waveKills} / 3</b>`;if(state.waveKills>=3){setMessage(state.wave===29?'The guardian is near…':'Wave cleared');setTimeout(()=>{clearMessage();nextWave();},1200);}else{const n=getEnemy();n.x=rand(.7,.9);state.enemies.push(n);updateHUD();}}
+    state.waveKills++;state.kills++;state.enemies=state.enemies.filter(x=>x!==e);$('goldCount').textContent=state.gold.toLocaleString();$('killProgress').innerHTML=`Creatures defeated <b>${state.waveKills} / 3</b>`;if(state.waveKills>=3){setMessage(state.wave===29?'The guardian is near…':'Wave cleared');setTimeout(()=>{clearMessage();nextWave();},1200);}else{
+      const n=getEnemy();n.x=rand(.78,.86);n.y=rand(.43,.72);state.enemies.push(n);updateHUD();
+    }}
   function attack(){if(state.paused||state.ended)return;const target=state.enemies.find(e=>!e.dead);if(!target)return;const dist=Math.abs(target.x-state.player.x);if(dist>.16){state.player.x+=Math.sign(target.x-state.player.x)*.075;state.player.face=Math.sign(target.x-state.player.x);state.player.walk+=1;}target.hp-=state.attack*1.65;target.hit=.22;state.attackTimer=.38;particlesAt(target.x*state.sceneW,target.y*state.sceneH-10,'#f3d68c',4);if(target.hp<=0)killEnemy(target);updateHUD();}
   function useMove(dir){if(state.paused||state.ended)return;state.player.x=Math.max(.08,Math.min(.92,state.player.x+dir*.06));state.player.face=dir;state.player.walk+=1;}
   function simulate(dt){if(state.paused||state.ended)return;state.player.walk+=dt*2;state.attackTimer-=dt;state.shake=Math.max(0,state.shake-dt*8);const target=state.enemies.find(e=>!e.dead);if(target){const dx=target.x-state.player.x;state.player.face=Math.sign(dx||1);if(Math.abs(dx)>.12){target.x-=Math.sign(dx)*dt*.018;state.player.walk+=dt*1.2;}else if(state.attackTimer<=0){target.hp-=state.attack;target.hit=.2;state.attackTimer=Math.max(.48,1.08-state.speed*.025);particlesAt(target.x*state.sceneW,target.y*state.sceneH-12,'#f6df9a',3);if(target.hp<=0)killEnemy(target);}if(Math.abs(dx)<.17){target.attack-=dt;if(target.attack<=0){target.attack=rand(1.2,1.8);state.hp-=Math.max(1,Math.ceil(target.damage*(1-damageReduction()/100)));state.player.hit=.25;state.shake=1.5;if(state.hp<=0){state.hp=state.maxHp;state.gold=Math.max(0,state.gold-20);state.player.x=.49;toast('You were rescued. 20 gold lost.');}}}}
@@ -94,7 +126,15 @@
   const upgradeConfig={hp:{base:80},damage:{base:100},speed:{base:120},defense:{base:140}};
   function upgradeCost(type){return Math.round(upgradeConfig[type].base*Math.pow(1.55,state.upgrades[type]));}
   function updateShop(){if(!$('shopPanel'))return;for(const type of Object.keys(upgradeConfig)){const level=state.upgrades[type],cost=upgradeCost(type),card=document.querySelector(`[data-upgrade="${type}"]`),levelEl=$(type+'UpgradeLevel'),costEl=$(type+'UpgradeCost');if(levelEl)levelEl.textContent=`Level ${level}`;if(costEl)costEl.innerHTML=`<i>◉</i> ${cost}`;if(card)card.disabled=state.gold<cost;}$('goldCount')?.replaceChildren(document.createTextNode(state.gold.toLocaleString()));}
-  function buyUpgrade(type){const cost=upgradeCost(type);if(state.gold<cost){toast('Not enough gold');return;}state.gold-=cost;state.upgrades[type]++;if(type==='hp'){const oldMax=state.maxHp;updateStats();state.hp+=state.maxHp-oldMax;}else updateStats();$('goldCount').textContent=state.gold.toLocaleString();updateShop();toast(`${type==='damage'?'Attack damage':type==='speed'?'Attack speed':type==='defense'?'Defense':'Maximum HP'} upgraded!');}
+  function buyUpgrade(type){
+    const cost=upgradeCost(type);
+    if(state.gold<cost){toast('Not enough gold');return;}
+    state.gold-=cost;state.upgrades[type]++;
+    if(type==='hp'){const oldMax=state.maxHp;updateStats();state.hp+=state.maxHp-oldMax;}else updateStats();
+    $('goldCount').textContent=state.gold.toLocaleString();updateShop();
+    const names={hp:'Maximum HP',damage:'Attack damage',speed:'Attack speed',defense:'Defense'};
+    toast(`${names[type]} upgraded!`);
+  }
   function spendStatPoint(type){if(state.statPoints<1)return;if(type==='defense'&&damageReduction()>=90){toast('Defense is already at its 90% cap');return;}state.statPoints--;state.statAllocations[type]++;updateStats();toast(`${type==='hp'?'Vitality':type==='damage'?'Strength':type==='speed'?'Agility':'Defense'} increased!`);}
   function resetGame(){Object.assign(state,{stage:0,wave:1,kills:0,waveKills:0,level:1,xp:0,xpNext:100,statPoints:0,statAllocations:{hp:0,damage:0,speed:0,defense:0},gold:120,hp:100,maxHp:100,attack:12,speed:8,bag:[],equipment:{weapon:{name:'Wayfarer’s Blade',stat:'+4 damage',power:4,rarity:'Normal',icon:'⚔',statType:'damage'},chest:{name:'Trailweave Tunic',stat:'+10 health',power:10,rarity:'Normal',icon:'⬡',statType:'hp'}},upgrades:{hp:0,damage:0,speed:0,defense:0},enemies:[],particles:[],paused:false,ended:false,player:{x:.49,y:.61,walk:0,face:1,hit:0}});$('modal').classList.add('hidden');document.querySelectorAll('.gear-slot').forEach(s=>{s.querySelector('b').textContent=s.dataset.slot==='weapon'?'Wayfarer’s Blade':s.dataset.slot==='chest'?'Trailweave Tunic':'Empty slot';s.querySelector('span').textContent=s.dataset.slot==='weapon'?'+4 damage':s.dataset.slot==='chest'?'+10 health':'—';s.querySelector('.slot-rarity').className='slot-rarity'+(['weapon','chest'].includes(s.dataset.slot)?' rarity-common':'');});updateAppearance();updateStats();renderBag();startWave();}
   $('pauseBtn').addEventListener('click',()=>{state.paused=!state.paused;$('pauseBtn').innerHTML=state.paused?'▶ <span>RESUME</span>':'Ⅱ <span>PAUSE</span>';if(state.paused)setMessage('Adventure paused');else clearMessage();});$('attackButton').addEventListener('click',attack);$('attackTouch').addEventListener('click',attack);
