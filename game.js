@@ -1,0 +1,139 @@
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const canvas = $('#scene'), ctx = canvas.getContext('2d'), portrait = $('#portrait'), pctx = portrait.getContext('2d');
+  const STORE = 'mycelium-iron-save-v1';
+  const slotNames = ['Head','Chest','Hands','Boots','Weapon'];
+  const base = {wave:1, hp:100, level:1, xp:0, gold:120, points:0, kills:0, damage:12, speed:1, defense:0, upgrade:{hp:0,damage:0,speed:0,defense:0}, stats:{hp:0,damage:0,speed:0,defense:0}, gear:{}, bag:[], speedMode:5, tab:'inventory'};
+  let state;
+  try { state = Object.assign(structuredClone(base), JSON.parse(localStorage.getItem(STORE)||'{}')); } catch { state = structuredClone(base); }
+  state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];
+  let elapsed=0, combatClock=0, spawnClock=0, particleClock=0, last=performance.now(), toastTimer, hitPulse=0, playerHit=0, enemyHit=0, deadTimer=0, sceneTick=0;
+  let particles=[]; let currentTab = state.tab || 'inventory';
+  const palettes=[
+    {sky:'#18291f',glow:'#d6c27a',far:'#263d2d',mid:'#1a3025',ground:'#303c27',accent:'#a6ae68',fog:'#8b9b70',name:'Whispering Wilds',chapter:'CHAPTER I',sub:'THE WITCHWOOD',biome:'ANCIENT FOREST',weather:'MISTFALL · DUSK',location:'THE MOSSBOUND PATH'},
+    {sky:'#34231e',glow:'#df9b62',far:'#56342b',mid:'#39251f',ground:'#403027',accent:'#bf7554',fog:'#c18158',name:'Cinderfen Expanse',chapter:'CHAPTER II',sub:'THE ASHEN REACH',biome:'EMBER WASTES',weather:'CINDERFALL · SUNDOWN',location:'THE BLACKENED MARCH'},
+    {sky:'#182b38',glow:'#b8d5dc',far:'#294457',mid:'#1d3542',ground:'#34454c',accent:'#a5c1c2',fog:'#9dbbc2',name:'Frostfall Keep',chapter:'CHAPTER III',sub:'THE FROSTFALL KEEP',biome:'FROSTBOUND CITADEL',weather:'SNOWDRIFT · BLUE HOUR',location:'THE SHIVERING GATE'}
+  ];
+  const species=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];
+  const speciesStyle=[{body:'#d4c99d',dark:'#817a62',accent:'#ddd3ae'},{body:'#79966b',dark:'#354d3d',accent:'#a5b17a'},{body:'#9c5c43',dark:'#53362d',accent:'#d29a56'},{body:'#86a65c',dark:'#405639',accent:'#d2bd67'},{body:'#aa8060',dark:'#574435',accent:'#d2a452'}];
+  const rarityData=[['common',1],['uncommon',1.45],['rare',2.05],['epic',3.15]];
+  let enemy = makeEnemy(state.wave);
+  function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
+  function mapIndex(w=state.wave){return Math.min(2,Math.floor((w-1)/30))}
+  function localWave(w=state.wave){return (w-1)%30+1}
+  function makeEnemy(w){let map=mapIndex(w),local=localWave(w),boss=local===30,elite=!boss&&local%10===0;let kind=(Math.floor((w-1)/2)+map)%5;let names=species.slice();let name=boss?['The Root-King','Ashen Colossus','Warden of Rime'][map]:elite?['Bone Abbot','Rotting Herald','Bloodroot Brute','Cave-Crown Sneak','Anvilthane'][kind]:names[kind];let max=Math.round((22+Math.pow(w,1.22)*6)*(elite?2.45:boss?5.4:1));return{name,kind,max,hp:max,elite,boss,map,local,attack:Math.round((4+w*1.35)*(elite?1.6:boss?2.25:1)),alive:true}}
+  function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0;a.defense+=it.defense||0}return a},{damage:0,hp:0,speed:0,defense:0});let maxHp=100+state.upgrade.hp*15+state.stats.hp*10+gear.hp;return{maxHp,damage:12+state.upgrade.damage*2+state.stats.damage*2+gear.damage,speed:1+state.upgrade.speed*.08+state.stats.speed*.05+gear.speed,defense:Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+gear.defense)}}
+  function xpGoal(){return 100+(state.level-1)*35}
+  function fmt(n){return Number.isInteger(n)?n:n.toFixed(1)}
+  function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100)}
+  function slotForType(type){return slotNames.find(n=>n.toLowerCase()===type.toLowerCase())||'Weapon'}
+  function itemName(slot,rarity){const names={Head:['Cap of the Deepwood','Cinder-Crown','Snowmelt Shroomcap'],Chest:['Barkweave Hauberk','Emberguard Vest','Frostbound Carapace'],Hands:['Mossgrip Mitts','Ash-knuckle Wraps','Rimeclasp Gloves'],Boots:['Fernstalker Boots','Cinderstep Greaves','Tundra Treads'],Weapon:['Thornwake Blade','Coalheart Cleaver','Winterspore Glaive']};const pool=names[slot]||names.Weapon;return pool[Math.floor(Math.random()*pool.length)]}
+  function rollLoot(guaranteed=false){if(!guaranteed&&Math.random()>.27)return;let r=Math.random(),rarity=r<.56?0:r<.84?1:r<.97?2:3; if(enemy.boss)rarity=Math.max(2,rarity);let slot=slotNames[Math.floor(Math.random()*slotNames.length)],mult=rarityData[rarity][1],power=Math.max(1,Math.round((2+state.wave*.11)*mult));let item={id:Date.now()+Math.random(),name:itemName(slot,rarityData[rarity][0]),slot,rarity:rarityData[rarity][0],damage:slot==='Weapon'?power:Math.random()<.36?power:0,hp:slot==='Chest'||slot==='Head'?Math.round(power*2.5):0,speed:slot==='Boots'?+(power*.018).toFixed(2):0,defense:slot==='Hands'||slot==='Chest'?Math.round(power*.62):0,cap:{common:'#a45b48',uncommon:'#648052',rare:'#56798f',epic:'#80608f'}[rarityData[rarity][0]],trim:{common:'#d4b674',uncommon:'#c4d28a',rare:'#b7d6de',epic:'#e2b9e8'}[rarityData[rarity][0]],armor:{common:'#775b47',uncommon:'#566b49',rare:'#4d6270',epic:'#69516f'}[rarityData[rarity][0]],blade:{common:'#b9ad84',uncommon:'#b3c58a',rare:'#9bc8d4',epic:'#d5abe3'}[rarityData[rarity][0]]};state.bag.unshift(item);state.bag=state.bag.slice(0,20);toast(`${item.rarity.toUpperCase()} ${slot.toLowerCase()} found: ${item.name}`)}
+  function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=Math.min(calc().maxHp,state.hp+18);toast(`Level ${state.level}! +3 stat points`);$('#statPointBadge').classList.remove('badge-hidden')}}
+  function awardKill(){let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1));let xp=Math.round((24+state.wave*2.5)*(enemy.elite?1.75:enemy.boss?4:1));state.gold+=gold;state.xp+=xp;state.kills++;levelUp();rollLoot(enemy.boss||enemy.elite&&Math.random()<.5);spawnClock=.65;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
+  function allocate(stat){if(state.points<1)return;state.points--;state.stats[stat]++;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+10);updateUI();renderTab();save()}
+  function upgradeCost(stat){let baseCost={hp:50,damage:55,speed:65,defense:60}[stat];return Math.round(baseCost*Math.pow(1.55,state.upgrade[stat]))}
+  function buyUpgrade(stat){let cost=upgradeCost(stat);if(state.gold<cost){toast('Not enough gold for that upgrade.');return}state.gold-=cost;state.upgrade[stat]++;if(stat==='hp')state.hp+=15;updateUI();renderTab();save();toast(`${stat.toUpperCase()} permanently improved.`)}
+  function equipItem(id){let i=state.bag.findIndex(x=>x.id===id);if(i<0)return;let item=state.bag.splice(i,1)[0],old=state.gear[item.slot];state.gear[item.slot]=item;if(old)state.bag.unshift(old);state.hp=Math.min(calc().maxHp,state.hp);updateUI();renderTab();save();toast(`${item.name} equipped`)}
+  function sellItem(id){let i=state.bag.findIndex(x=>x.id===id);if(i<0)return;let item=state.bag.splice(i,1)[0];state.gold+=Math.round(8+state.wave*.25+(item.damage+item.defense+item.hp)*2);updateUI();renderTab();save();toast(`${item.name} sold for gold`)}
+  function updateUI(){let stats=calc(),map=palettes[mapIndex()],num=String(state.wave).padStart(2,'0');$('#mapName').textContent=map.name;$('#chapterEyebrow').innerHTML=`${map.chapter} <span>·</span> ${map.sub}`;$('#biomeText').textContent=map.biome;$('#weather').textContent=map.weather;$('#sceneLocation').textContent=map.location;$('#waveNum').textContent=num;$('.campaign-tag b').textContent=`${num} / 90`;$('#progressFill').style.width=`${Math.max(1,state.wave/90*100)}%`;document.querySelectorAll('.chapter-steps span').forEach((el,i)=>el.classList.toggle('active',i===mapIndex()));$('#rankBadge').textContent=`LV ${String(state.level).padStart(2,'0')}`;$('#hpText').textContent=Math.max(0,Math.ceil(state.hp));$('#maxHpText').textContent=stats.maxHp;$('#hpFill').style.width=`${Math.max(0,state.hp/stats.maxHp*100)}%`;$('#xpText').textContent=state.xp;$('#xpGoal').textContent=xpGoal();$('#xpFill').style.width=`${state.xp/xpGoal()*100}%`;$('#damageText').textContent=fmt(stats.damage);$('#speedText').textContent=fmt(stats.speed);$('#defenseText').textContent=`${fmt(stats.defense)}%`;$('#goldText').textContent=state.gold;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);$('#killsNum').textContent=state.kills;$('#enemyName').textContent=enemy.name;$('#enemySigil').textContent=enemy.boss?'♜':enemy.elite?'♛':['✣','♧','⚒','✤','⛏'][enemy.kind];$('#enemyHP').style.width=`${Math.max(0,enemy.hp/enemy.max*100)}%`;$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;drawPortrait();}
+  function renderTab(){const host=$('#contentPanel');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));if(currentTab==='inventory'){
+      const slotHTML=slotNames.map(s=>{let it=state.gear[s];return `<div class="slot"><div class="slot-art" style="color:${it?rarityColor(it.rarity):'#7c8979'}">${slotGlyph(s)}</div><label>${s.toUpperCase()}</label><b title="${it?it.name:'Empty slot'}">${it?it.name:'— empty —'}</b></div>`}).join('');
+      const items=state.bag.length?state.bag.map(it=>`<article class="loot-card"><div class="loot-top"><span class="rarity ${it.rarity}">${it.rarity} · ${it.slot}</span><span style="color:${rarityColor(it.rarity)}">${slotGlyph(it.slot)}</span></div><h4>${it.name}</h4><p>${itemStats(it)}</p><button data-equip="${it.id}">EQUIP</button><button data-sell="${it.id}" class="sell-btn">SELL</button></article>`).join(''):'<div class="empty-bag">Your satchel is light. The road is generous to the bold.</div>';
+      host.innerHTML=`<div class="section-heading"><div><h3>Pack & panoply</h3><p>Found relics can be equipped or sold. Each piece changes your silhouette.</p></div><span class="subtle-label">${state.bag.length} / 20 ITEMS</span></div><div class="inventory-layout"><div><div class="subtle-label" style="margin-bottom:7px">EQUIPPED GEAR</div><div class="equip-grid">${slotHTML}</div></div><div><div class="subtle-label" style="margin-bottom:7px">SATCHEL</div><div class="item-list">${items}</div></div></div>`;
+    }else if(currentTab==='stats'){
+      const definitions=[['hp','♥','Vitality','+10 maximum HP','MAX HP',calc().maxHp],['damage','⚔','Might','+2 attack power','DAMAGE',fmt(calc().damage)],['speed','⌁','Agility','+0.05 movement & attack pace','PACE',fmt(calc().speed)],['defense','⬟','Guard','+1.5% damage mitigation · capped at 90%','MITIGATION',`${fmt(calc().defense)}%`]];
+      host.innerHTML=`<div class="section-heading"><div><h3>Wayfarer attributes</h3><p>Spend earned points permanently. Each level grants three points.</p></div><span class="subtle-label">${state.points} POINT${state.points===1?'':'S'} AVAILABLE</span></div><div class="stat-grid">${definitions.map(([id,icon,title,desc,label,val])=>`<div class="stat-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><button data-allocate="${id}" ${state.points<1?'disabled':''}>ALLOCATE <span>+1</span></button></div>`).join('')}</div>`;
+    }else if(currentTab==='upgrades'){
+      const defs=[['hp','♥','Hardy cap','+15 maximum HP per rank','MAX HP',calc().maxHp],['damage','⚔','Keen edge','+2 attack damage per rank','DAMAGE',fmt(calc().damage)],['speed','⌁','Fleet foot','+0.08 combat & movement pace','PACE',fmt(calc().speed)],['defense','⬟','Ironbark','+2% damage mitigation · capped at 90%','MITIGATION',`${fmt(calc().defense)}%`]];
+      host.innerHTML=`<div class="section-heading"><div><h3>Old-growth blessings</h3><p>Permanent improvements. Prices compound by ×1.55 with every purchase.</p></div><span class="subtle-label">● ${state.gold} GOLD</span></div><div class="upgrade-grid">${defs.map(([id,icon,title,desc,label,val])=>`<div class="upgrade-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><button data-upgrade="${id}" ${state.gold<upgradeCost(id)?'disabled':''}>IMPROVE <span class="cost">● ${upgradeCost(id)}</span></button></div>`).join('')}</div>`;
+    }else{
+      const entries=[['01—30','The Witchwood','A tangled old forest where the dead borrow roots and names.'],['31—60','The Ashen Reach','Red cinders drift over a land that remembers its fires.'],['61—90','Frostfall Keep','A citadel sealed in winter. Something still guards the gate.'],['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Waves 30, 60 & 90','Chapter-ending guardians. Expect rare treasure.'],['FIELDCRAFT','A patient march','Combat is automatic. Scene speed changes the whole world.']];host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead.</p></div><span class="subtle-label">THREE CHAPTERS · NINETY WAVES</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div>`;
+    }
+  }
+  function rarityColor(r){return {common:'#a7b0a2',uncommon:'#8fc58c',rare:'#74b7cf',epic:'#c59ae0'}[r]||'#a7b0a2'}
+  function slotGlyph(s){return {Head:'◉',Chest:'▣',Hands:'✣',Boots:'⌑',Weapon:'⚔'}[s]||'◇'}
+  function itemStats(it){let a=[];if(it.damage)a.push(`+${it.damage} power`);if(it.hp)a.push(`+${it.hp} HP`);if(it.speed)a.push(`+${it.speed.toFixed(2)} pace`);if(it.defense)a.push(`+${it.defense}% guard`);return a.join(' · ')||'A curious keepsake.'}
+  function box(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+  function outline(c,x,y,w,h,color='#171c16'){c.strokeStyle=color;c.lineWidth=1;c.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.round(w)-1,Math.round(h)-1)}
+  function dot(c,x,y,color,size=2){box(c,x,y,size,size,color)}
+  function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,hit=0){
+    c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
+    const walking=Math.sin(t*7)*1.5, flash=hit>0;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
+    if(kind==='hero'){
+      const cap=head?.cap||'#be674e', capShade=head?'#6a4535':'#75413a', body=chest?.armor||'#d6c49a', bodyShade=chest?'#514c3b':'#7b765c', boot=boots?.armor||'#554437', glove=hands?.armor||'#ae8351';
+      // cast shadow
+      box(c,-20,1,39,4,'#10180f99');
+      // stride and boots
+      box(c,-13+walking,-10,10,9,boot);box(c,3-walking,-10,10,9,boot);box(c,-15+walking,-3,13,3,'#211d19');box(c,2-walking,-3,13,3,'#211d19');box(c,-12+walking,-10,7,2,boots?'#d4b77c':'#897057');box(c,4-walking,-10,7,2,boots?'#d4b77c':'#897057');
+      // stalk body, layered tunic and armor
+      box(c,-12,-35,24,27,bodyShade);box(c,-10,-34,20,24,body);box(c,-8,-31,5,16,chest?.trim||'#99885f');box(c,4,-32,7,17,bodyShade);box(c,-10,-14,20,4,bodyShade);
+      if(chest){box(c,-12,-34,5,12,chest.trim||'#c39a62');box(c,7,-34,5,12,chest.trim||'#c39a62');box(c,-2,-28,5,4,'#d7c68c');}else{box(c,-8,-28,3,3,'#c7af79');box(c,4,-24,3,3,'#b49767')}
+      // arms and articulated cuffs
+      box(c,-18,-32,7,17,bodyShade);box(c,-20,-16,9,7,glove);box(c,12,-32,7,16,body);box(c,13,-17,9,8,glove);box(c,-19,-16,7,2,hands?.trim||'#d0ad67');box(c,14,-17,7,2,hands?.trim||'#d0ad67');
+      // neck + mushroom cap silhouette
+      box(c,-5,-42,10,10,'#d3c09a');box(c,-10,-52,20,14,'#dbcba6');box(c,-15,-62,30,13,capShade);box(c,-12,-67,24,7,cap);box(c,-7,-70,14,4,cap);box(c,-20,-61,7,5,capShade);box(c,13,-61,7,5,capShade);box(c,-12,-57,24,4,head?.trim||'#e4bd70');
+      // spots / face
+      dot(c,-6,-64,head?.trim||'#e8cf8e',3);dot(c,7,-62,head?.trim||'#e8cf8e',2);dot(c,-2,-59,'#eee0bd',2);box(c,-5,-48,3,3,'#282b22');box(c,4,-48,3,3,'#282b22');box(c,-1,-43,4,2,'#94765d');
+      // headwear tells
+      if(head){box(c,-2,-76,4,7,head.trim||'#e8d095');box(c,-1,-80,2,5,head.trim||'#e8d095');}
+      // equipment-aware weapon
+      const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c';box(c,20,-28,3,20,grip);box(c,18,-41,7,17,blade);box(c,20,-46,3,6,'#eee1bc');box(c,15,-26,13,3,weapon?.trim||'#d3ae64');box(c,20,-25,3,14,grip);box(c,19,-13,5,3,'#d1b875');
+      if(flash){box(c,-20,-69,43,73,'#f8eab455')}
+    } else {
+      let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
+      box(c,-19,1,38,4,'#10180f99');
+      // common lower silhouette
+      if(kind===0){ // exposed bones
+        box(c,-10,-39,20,8,sty.dark);box(c,-8,-38,5,7,sty.body);box(c,3,-38,5,7,sty.body);box(c,-7,-31,14,9,sty.body);box(c,-12,-26,7,12,sty.dark);box(c,5,-26,7,12,sty.dark);box(c,-10,-15,7,14,sty.body);box(c,3,-15,7,14,sty.body);box(c,-13,-3,11,3,sty.dark);box(c,2,-3,11,3,sty.dark);box(c,-10,-51,20,14,sty.body);box(c,-12,-57,24,8,sty.dark);box(c,-8,-59,4,4,'#171c16');box(c,5,-59,4,4,'#171c16');box(c,-1,-54,5,3,'#583b33');
+      }else if(kind===1){ // hunched moss zombie
+        box(c,-13,-35,26,32,sty.dark);box(c,-10,-36,20,28,sty.body);box(c,-17,-33,8,21,sty.dark);box(c,10,-32,9,22,sty.body);box(c,-10,-12,8,12,'#42392e');box(c,3,-12,8,12,'#42392e');box(c,-14,-52,28,18,sty.body);box(c,-11,-59,22,9,sty.dark);box(c,-6,-50,4,3,'#e5ca74');box(c,5,-49,4,3,'#e5ca74');box(c,2,-43,8,3,'#594e3a');dot(c,-16,-31,'#afbd7c',3);dot(c,14,-21,'#c28a55',3);
+      }else if(kind===2){ // orc shoulders tusks
+        box(c,-12,-38,24,35,sty.dark);box(c,-9,-38,18,30,sty.body);box(c,-20,-40,10,17,'#66412f');box(c,10,-40,10,17,'#66412f');box(c,-12,-17,9,15,'#44332a');box(c,4,-17,9,15,'#44332a');box(c,-14,-54,28,17,sty.body);box(c,-17,-59,34,8,sty.dark);box(c,-7,-51,5,3,'#efe0a0');box(c,5,-51,5,3,'#efe0a0');box(c,-5,-44,4,8,'#e2d4b3');box(c,2,-44,4,8,'#e2d4b3');box(c,-4,-57,10,3,'#d8a95c');
+      }else if(kind===3){ // small goblin long ears
+        box(c,-9,-31,18,27,sty.dark);box(c,-7,-30,14,24,sty.body);box(c,-15,-30,8,17,sty.dark);box(c,9,-30,8,17,sty.body);box(c,-7,-13,6,12,'#4e4934');box(c,2,-13,6,12,'#4e4934');box(c,-11,-49,22,18,sty.body);box(c,-20,-49,10,5,sty.accent);box(c,10,-49,10,5,sty.accent);box(c,-5,-44,4,3,'#edda8b');box(c,4,-44,4,3,'#edda8b');box(c,-2,-38,7,2,'#4b392f');box(c,-9,-55,18,6,'#536047');
+      }else{ // armored dwarf broad and squat
+        box(c,-17,-33,34,29,sty.dark);box(c,-14,-33,28,25,sty.body);box(c,-20,-35,7,18,'#8e624c');box(c,13,-35,7,18,'#8e624c');box(c,-13,-12,10,11,'#443a32');box(c,3,-12,10,11,'#443a32');box(c,-14,-51,28,16,sty.body);box(c,-17,-56,34,7,'#78553c');box(c,-7,-48,4,3,'#e4d086');box(c,5,-48,4,3,'#e4d086');box(c,-9,-39,18,5,'#b86d43');box(c,-7,-36,15,4,'#8d5039');box(c,-17,-33,34,4,'#d2a452');
+      }
+      if(elite){box(c,-14,-64,28,6,enemy.boss?'#cfaf66':'#ba8060');box(c,-10,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,5,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,-3,-77,6,12,'#d7b76c');if(enemy.boss){box(c,-25,-72,4,20,'#d6c37c');box(c,20,-72,4,20,'#d6c37c');}}
+      if(hit>0)box(c,-23,-78,46,80,'#f4e3bf55');
+    }
+    c.restore();
+  }
+  function drawBackground(c,w,h,t,map){let pal=palettes[map];c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(.64,pal.mid);g.addColorStop(1,pal.ground);c.fillStyle=g;c.fillRect(0,0,w,h);
+    // halo / moon
+    c.globalAlpha=.7;box(c,310,24,46,46,pal.glow);box(c,318,16,30,8,pal.glow);box(c,306,32,8,28,pal.glow);c.globalAlpha=.13;box(c,294,8,78,78,pal.glow);c.globalAlpha=1;
+    // distant canopy silhouettes
+    for(let i=0;i<15;i++){let x=i*31-12+Math.sin(t*.12+i)*2,height=45+(i*29%55);box(c,x,96-height,20,height+48,pal.far);box(c,x-7,112-height,34,18,pal.far);box(c,x-4,125-height,27,15,pal.mid)}
+    // luminous trunks and leafy clumps
+    for(let i=0;i<8;i++){let x=i*59-22+Math.sin(t*.15+i)*2, y=84+(i%3)*13;box(c,x,y,9,117,pal.far);box(c,x+2,y,3,96,pal.accent+'44');box(c,x-11,y+20,29,11,pal.far);box(c,x-15,y+5,35,11,pal.mid)}
+    // ground layers
+    box(c,0,167,w,43,pal.ground);box(c,0,165,w,4,pal.accent+'66');for(let i=0;i<30;i++){let x=(i*37-(t*8)%37+w)%w, y=173+(i*17%32);box(c,x,y,2+(i%4),1,pal.accent+'88');if(i%4===0)box(c,x+4,y-4,2,4,pal.accent)}
+    // root arcs and grass silhouettes
+    for(let i=0;i<6;i++){let x=i*81-25;box(c,x,175,3,16,pal.far);box(c,x-7,184,15,3,pal.far);box(c,x+3,180,11,3,pal.far)}
+    // layers of drifting atmosphere
+    c.globalAlpha=.14;for(let i=0;i<5;i++){let x=((i*105+t*9)%(w+110))-55;box(c,x,112+i*7,95,11,pal.fog)}c.globalAlpha=1;
+    // tiny spores and motes
+    for(let i=0;i<18;i++){let x=(i*67+t*(2+i%3)*.65)%w,y=38+(i*41%117)+Math.sin(t*.8+i)*5;box(c,x,y,i%5===0?2:1,i%5===0?2:1,i%3===0?pal.glow:'#becb93')}
+    if(map===1){for(let i=0;i<11;i++){let x=(i*43+t*18)%w,y=(i*31+t*12)%150;box(c,x,y,2,2,'#e49a5e')}}if(map===2){for(let i=0;i<20;i++){let x=(i*53+t*5)%w,y=(i*37+t*8)%175;box(c,x,y,2,2,'#d7e5df')}}
+  }
+  function drawScene(){ctx.setTransform(2,0,0,2,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;groundSprite(ctx,105+walkX,177, 'hero',1.22,state.gear,sceneTick,playerHit);if(enemy.alive)groundSprite(ctx,294-walkX*.5,177,enemy.kind,1.18*bossScale,state.gear,sceneTick,enemyHit);if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',294-walkX*.5,75)}
+    for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
+  }
+  function drawPortrait(){let w=portrait.width,h=portrait.height; pctx.setTransform(1,0,0,1,0,0);let pal=palettes[mapIndex()],g=pctx.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(1,pal.mid);pctx.fillStyle=g;pctx.fillRect(0,0,w,h);for(let i=0;i<9;i++){let x=i*31-8,ht=45+(i*19%45);box(pctx,x,120-ht,15,ht+90,pal.far);box(pctx,x-7,112-ht,28,12,pal.mid)}box(pctx,0,156,w,54,pal.ground);box(pctx,0,155,w,3,pal.accent+'77');for(let i=0;i<15;i++)box(pctx,i*19%w,169+(i*11%32),3,1,pal.accent+'99');groundSprite(pctx,110,184,'hero',1.62,state.gear,sceneTick,0)}
+  function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
+  function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*stats.speed;particleClock+=sim;playerHit=Math.max(0,playerHit-sim*2.7);enemyHit=Math.max(0,enemyHit-sim*2.7);hitPulse=Math.max(0,hitPulse-sim);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
+    if(enemy.alive){if(combatClock>=Math.max(.26,.9/Math.max(.65,stats.speed))){combatClock=0;let hit=Math.max(1,Math.round(stats.damage));enemy.hp-=hit;enemyHit=.18;hitPulse=.12;floatText(`-${hit}`,292,105,'#f1d8ae');$('#combatFlash').classList.add('hit');setTimeout(()=>$('#combatFlash').classList.remove('hit'),75);if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;awardKill()}}
+      if(enemy.alive){spawnClock+=sim;if(spawnClock>=1.55){spawnClock=0;let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp-=damage;playerHit=.22;floatText(`-${damage}`,109,112,'#e68469');if(state.hp<=0){state.hp=0;deadTimer=1.35;toast('Thimblecap falls — gathering strength…')}updateUI();save()}}
+    }else if(state.wave<90){spawnClock-=sim;if(spawnClock<=0){state.wave++;enemy=makeEnemy(state.wave);combatClock=0;spawnClock=0;$('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save()}}else if(state.wave===90&&!enemy.alive){$('#waveState').textContent='CAMPAIGN CLEARED';$('#sceneCaption').textContent='Ninety waves ended. The wilds remember your name.'}
+    if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){state.gold=Math.max(0,state.gold-8);state.hp=Math.max(1,Math.round(calc().maxHp*.35));toast('Back on your feet. The road goes on.');updateUI();save()}}
+  }
+  function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
+  function resetRun(){if(!confirm('Reset the campaign to wave 1? All progress, gear and upgrades will be lost.'))return;localStorage.removeItem(STORE);state=structuredClone(base);currentTab='inventory';enemy=makeEnemy(1);particles=[];spawnClock=0;combatClock=0;deadTimer=0;updateUI();renderTab();save();toast('A fresh journey begins at ×5.')}
+  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
+  $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.allocate)allocate(b.dataset.allocate);if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade);if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sell)sellItem(Number(b.dataset.sell))});
+  $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode===5?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
+  $('#resetBtn').addEventListener('click',resetRun);
+  $('#soundBtn').addEventListener('click',()=>toast('The forest keeps its own music.'));
+  updateUI();renderTab();requestAnimationFrame(loop);
+})();
