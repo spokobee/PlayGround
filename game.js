@@ -7,7 +7,7 @@
   let state;
   try { state = Object.assign(structuredClone(base), JSON.parse(localStorage.getItem(STORE)||'{}')); } catch { state = structuredClone(base); }
   state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];
-  let elapsed=0, combatClock=0, spawnClock=0, particleClock=0, last=performance.now(), toastTimer, hitPulse=0, playerHit=0, enemyHit=0, deadTimer=0, sceneTick=0;
+  let elapsed=0, combatClock=0, spawnClock=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let particles=[]; let currentTab = state.tab || 'inventory';
   const palettes=[
     {sky:'#18291f',glow:'#d6c27a',far:'#263d2d',mid:'#1a3025',ground:'#303c27',accent:'#a6ae68',fog:'#8b9b70',name:'Whispering Wilds',chapter:'CHAPTER I',sub:'THE WITCHWOOD',biome:'ANCIENT FOREST',weather:'MISTFALL · DUSK',location:'THE MOSSBOUND PATH'},
@@ -57,9 +57,9 @@
   function box(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
   function outline(c,x,y,w,h,color='#171c16'){c.strokeStyle=color;c.lineWidth=1;c.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.round(w)-1,Math.round(h)-1)}
   function dot(c,x,y,color,size=2){box(c,x,y,size,size,color)}
-  function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,hit=0){
+  function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0){
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
-    const walking=Math.sin(t*7)*1.5, flash=hit>0;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
+    const walking=Math.sin(t*7)*1.5;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
     if(kind==='hero'){
       const cap=head?.cap||'#be674e', capShade=head?'#6a4535':'#75413a', body=chest?.armor||'#d6c49a', bodyShade=chest?'#514c3b':'#7b765c', boot=boots?.armor||'#554437', glove=hands?.armor||'#ae8351';
       // cast shadow
@@ -78,8 +78,7 @@
       // headwear tells
       if(head){box(c,-2,-76,4,7,head.trim||'#e8d095');box(c,-1,-80,2,5,head.trim||'#e8d095');}
       // equipment-aware weapon
-      const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c';box(c,20,-28,3,20,grip);box(c,18,-41,7,17,blade);box(c,20,-46,3,6,'#eee1bc');box(c,15,-26,13,3,weapon?.trim||'#d3ae64');box(c,20,-25,3,14,grip);box(c,19,-13,5,3,'#d1b875');
-      if(flash){box(c,-20,-69,43,73,'#f8eab455')}
+      const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c';c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);box(c,3,-14,3,20,grip);box(c,0,-31,9,18,blade);box(c,3,-37,3,7,'#eee1bc');box(c,-3,-12,14,3,weapon?.trim||'#d3ae64');box(c,3,5,3,9,grip);box(c,2,12,5,3,'#d1b875');c.restore();
     } else {
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
       box(c,-19,1,38,4,'#10180f99');
@@ -96,7 +95,7 @@
         box(c,-17,-33,34,29,sty.dark);box(c,-14,-33,28,25,sty.body);box(c,-20,-35,7,18,'#8e624c');box(c,13,-35,7,18,'#8e624c');box(c,-13,-12,10,11,'#443a32');box(c,3,-12,10,11,'#443a32');box(c,-14,-51,28,16,sty.body);box(c,-17,-56,34,7,'#78553c');box(c,-7,-48,4,3,'#e4d086');box(c,5,-48,4,3,'#e4d086');box(c,-9,-39,18,5,'#b86d43');box(c,-7,-36,15,4,'#8d5039');box(c,-17,-33,34,4,'#d2a452');
       }
       if(elite){box(c,-14,-64,28,6,enemy.boss?'#cfaf66':'#ba8060');box(c,-10,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,5,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,-3,-77,6,12,'#d7b76c');if(enemy.boss){box(c,-25,-72,4,20,'#d6c37c');box(c,20,-72,4,20,'#d6c37c');}}
-      if(hit>0)box(c,-23,-78,46,80,'#f4e3bf55');
+      
     }
     c.restore();
   }
@@ -117,14 +116,21 @@
     for(let i=0;i<18;i++){let x=(i*67+t*(2+i%3)*.65)%w,y=38+(i*41%117)+Math.sin(t*.8+i)*5;box(c,x,y,i%5===0?2:1,i%5===0?2:1,i%3===0?pal.glow:'#becb93')}
     if(map===1){for(let i=0;i<11;i++){let x=(i*43+t*18)%w,y=(i*31+t*12)%150;box(c,x,y,2,2,'#e49a5e')}}if(map===2){for(let i=0;i<20;i++){let x=(i*53+t*5)%w,y=(i*37+t*8)%175;box(c,x,y,2,2,'#d7e5df')}}
   }
-  function drawScene(){ctx.setTransform(2,0,0,2,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;groundSprite(ctx,105+walkX,177, 'hero',1.22,state.gear,sceneTick,playerHit);if(enemy.alive)groundSprite(ctx,294-walkX*.5,177,enemy.kind,1.18*bossScale,state.gear,sceneTick,enemyHit);if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',294-walkX*.5,75)}
+  function drawScene(){ctx.setTransform(2,0,0,2,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
+    let heroAttack=heroAttackAnim>0?1-heroAttackAnim/.34:0, enemyAttack=enemyAttackAnim>0?1-enemyAttackAnim/.32:0;
+    let heroLunge=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*15:0, enemyLunge=enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*10:0;
+    let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
+    let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
+    groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0);
+    if(enemy.alive)groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,state.gear,sceneTick);
+    if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,75)}
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
   }
   function drawPortrait(){let w=portrait.width,h=portrait.height; pctx.setTransform(1,0,0,1,0,0);let pal=palettes[mapIndex()],g=pctx.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(1,pal.mid);pctx.fillStyle=g;pctx.fillRect(0,0,w,h);for(let i=0;i<9;i++){let x=i*31-8,ht=45+(i*19%45);box(pctx,x,120-ht,15,ht+90,pal.far);box(pctx,x-7,112-ht,28,12,pal.mid)}box(pctx,0,156,w,54,pal.ground);box(pctx,0,155,w,3,pal.accent+'77');for(let i=0;i<15;i++)box(pctx,i*19%w,169+(i*11%32),3,1,pal.accent+'99');groundSprite(pctx,110,184,'hero',1.62,state.gear,sceneTick,0)}
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
-  function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*stats.speed;particleClock+=sim;playerHit=Math.max(0,playerHit-sim*2.7);enemyHit=Math.max(0,enemyHit-sim*2.7);hitPulse=Math.max(0,hitPulse-sim);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
-    if(enemy.alive){if(combatClock>=Math.max(.26,.9/Math.max(.65,stats.speed))){combatClock=0;let hit=Math.max(1,Math.round(stats.damage));enemy.hp-=hit;enemyHit=.18;hitPulse=.12;floatText(`-${hit}`,292,105,'#f1d8ae');$('#combatFlash').classList.add('hit');setTimeout(()=>$('#combatFlash').classList.remove('hit'),75);if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;awardKill()}}
-      if(enemy.alive){spawnClock+=sim;if(spawnClock>=1.55){spawnClock=0;let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp-=damage;playerHit=.22;floatText(`-${damage}`,109,112,'#e68469');if(state.hp<=0){state.hp=0;deadTimer=1.35;toast('Thimblecap falls — gathering strength…')}updateUI();save()}}
+  function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*stats.speed;particleClock+=sim;heroAttackAnim=Math.max(0,heroAttackAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
+    if(enemy.alive){if(combatClock>=Math.max(.26,.9/Math.max(.65,stats.speed))){combatClock=0;let hit=Math.max(1,Math.round(stats.damage));enemy.hp-=hit;heroAttackAnim=.34;floatText(`-${hit}`,292,105,'#f1d8ae');if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;awardKill()}}
+      if(enemy.alive){spawnClock+=sim;if(spawnClock>=1.55){spawnClock=0;let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp-=damage;enemyAttackAnim=.32;floatText(`-${damage}`,109,112,'#e68469');if(state.hp<=0){state.hp=0;deadTimer=1.35;toast('Thimblecap falls — gathering strength…')}updateUI();save()}}
     }else if(state.wave<90){spawnClock-=sim;if(spawnClock<=0){state.wave++;enemy=makeEnemy(state.wave);combatClock=0;spawnClock=0;$('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save()}}else if(state.wave===90&&!enemy.alive){$('#waveState').textContent='CAMPAIGN CLEARED';$('#sceneCaption').textContent='Ninety waves ended. The wilds remember your name.'}
     if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){state.gold=Math.max(0,state.gold-8);state.hp=Math.max(1,Math.round(calc().maxHp*.35));toast('Back on your feet. The road goes on.');updateUI();save()}}
   }
