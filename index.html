@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>CRAWL // Idle Roguelike</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root { --ink:#dce7df; --dim:#82938a; --gold:#d7bb75; --red:#dc6658; --panel:#101611; --line:#29352e; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#090d0b; color:var(--ink); font-family:"Courier New",monospace; }
+    body { background:radial-gradient(circle at 50% 40%,#182018 0,#0b100d 58%,#080b09 100%); }
+    #app { width:100%; height:100%; position:relative; }
+    canvas { display:block; width:100%; height:100%; }
+    .hud { position:absolute; inset:0; pointer-events:none; }
+    .topbar { position:absolute; top:18px; left:22px; right:22px; height:46px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .brand { text-transform:uppercase; letter-spacing:5px; font-size:15px; color:#e9eee9; text-shadow:0 2px 10px #000; }
+    .brand b { color:var(--gold); }
+    .floor { font-size:11px; letter-spacing:3px; color:var(--dim); margin-top:7px; }
+    .stats { position:absolute; top:64px; left:22px; display:flex; flex-direction:column; gap:7px; }
+    .stat { height:28px; min-width:170px; border:1px solid #334138; background:rgba(8,13,10,.88); display:flex; align-items:center; padding:0 8px; gap:8px; font-size:10px; letter-spacing:1px; }
+    .stat .icon { width:12px; height:12px; border:1px solid #66766d; transform:rotate(45deg); }
+    .stat.hp .icon { background:#b84d43; border-color:#de786d; }
+    .stat.gold .icon { background:var(--gold); border-color:#f1dea7; }
+    .bar { height:5px; flex:1; background:#26302a; overflow:hidden; }
+    .bar i { display:block; height:100%; background:#9bba82; box-shadow:0 0 8px #98b873; transition:width .18s; }
+    .stat.hp .bar i { background:#c85a4e; box-shadow:0 0 8px #b74f45; }
+    .stat.gold .bar i { background:var(--gold); box-shadow:0 0 8px #a98b4d; }
+    .value { width:48px; text-align:right; color:#cbd5ce; }
+    .side { position:absolute; right:22px; top:64px; width:190px; }
+    .panel { border:1px solid var(--line); background:rgba(10,15,12,.92); box-shadow:0 12px 35px rgba(0,0,0,.32); padding:12px; margin-bottom:8px; }
+    .panel-title { color:#8a9a90; font-size:9px; letter-spacing:2px; margin-bottom:9px; text-transform:uppercase; }
+    .enemy-card { height:64px; }
+    .enemy-name { display:flex; justify-content:space-between; font-size:11px; margin-bottom:8px; }
+    .enemy-name span:last-child { color:var(--red); }
+    .enemy-card .bar i { background:var(--red); box-shadow:0 0 8px #9d463d; }
+    .loot { min-height:82px; }
+    .loot-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+    .loot-slot { height:38px; border:1px solid #344139; background:#151c17; position:relative; display:flex; align-items:center; justify-content:center; font-size:17px; }
+    .loot-slot.empty { opacity:.38; }
+    .loot-slot.common { color:#b9c6be; } .loot-slot.rare { color:#73a4a1; border-color:#5d7774; } .loot-slot.epic { color:#ad83b3; border-color:#715b75; } .loot-slot.legendary { color:#ddb95f; border-color:#8d793f; }
+    .loot-slot small { position:absolute; right:2px; bottom:1px; font-size:7px; color:#dce4de; }
+    .actions { position:absolute; right:22px; bottom:20px; display:flex; gap:8px; pointer-events:auto; }
+    button { font-family:inherit; cursor:pointer; }
+    .action { width:52px; height:52px; border:1px solid #46544b; background:rgba(14,20,16,.94); color:#ccd8d0; box-shadow:0 8px 25px rgba(0,0,0,.4); font-size:18px; }
+    .action:hover { border-color:var(--gold); color:var(--gold); }
+    .action:active { transform:translateY(1px); }
+    .bottom-left { position:absolute; left:22px; bottom:20px; display:flex; gap:8px; pointer-events:auto; }
+    .tag { border:1px solid #303d35; background:rgba(10,15,12,.86); height:34px; padding:0 10px; display:flex; align-items:center; gap:7px; font-size:9px; color:#8fa097; }
+    .tag b { color:#dce4de; } 
+    .toast { position:absolute; left:50%; bottom:86px; transform:translateX(-50%) translateY(12px); opacity:0; border:1px solid #4b594f; background:rgba(9,13,10,.95); padding:9px 14px; font-size:10px; letter-spacing:1px; transition:.25s; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .mobile-pad { display:none; }
+    @media(max-width:700px) {
+      .topbar { top:10px; left:12px; right:12px; } .brand { font-size:12px; } .floor { font-size:8px; }
+      .stats { top:48px; left:12px; } .stat { min-width:130px; height:24px; } .value { width:38px; }
+      .side { right:12px; top:48px; width:145px; } .panel { padding:8px; } .enemy-card { height:56px; } .loot { min-height:70px; }
+      .loot-grid { grid-template-columns:repeat(4,1fr); } .loot-slot { height:32px; }
+      .bottom-left { left:12px; bottom:10px; } .tag { display:none; }
+      .actions { right:12px; bottom:10px; } .action { width:46px; height:46px; }
+      .mobile-pad { display:block; position:absolute; left:12px; bottom:12px; width:112px; height:112px; pointer-events:auto; }
+      .dpad { position:absolute; width:42px; height:42px; border:1px solid #46544b; background:rgba(14,20,16,.8); color:#9dab9f; border-radius:4px; display:flex; align-items:center; justify-content:center; }
+      #up { left:35px; top:0 } #down { left:35px; bottom:0 } #left { left:0; top:35px } #right { right:0; top:35px }
+      .actions { bottom:12px; } #pickBtn { display:none; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="topbar"><div class="brand">CRAWL <b>//</b> 01</div><div class="floor">DEPTH <span id="floor">04</span></div></div>
+    <div class="stats">
+      <div class="stat hp"><span class="icon"></span><span>HP</span><div class="bar"><i id="hpBar"></i></div><span class="value" id="hpVal">84/84</span></div>
+      <div class="stat"><span class="icon"></span><span>XP</span><div class="bar"><i id="xpBar"></i></div><span class="value" id="xpVal">62%</span></div>
+      <div class="stat gold"><span class="icon"></span><span>GOLD</span><div class="bar"><i id="goldBar"></i></div><span class="value" id="goldVal">248</span></div>
+    </div>
+    <div class="side">
+      <div class="panel enemy-card"><div class="panel-title">Target</div><div class="enemy-name"><span id="enemyName">VOID WRAITH</span><span id="enemyHpText">LV.4</span></div><div class="bar"><i id="enemyBar"></i></div></div>
+      <div class="panel loot"><div class="panel-title">Loot</div><div class="loot-grid" id="lootGrid"></div></div>
+    </div>
+    <div class="bottom-left"><div class="tag">ATK <b id="atkVal">18</b></div><div class="tag">SPD <b id="spdVal">1.2</b></div><div class="tag">CRIT <b id="critVal">12%</b></div></div>
+    <div class="actions"><button class="action" id="pickBtn" title="Pick up">◇</button><button class="action" id="dashBtn" title="Dash">↯</button><button class="action" id="pauseBtn" title="Pause">Ⅱ</button></div>
+    <div class="mobile-pad"><button class="dpad" id="up">▲</button><button class="dpad" id="down">▼</button><button class="dpad" id="left">◀</button><button class="dpad" id="right">▶</button></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
