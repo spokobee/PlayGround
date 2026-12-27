@@ -41,6 +41,7 @@
   ];
   const species=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];
   const speciesStyle=[{body:'#d4c99d',dark:'#817a62',accent:'#ddd3ae'},{body:'#79966b',dark:'#354d3d',accent:'#a5b17a'},{body:'#9c5c43',dark:'#53362d',accent:'#d29a56'},{body:'#86a65c',dark:'#405639',accent:'#d2bd67'},{body:'#aa8060',dark:'#574435',accent:'#d2a452'}];
+  const enemyPrefixes=['Ashborn','Rootbound','Cinder','Frost','Veil','Sunken','Dread','Void','Raven','Ancient','Blighted','Iron','Thorn','Skull','Moss','Crimson','Shadow','Bone','Storm','Grave'];
   const rarityData=[['common',1],['uncommon',1.45],['rare',2.05],['epic',3.15],['legendary',5.25],['mythic',8.5],['unique',13.5],['ultra secret',21]];
   let enemy = makeEnemy(state.wave);
   function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch{}}
@@ -48,7 +49,7 @@
   function chapterIndex(w=state.wave){return Math.floor((w-1)/30)}
   function mapIndex(w=state.wave){return chapterIndex(w)%palettes.length}
   function localWave(w=state.wave){return (w-1)%30+1}
-  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),boss=local===30,elite=!boss&&local%10===0;let kind=(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*(boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;return{name,kind,max,hp:max,elite,boss,map,chapter,local,attack:Math.round(attackBase*(boss?2.75:elite?1.95:1.15)),alive:true}}
+  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),boss=local===30,elite=!boss&&local%10===0;let kind=(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*(boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];return{name,kind,variant,prefix,max,hp:max,elite,boss,map,chapter,local,attack:Math.round(attackBase*(boss?2.75:elite?1.95:1.15)),alive:true}}
   function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0;a.defense+=it.defense||0}return a},{damage:0,hp:0,speed:0,defense:0});let cls=classes[state.class]||{hp:1,damage:1,speed:1,defense:0};let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+gear.hp)*cls.hp);return{maxHp,damage:(12+state.upgrade.damage*2+state.stats.damage*2+gear.damage)*cls.damage,speed:(1+state.upgrade.speed*.08+state.stats.speed*.05+gear.speed)*cls.speed,defense:Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+gear.defense+cls.defense)}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
   function advancementLevel(){return [20,40,60].find(level=>state.level>=level&&!state.advances[level])||null}
@@ -230,6 +231,16 @@
       c.restore();
     } else {
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
+      const variant=enemy.variant||((state.wave-1)%100)+1;
+      const cycle=Math.floor((state.wave-1)/100);
+      const powerTier=Math.min(4,Math.floor((state.wave-1)/100));
+      const aura=elite?'#cfaa70':cycle>=2?'#b77b83':'#6f7d64';
+      const mark=(variant*13+kind*7)%5;
+      const armor=elite||cycle>=1 ? '#657066' : sty.dark;
+      const trim=variant%10===0?'#f1d68c':variant%3===0?'#b6d1a0':sty.accent;
+      // Every wave has a deterministic variant identity, while high cycles add an escalating form.
+      c.globalAlpha=.08+Math.min(.16,powerTier*.035);
+      box(c,-25,-68,50,67,aura);c.globalAlpha=1;
       box(c,-19,1,38,4,'#10180f99');
       // common lower silhouette
       if(kind===0){ // exposed bones
@@ -242,6 +253,30 @@
         box(c,-9,-31,18,27,sty.dark);box(c,-7,-30,14,24,sty.body);box(c,-15,-30,8,17,sty.dark);box(c,9,-30,8,17,sty.body);box(c,-7,-13,6,12,'#4e4934');box(c,2,-13,6,12,'#4e4934');box(c,-11,-49,22,18,sty.body);box(c,-20,-49,10,5,sty.accent);box(c,10,-49,10,5,sty.accent);box(c,-5,-44,4,3,'#edda8b');box(c,4,-44,4,3,'#edda8b');box(c,-2,-38,7,2,'#4b392f');box(c,-9,-55,18,6,'#536047');
       }else{ // armored dwarf broad and squat
         box(c,-17,-33,34,29,sty.dark);box(c,-14,-33,28,25,sty.body);box(c,-20,-35,7,18,'#8e624c');box(c,13,-35,7,18,'#8e624c');box(c,-13,-12,10,11,'#443a32');box(c,3,-12,10,11,'#443a32');box(c,-14,-51,28,16,sty.body);box(c,-17,-56,34,7,'#78553c');box(c,-7,-48,4,3,'#e4d086');box(c,5,-48,4,3,'#e4d086');box(c,-9,-39,18,5,'#b86d43');box(c,-7,-36,15,4,'#8d5039');box(c,-17,-33,34,4,'#d2a452');
+      }
+      // variant armor plates and markings
+      box(c,-16,-36,32,5,armor);box(c,-13,-31,26,4,trim);
+      if(mark===0){dot(c,-7,-47,trim,3);dot(c,5,-47,trim,3)}
+      if(mark===1){box(c,-2,-62,4,9,trim);box(c,-8,-57,16,3,trim)}
+      if(mark===2){box(c,-16,-44,5,12,trim);box(c,11,-44,5,12,trim)}
+      if(mark===3){box(c,-4,-54,8,3,'#ece0af');dot(c,-8,-39,trim,2);dot(c,8,-39,trim,2)}
+      if(mark===4){box(c,-10,-64,20,3,armor);box(c,-6,-69,12,4,trim)}
+      // horns, antlers, helms and masks rotate with the variant
+      if(variant%4===0){box(c,-17,-58,5,10,trim);box(c,12,-58,5,10,trim);box(c,-21,-62,7,4,trim);box(c,14,-62,7,4,trim)}
+      if(variant%7===0){box(c,-13,-67,26,5,armor);box(c,-8,-73,16,7,trim)}
+      if(variant%11===0){box(c,-5,-82,10,10,trim);box(c,-9,-85,18,4,trim);dot(c,-2,-78,aura,2);dot(c,5,-78,aura,2)}
+      if(powerTier>=1){box(c,-22,-43,7,13,armor);box(c,15,-43,7,13,armor);box(c,-21,-46,9,4,trim);box(c,12,-46,9,4,trim)}
+      if(powerTier>=2){box(c,-26,-51,8,15,armor);box(c,18,-51,8,15,armor);dot(c,-27,-56,aura,3);dot(c,27,-56,aura,3)}
+      if(powerTier>=3){c.strokeStyle=aura;c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.moveTo(-20,-66);c.lineTo(-28,-79);c.lineTo(-31,-94);c.moveTo(20,-66);c.lineTo(28,-79);c.lineTo(31,-94);c.stroke();c.globalAlpha=1}
+      if(powerTier>=4){box(c,-10,-96,20,4,aura);box(c,-6,-103,12,8,aura);box(c,-11,-106,4,10,aura);box(c,7,-106,4,10,aura)}
+      // variant weapon: cleaver, staff, spear, claws or paired blades
+      if(elite||powerTier>=2){
+        const weaponKind=(variant+kind)%5;
+        if(weaponKind===0){box(c,14,-35,4,31,trim);box(c,11,-50,10,18,armor);box(c,9,-55,14,7,trim)}
+        else if(weaponKind===1){box(c,-18,-48,3,37,trim);box(c,-22,-58,11,12,armor);dot(c,-18,-64,aura,4)}
+        else if(weaponKind===2){box(c,17,-15,3,31,trim);box(c,13,-40,11,28,armor);box(c,15,-43,7,6,trim)}
+        else if(weaponKind===3){box(c,-20,-18,5,20,trim);box(c,14,-18,5,20,trim);box(c,-23,-25,10,7,armor);box(c,13,-25,10,7,armor)}
+        else{box(c,15,-47,3,39,trim);box(c,12,-56,9,12,aura)}
       }
       if(elite){box(c,-14,-64,28,6,enemy.boss?'#cfaf66':'#ba8060');box(c,-10,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,5,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,-3,-77,6,12,'#d7b76c');if(enemy.boss){box(c,-25,-72,4,20,'#d6c37c');box(c,20,-72,4,20,'#d6c37c');}}
       
@@ -265,7 +300,7 @@
     for(let i=0;i<18;i++){let x=(i*67+t*(2+i%3)*.65)%w,y=38+(i*41%117)+Math.sin(t*.8+i)*5;box(c,x,y,i%5===0?2:1,i%5===0?2:1,i%3===0?pal.glow:'#becb93')}
     if(map===1){for(let i=0;i<11;i++){let x=(i*43+t*18)%w,y=(i*31+t*12)%150;box(c,x,y,2,2,'#e49a5e')}}if(map===2){for(let i=0;i<20;i++){let x=(i*53+t*5)%w,y=(i*37+t*8)%175;box(c,x,y,2,2,'#d7e5df')}}
   }
-  function drawScene(){ctx.setTransform(2,0,0,2,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
+  function drawScene(){ctx.setTransform(2,0,0,2,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;bossScale*=1+Math.min(.24,Math.floor((state.wave-1)/100)*.06);let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
     let heroAttack=heroAttackAnim>0?1-heroAttackAnim/.34:0, enemyAttack=enemyAttackAnim>0?1-enemyAttackAnim/.32:0;
     let heroLunge=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*15:0, enemyLunge=enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*10:0;
     let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
