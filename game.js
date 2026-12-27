@@ -128,7 +128,8 @@
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
     const walking=Math.sin(t*7)*1.5;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
     if(kind==='hero'){
-      const costume={warrior:{cap:'#9c493e',shade:'#552e2c',body:'#768895',bodyShade:'#394851',boot:'#393b3b',glove:'#a7654f',trim:'#e0b86a'},mage:{cap:'#64528c',shade:'#392f5b',body:'#536b91',bodyShade:'#303950',boot:'#343448',glove:'#8976b1',trim:'#d4c0ed'},archer:{cap:'#587748',shade:'#344a32',body:'#74824c',bodyShade:'#424d32',boot:'#3a4430',glove:'#8a7046',trim:'#d4c77c'},assassin:{cap:'#4c4058',shade:'#292733',body:'#51475d',bodyShade:'#302d39',boot:'#292832',glove:'#755d77',trim:'#bc8ac5'}}[state.class]||{cap:'#be674e',shade:'#75413a',body:'#d6c49a',bodyShade:'#7b765c',boot:'#554437',glove:'#ae8351',trim:'#d4bd79'};
+      const weaponRoot=classes[state.class]?.root||state.class;
+      const costume={warrior:{cap:'#9c493e',shade:'#552e2c',body:'#768895',bodyShade:'#394851',boot:'#393b3b',glove:'#a7654f',trim:'#e0b86a'},mage:{cap:'#64528c',shade:'#392f5b',body:'#536b91',bodyShade:'#303950',boot:'#343448',glove:'#8976b1',trim:'#d4c0ed'},archer:{cap:'#587748',shade:'#344a32',body:'#74824c',bodyShade:'#424d32',boot:'#3a4430',glove:'#8a7046',trim:'#d4c77c'},assassin:{cap:'#4c4058',shade:'#292733',body:'#51475d',bodyShade:'#302d39',boot:'#292832',glove:'#755d77',trim:'#bc8ac5'}}[weaponRoot]||{cap:'#be674e',shade:'#75413a',body:'#d6c49a',bodyShade:'#7b765c',boot:'#554437',glove:'#ae8351',trim:'#d4bd79'};
       const cap=head?.cap||costume.cap, capShade=head?'#6a4535':costume.shade, body=chest?.armor||costume.body, bodyShade=chest?'#514c3b':costume.bodyShade, boot=boots?.armor||costume.boot, glove=hands?.armor||costume.glove;
       // cast shadow
       box(c,-20,1,39,4,'#10180f99');
@@ -149,19 +150,32 @@
       const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c', gem=weapon?.trim||costume.trim;
       c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
       box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
-      if(['mage','paladin','cleric','druid','shaman','warlock','magus'].includes(state.class)){
+      const weaponClass=classes[state.class]?.root||state.class;
+      if(['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
         // focused staff
         box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
         box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
-      }else if(['archer','ranger','sniper','hunter','warden','bard'].includes(state.class)){
-        // curved bow and taut string
+      }else if(['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass)){
+        // curved bow held beside the hero
         c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(-2,-58);c.quadraticCurveTo(18,-42,-2,-18);c.stroke();
         c.strokeStyle=gem;c.lineWidth=.8;c.beginPath();c.moveTo(-2,-58);c.lineTo(7,-38);c.lineTo(-2,-18);c.stroke();
-        box(c,-2,-41,5,9,grip);box(c,6,-40,18,2,blade);box(c,22,-43,3,8,blade);box(c,23,-41,2,4,'#e9ddb5');
-      }else if(['assassin','rogue','shadow','ninja','stalker','blademaster'].includes(state.class)){
-        // paired daggers
-        box(c,3,-17,3,31,grip);box(c,0,-34,9,18,blade);box(c,-3,-16,15,3,gem);
-        c.save();c.translate(-15,-5);c.rotate(-.7);box(c,3,-17,3,31,grip);box(c,0,-34,9,18,blade);box(c,-3,-16,15,3,gem);c.restore();
+        box(c,-2,-43,5,10,grip);
+        // Nocked arrow on idle; shoot it forward with the attack timing
+        if(swing>0){
+          const launch=Math.max(0,Math.min(1,swing));
+          const arrowX=12+launch*92;
+          box(c,arrowX,-40,22,2,blade);box(c,arrowX+20,-42,5,6,gem);
+          box(c,arrowX-3,-43,4,3,grip);
+          box(c,arrowX-5,-45,3,2,grip);box(c,arrowX-5,-39,3,2,grip);
+        }else{
+          box(c,6,-40,18,2,blade);box(c,22,-43,3,8,blade);box(c,23,-41,2,4,'#e9ddb5');
+        }
+      }else if(['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
+        // paired daggers, one in each hand
+        c.save();c.translate(-36,-1);c.rotate(.12);
+        box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
+        c.save();c.translate(0,-1);c.rotate(-.12);
+        box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
       }else{
         // sword for warrior and other frontline classes
         box(c,3,-14,3,20,grip);box(c,0,-31,9,18,blade);box(c,3,-37,3,7,'#eee1bc');box(c,-3,-12,14,3,gem);box(c,3,5,3,9,grip);box(c,2,12,5,3,'#d1b875');
