@@ -483,7 +483,7 @@
   function drawPortrait(){let w=portrait.width,h=portrait.height; pctx.setTransform(1,0,0,1,0,0);let pal=palettes[mapIndex()],g=pctx.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(1,pal.mid);pctx.fillStyle=g;pctx.fillRect(0,0,w,h);for(let i=0;i<9;i++){let x=i*31-8,ht=45+(i*19%45);box(pctx,x,120-ht,15,ht+90,pal.far);box(pctx,x-7,112-ht,28,12,pal.mid)}box(pctx,0,156,w,54,pal.ground);box(pctx,0,155,w,3,pal.accent+'77');for(let i=0;i<15;i++)box(pctx,i*19%w,169+(i*11%32),3,1,pal.accent+'99');groundSprite(pctx,110,184,'hero',1.62,state.gear,sceneTick,0)}
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*Math.min(1.35,stats.speed);particleClock+=sim;heroAttackAnim=Math.max(0,heroAttackAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
-    if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){const rewind=Math.max(1,Math.floor(state.wave*.5));state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;
+    if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){const rewind=Math.max(1,Math.floor(state.highestWave*.5));state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;
       state.hp=0;
       const fullVitality=calc().maxHp;
       state.hp=fullVitality;
