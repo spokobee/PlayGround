@@ -15,6 +15,9 @@
   state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];if(state.class!==null&&!classes[state.class])state.class=null;if(state.level<10&&state.tab==='class')state.tab='inventory';
   let elapsed=0, combatClock=0, spawnClock=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let particles=[]; let currentTab = state.tab || 'inventory';
+  // Never retain zero vitality across a reload. Remove a stale death state too.
+  state.hp = Math.max(0, Number(state.hp) || 0);
+  if(state.hp<=0) deadTimer=1.35;
   const palettes=[
     {sky:'#18291f',glow:'#d6c27a',far:'#263d2d',mid:'#1a3025',ground:'#303c27',accent:'#a6ae68',fog:'#8b9b70',name:'Whispering Wilds',chapter:'CHAPTER I',sub:'THE WITCHWOOD',biome:'ANCIENT FOREST',weather:'MISTFALL · DUSK',location:'THE MOSSBOUND PATH'},
     {sky:'#34231e',glow:'#df9b62',far:'#56342b',mid:'#39251f',ground:'#403027',accent:'#bf7554',fog:'#c18158',name:'Cinderfen Expanse',chapter:'CHAPTER II',sub:'THE ASHEN REACH',biome:'EMBER WASTES',weather:'CINDERFALL · SUNDOWN',location:'THE BLACKENED MARCH'},
@@ -147,7 +150,11 @@
   function drawPortrait(){let w=portrait.width,h=portrait.height; pctx.setTransform(1,0,0,1,0,0);let pal=palettes[mapIndex()],g=pctx.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(1,pal.mid);pctx.fillStyle=g;pctx.fillRect(0,0,w,h);for(let i=0;i<9;i++){let x=i*31-8,ht=45+(i*19%45);box(pctx,x,120-ht,15,ht+90,pal.far);box(pctx,x-7,112-ht,28,12,pal.mid)}box(pctx,0,156,w,54,pal.ground);box(pctx,0,155,w,3,pal.accent+'77');for(let i=0;i<15;i++)box(pctx,i*19%w,169+(i*11%32),3,1,pal.accent+'99');groundSprite(pctx,110,184,'hero',1.62,state.gear,sceneTick,0)}
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*stats.speed;particleClock+=sim;heroAttackAnim=Math.max(0,heroAttackAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
-    if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){state.gold=Math.max(0,state.gold-8);state.wave=mapStart(state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;state.hp=calc().maxHp;$('#sceneCaption').textContent='At the map’s first step, you rise and try again.';toast(`Back at the beginning of ${palettes[mapIndex()].sub}.`);updateUI();save()}return}
+    if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){state.gold=Math.max(0,state.gold-8);state.wave=mapStart(state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;
+      state.hp=0;
+      const fullVitality=calc().maxHp;
+      state.hp=fullVitality;
+      $('#sceneCaption').textContent='At the map’s first step, you rise and try again.';toast(`Back at the beginning of ${palettes[mapIndex()].sub}. Vitality restored: ${fullVitality}/${fullVitality}.`);updateUI();save()}return}
     if(enemy.alive){if(combatClock>=Math.max(.26,.9/Math.max(.65,stats.speed))){combatClock=0;let hit=Math.max(1,Math.round(stats.damage));enemy.hp-=hit;updateEnemyHP();heroAttackAnim=.34;floatText(`-${hit}`,292,105,'#f1d8ae');if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;awardKill()}}
       if(enemy.alive){spawnClock+=sim;if(spawnClock>=1.55){spawnClock=0;let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp-=damage;enemyAttackAnim=.32;floatText(`-${damage}`,109,112,'#e68469');if(state.hp<=0){state.hp=0;deadTimer=1.35;toast('Thimblecap falls — gathering strength…')}updateUI();save()}}
     }else{spawnClock-=sim;if(spawnClock<=0){state.wave++;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;$('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save()}}
