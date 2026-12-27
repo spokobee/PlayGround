@@ -30,3 +30,10 @@
 /* Keep inventory art anchored to the card corner, independent of title width. */
 .item-grid .loot-top{position:relative;justify-content:flex-start;padding-right:24px}
 .item-grid .loot-top .gear-sprite{position:absolute;right:0;top:0;margin:0}
+
+/* Make rarity readable at a glance in both the satchel and equipped slots. */
+.item-grid .loot-card{border-color:color-mix(in srgb,var(--rarity-color) 48%,#3e4a3d);box-shadow:inset 2px 0 var(--rarity-color)}
+.rarity-badge{display:block;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 4px;border:1px solid var(--rarity-color);border-radius:3px;background:#101611;color:var(--rarity-color);font-size:7px;font-weight:700;line-height:1.2;letter-spacing:.35px;text-transform:uppercase;text-shadow:0 0 7px color-mix(in srgb,var(--rarity-color) 40%,transparent)}
+.equipped-rarity{display:block;max-width:100%;margin:2px auto 0;padding:1px 3px;border:1px solid currentColor;border-radius:3px;font-size:6px;line-height:1.2;letter-spacing:.25px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.rarity-common .equipped-rarity{color:#a7b0a2}.slot.rarity-uncommon .equipped-rarity{color:#8fc58c}.slot.rarity-rare .equipped-rarity{color:#74b7cf}.slot.rarity-epic .equipped-rarity{color:#c59ae0}.slot.rarity-legendary .equipped-rarity{color:#f3cf73}.slot.rarity-mythic .equipped-rarity{color:#ef9ad7}.slot.rarity-unique .equipped-rarity{color:#d9e1df}.slot.rarity-ultra-secret .equipped-rarity{color:#c2b889}
+@media(max-width:650px){.rarity-badge{font-size:6px;padding:2px 3px}.equipped-rarity{font-size:5px}}
