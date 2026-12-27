@@ -353,39 +353,47 @@
       const weaponClass=classes[state.class]?.root||state.class;
       const rangedClass=['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass);
       const paintArrow=(x,y)=>{box(c,x,y,14,2,blade);box(c,x+14,y-2,4,5,gem);box(c,x-3,y-2,4,3,grip);box(c,x-3,y+1,4,3,grip)};
-      c.save();c.translate(16,-28);c.rotate(rangedClass?(swing>0?Math.sin(swing*Math.PI)*.10:0):(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0));
-      box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
-      if(['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
-        // focused staff
-        box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
-        box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
-      }else if(rangedClass){
-        // Upright bow: draw the string, then release a compact arrow horizontally toward the enemy.
-        const draw=swing>0?Math.max(0,Math.min(1,swing/.28)):0;
-        const nockX=-2-7*draw;
-        c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(-2,-58);c.quadraticCurveTo(18,-38,-2,-18);c.stroke();
-        c.strokeStyle=gem;c.lineWidth=.9;c.beginPath();c.moveTo(-2,-58);c.lineTo(nockX,-38);c.lineTo(-2,-18);c.stroke();
-        box(c,6,-43,5,10,grip);
-        if(swing<.30)paintArrow(nockX,-39);
-      }else if(['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
-        // paired daggers, one in each hand
-        c.save();c.translate(-36,-1);c.rotate(.12);
-        box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
-        c.save();c.translate(0,-1);c.rotate(-.12);
-        box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
+      if(rangedClass){
+        // Bow held at elbow height, with one hand gripping it and the other drawing and releasing the string.
+        const pull=swing<=0?0:swing<.30?Math.min(1,swing/.28):Math.max(0,1-(swing-.30)/.08);
+        const nockX=20-12*pull;
+        const handX=Math.round(nockX-2);
+        box(c,14,-30,7,6,body);box(c,19,-27,7,5,body);
+        box(c,9,-30,6,6,bodyShade);
+        box(c,Math.min(14,handX),-24,Math.max(3,Math.abs(14-handX)+2),5,bodyShade);
+        c.strokeStyle=gem;c.lineWidth=.9;c.beginPath();c.moveTo(21,-37);c.lineTo(nockX,-21);c.lineTo(21,-5);c.stroke();
+        if(swing<.30)paintArrow(nockX,-22);
+        c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(21,-37);c.quadraticCurveTo(35,-21,21,-5);c.stroke();
+        box(c,25,-25,5,8,grip);
+        box(c,24,-25,7,6,glove);
+        box(c,handX,-24,6,6,glove);
       }else{
-        // sword for warrior and other frontline classes
-        box(c,3,-14,3,20,grip);box(c,0,-31,9,18,blade);box(c,3,-37,3,7,'#eee1bc');box(c,-3,-12,14,3,gem);box(c,3,5,3,9,grip);box(c,2,12,5,3,'#d1b875');
+        c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
+        box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
+        if(['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
+          // focused staff
+          box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
+          box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
+        }else if(['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
+          // paired daggers, one in each hand
+          c.save();c.translate(-36,-1);c.rotate(.12);
+          box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
+          c.save();c.translate(0,-1);c.rotate(-.12);
+          box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
+        }else{
+          // sword for warrior and other frontline classes
+          box(c,3,-14,3,20,grip);box(c,0,-31,9,18,blade);box(c,3,-37,3,7,'#eee1bc');box(c,-3,-12,14,3,gem);box(c,3,5,3,9,grip);box(c,2,12,5,3,'#d1b875');
+        }
+        c.restore();
       }
-      c.restore();
       if(rangedClass&&swing>=.30){
         const launch=Math.max(0,Math.min(1,(swing-.30)/.55));
         if(launch<1){
-          const arrowX=7+launch*152;
-          c.globalAlpha=.35;box(c,arrowX-17,-65,14,1,blade);
-          c.globalAlpha=.16;box(c,arrowX-27,-65,8,1,gem);
+          const arrowX=25+launch*135;
+          c.globalAlpha=.35;box(c,arrowX-17,-21,14,1,blade);
+          c.globalAlpha=.16;box(c,arrowX-27,-21,8,1,gem);
           c.globalAlpha=1;
-          paintArrow(arrowX,-66);
+          paintArrow(arrowX,-22);
         }
       }
     } else {
