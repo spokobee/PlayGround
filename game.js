@@ -7,19 +7,19 @@
     warrior:{name:'Warrior',title:'Ironbound Vanguard',root:'warrior',hp:1.22,damage:1.2,speed:.9,defense:10,description:'A steadfast frontline fighter. Greater vitality, heavier blows, and natural armor.'},
     mage:{name:'Mage',title:'Mosslight Arcanist',root:'mage',hp:.9,damage:1.28,speed:1.04,defense:0,description:'A scholar of wild magic. The strongest attacks, but a more fragile frame.'},
     archer:{name:'Archer',title:'Thornpath Ranger',root:'archer',hp:1,damage:1.08,speed:1.18,defense:3,description:'A sure-footed hunter. Balanced power with quick, precise attacks.'},
-    assassin:{name:'Assassin',title:'Duskleaf Shade',root:'assassin',hp:.86,damage:1.12,speed:1.38,defense:1,description:'A swift ambusher. Exceptional attack pace, trading toughness for speed.'},
+    assassin:{name:'Assassin',title:'Duskleaf Shade',root:'assassin',hp:.86,damage:1.12,speed:1.24,defense:1,description:'A swift ambusher. Strong attack pace, trading toughness for speed.'},
     paladin:{name:'Paladin',title:'Sunward Bastion',root:'warrior',hp:1.42,damage:1.28,speed:.82,defense:16,description:'A holy shield of the front line.'},
     berserker:{name:'Berserker',title:'Rootfang Reaver',root:'warrior',hp:1.34,damage:1.48,speed:.96,defense:8,description:'A relentless warrior who trades caution for raw might.'},
     druid:{name:'Druid',title:'Wildheart Keeper',root:'mage',hp:1.12,damage:1.38,speed:.98,defense:5,description:'Ancient magic shaped from root and storm.'},
     spellblade:{name:'Spellblade',title:'Runebark Duelist',root:'mage',hp:1.02,damage:1.46,speed:1.08,defense:7,description:'A warrior-scholar wielding blade and spell.'},
     warden:{name:'Warden',title:'Thornland Sentinel',root:'archer',hp:1.18,damage:1.22,speed:1.16,defense:8,description:'A patient guardian of forest paths.'},
     sharpshooter:{name:'Sharpshooter',title:'Moonbow Executioner',root:'archer',hp:.96,damage:1.42,speed:1.26,defense:4,description:'Exceptional range and precise killing power.'},
-    nightblade:{name:'Nightblade',title:'Veilknife Phantom',root:'assassin',hp:.92,damage:1.34,speed:1.48,defense:3,description:'A shadow blade of sudden, precise attacks.'},
-    ranger:{name:'Ranger',title:'Gloamtrail Stalker',root:'assassin',hp:1.04,damage:1.26,speed:1.42,defense:5,description:'A mobile hunter who thrives between shadows.'},
+    nightblade:{name:'Nightblade',title:'Veilknife Phantom',root:'assassin',hp:.92,damage:1.34,speed:1.30,defense:3,description:'A shadow blade of sudden, precise attacks.'},
+    ranger:{name:'Ranger',title:'Gloamtrail Stalker',root:'assassin',hp:1.04,damage:1.26,speed:1.28,defense:5,description:'A mobile hunter who thrives between shadows.'},
     warmaster:{name:'Warmaster',title:'Crown of Iron',root:'warrior',hp:1.55,damage:1.62,speed:.92,defense:18,description:'An unmatched master of the battlefield.'},
     archmage:{name:'Archmage',title:'Elder Sporeweaver',root:'mage',hp:1.08,damage:1.72,speed:1.08,defense:6,description:'Wild magic perfected into devastating force.'},
     grandwarden:{name:'Grand Warden',title:'The Green Watch',root:'archer',hp:1.34,damage:1.5,speed:1.22,defense:12,description:'A legendary protector of every path.'},
-    shadowlord:{name:'Shadowlord',title:'Master of the Veil',root:'assassin',hp:1.08,damage:1.58,speed:1.54,defense:8,description:'The apex of speed, precision, and shadow.'}
+    shadowlord:{name:'Shadowlord',title:'Master of the Veil',root:'assassin',hp:1.08,damage:1.58,speed:1.34,defense:8,description:'The apex of precision and shadow, with balanced attack pace.'}
   };
   const base = {wave:1, hp:100, level:1, xp:0, gold:120, points:0, kills:0, damage:12, speed:1, defense:0, class:null, initialClass:null, advances:{20:null,40:null,60:null}, upgrade:{hp:0,damage:0,speed:0,defense:0}, stats:{hp:0,damage:0,speed:0,defense:0}, gear:{}, bag:[], inventoryPage:0, speedMode:5, tab:'inventory'};
   let state;
@@ -316,13 +316,13 @@
   }
   function drawPortrait(){let w=portrait.width,h=portrait.height; pctx.setTransform(1,0,0,1,0,0);let pal=palettes[mapIndex()],g=pctx.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(1,pal.mid);pctx.fillStyle=g;pctx.fillRect(0,0,w,h);for(let i=0;i<9;i++){let x=i*31-8,ht=45+(i*19%45);box(pctx,x,120-ht,15,ht+90,pal.far);box(pctx,x-7,112-ht,28,12,pal.mid)}box(pctx,0,156,w,54,pal.ground);box(pctx,0,155,w,3,pal.accent+'77');for(let i=0;i<15;i++)box(pctx,i*19%w,169+(i*11%32),3,1,pal.accent+'99');groundSprite(pctx,110,184,'hero',1.62,state.gear,sceneTick,0)}
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
-  function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*stats.speed;particleClock+=sim;heroAttackAnim=Math.max(0,heroAttackAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
+  function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*Math.min(1.35,stats.speed);particleClock+=sim;heroAttackAnim=Math.max(0,heroAttackAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
     if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){state.gold=Math.max(0,state.gold-8);state.wave=mapStart(state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;
       state.hp=0;
       const fullVitality=calc().maxHp;
       state.hp=fullVitality;
       $('#sceneCaption').textContent='At the map’s first step, you rise and try again.';toast(`Back at the beginning of ${palettes[mapIndex()].sub}. Vitality restored: ${fullVitality}/${fullVitality}.`);updateUI();save()}return}
-    if(enemy.alive){if(combatClock>=Math.max(.26,.9/Math.max(.65,stats.speed))){combatClock=0;let hit=Math.max(1,Math.round(stats.damage));enemy.hp-=hit;updateEnemyHP();heroAttackAnim=.34;floatText(`-${hit}`,292,105,'#f1d8ae');if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;awardKill()}}
+    if(enemy.alive){if(combatClock>=Math.max(.36,.95/Math.max(.65,Math.min(1.35,stats.speed)))){combatClock=0;let hit=Math.max(1,Math.round(stats.damage));enemy.hp-=hit;updateEnemyHP();heroAttackAnim=.34;floatText(`-${hit}`,292,105,'#f1d8ae');if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;awardKill()}}
       if(enemy.alive){spawnClock+=sim;if(spawnClock>=1.55){spawnClock=0;let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp-=damage;enemyAttackAnim=.32;floatText(`-${damage}`,109,112,'#e68469');if(state.hp<=0){state.hp=0;deadTimer=1.35;toast('Thimblecap falls — gathering strength…')}updateUI();save()}}
     }else{spawnClock-=sim;if(spawnClock<=0){state.wave++;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;$('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save()}}
   }
