@@ -3,6 +3,134 @@
   const canvas = $('#scene'), ctx = canvas.getContext('2d');
   const STORE = 'mycelium-iron-save-v1';
   const slotNames = ['Head','Chest','Hands','Boots','Weapon'];
+  const GEAR_SPRITE_MAPS = {
+    Head:[
+      '................',
+      '.....kkkkkk.....',
+      '...kkhlllmmkk...',
+      '..khllllmmmmmk..',
+      '.khlllmmmmmmdmk.',
+      '.klllmmmmmmmdmk.',
+      '.kllmmgGGGGGddk.',
+      '.kmmkGGkkkGGkdk.',
+      '.kmmkddkGkddkdk.',
+      '.kmmkddkGkddkdk.',
+      '.kmmkdddkdddkdk.',
+      '.kdmkdkdkdkddkk.',
+      '..kdk.kdkdk.kdk.',
+      '..kkk..kkk..kkk.',
+      '................',
+      '................'
+    ],
+    Chest:[
+      '................',
+      '..kkkkk..kkkkk..',
+      '.khlllkkkkllldk.',
+      '.klllmmmmmmllmk.',
+      '.kllmkdddkkmmdk.',
+      '.kkmmkddddkmmkk.',
+      '..kmmmkddkmmmk..',
+      '..kmmgGGGGGgmk..',
+      '..kmmkGgGgGkmk..',
+      '..kmmkGGGGGkmk..',
+      '..kmmmkkkkkmmk..',
+      '...kmmmmmmmddk..',
+      '...kmmddddmmdk..',
+      '...kgGGGGGGGgk..',
+      '....kkkkkkkkk...',
+      '................'
+    ],
+    Hands:[
+      '................',
+      '....kkkkkk......',
+      '...khllllmk.....',
+      '...kllkllkdk....',
+      '...kllkllkdk....',
+      '...kllkllkdk....',
+      '...kllllllmdk...',
+      '..kkllllllmdk...',
+      '.khlklllllmmdk..',
+      '.kllklllllmmdk..',
+      '.kllmmkGgGmmdk..',
+      '.kllmmkGGGmmdk..',
+      '.kllmkkGGGkmmk..',
+      '.kllmmmmmmmmdk..',
+      '.kdddddddddddk..',
+      '..kkkkkkkkkkk...'
+    ],
+    Boots:[
+      '................',
+      '..kkkkk..kkkkk..',
+      '..kgGgk..kgGgk..',
+      '..khllk..kllhk..',
+      '..kllmk..kmllk..',
+      '..kllmk..kmllk..',
+      '..kmmdk..kdmmk..',
+      '..kmmdk..kdmmk..',
+      '..kmmdk..kdmmk..',
+      '..kmmdk..kdmmk..',
+      'kklllmk..kmlllkk',
+      'khllmmk..kmmllhk',
+      'khllmmk..kmmllhk',
+      'kdddddk..kdddddk',
+      '..kkkkk..kkkkk..',
+      '................'
+    ],
+    sword:[
+      '................',
+      '.............kk.',
+      '............kBBk',
+      '...........kBbsk',
+      '..........kBbsk.',
+      '.........kBbsk..',
+      '........kBbsk...',
+      '.......kBbsk....',
+      '......kBbsk.....',
+      '.....kGGggk.....',
+      '....kGGggk......',
+      '...kwWkkk.......',
+      '..kwWk..........',
+      '.kwWk...........',
+      '.kGk............',
+      '..k.............'
+    ],
+    axe:[
+      '................',
+      '......kkkkkk....',
+      '.....kBBbbbbsk..',
+      '....kBBbbbbsssk.',
+      '....kBbbbsssssk.',
+      '...kkBbbsssskk..',
+      '...kGgbsssk.....',
+      '..kwWkkkkk......',
+      '..kwWk..........',
+      '.kwWk...........',
+      '.kwWk...........',
+      'kwWk............',
+      'kwWk............',
+      'kGk.............',
+      '.k..............',
+      '................'
+    ],
+    glaive:[
+      '................',
+      '.............kk.',
+      '............kBk.',
+      '...........kBbsk',
+      '..........kBbsk.',
+      '..........kssk..',
+      '.........kGgk...',
+      '........kwWk....',
+      '.......kwWk.....',
+      '......kwWk......',
+      '.....kwWk.......',
+      '....kwWk........',
+      '...kwWk.........',
+      '..kwWk..........',
+      '.kGk............',
+      '.k..............'
+    ]
+  };
   const classes = {
     warrior:{name:'Warrior',title:'Ironbound Vanguard',root:'warrior',hp:1.36,damage:1.32,speed:0.94,defense:14,description:'A steadfast frontline fighter. Greater vitality, heavier blows, and natural armor.',passive:'Iron Resolve',passiveDesc:'+8% defense.'},
     mage:{name:'Mage',title:'Mosslight Arcanist',root:'mage',hp:1.04,damage:1.48,speed:1.08,defense:3,description:'A scholar of wild magic. The strongest attacks, but a more fragile frame.',passive:'Wildcasting',passiveDesc:'+12% critical damage.',passive2:'Fireball',passiveDesc2:'15% chance on basic attacks to hurl a fireball for 60% damage.'},
@@ -22,7 +150,7 @@
     shadowlord:{name:'Shadowlord',title:'Master of the Veil',root:'assassin',hp:1.56,damage:2.5,speed:1.45,defense:15,description:'The apex of precision and shadow, with balanced attack pace.',passive:'Perfect Ambush',passiveDesc:'+10% critical chance.'},
     ironsovereign:{name:'Iron Sovereign',title:'The Living Fortress',root:'warrior',hp:2.35,damage:2.15,speed:1.02,defense:29,description:'A peerless bulwark whose armor turns whole armies.',passive:'Living Bastion',passiveDesc:'+20% defense.'},
     worldbreaker:{name:'Worldbreaker',title:'Titan of the Deep Roots',root:'warrior',hp:2.02,damage:2.55,speed:0.98,defense:21,description:'Cataclysmic strength made into a devastating weapon.',passive:'Tectonic Might',passiveDesc:'+20% damage.'},
-    stormcaller:{name:'Stormcaller',title:'The Skyroot Tempest',root:'mage',hp:1.5,damage:2.58,speed:1.26,defense:14,description:'Moss, lightning, and wild aether in perfect accord.',passive:'Tempest Fury',passiveDesc:'3% chance on basic attacks to summon Lightning, Heavy Rain, Sun Ray, or Meteor Shower.'},
+    stormcaller:{name:'Stormcaller',title:'The Skyroot Tempest',root:'mage',hp:1.5,damage:2.58,speed:1.26,defense:14,description:'Moss, lightning, and wild aether in perfect accord.',passive:'Tempest Fury',passiveDesc:'Every 5th basic attack summons Lightning, Heavy Rain, Sun Ray, or Meteor Shower. Lightning stuns the enemy for 3s; Meteor Shower burns them for 30s.'},
     lichkeeper:{name:'Lichkeeper',title:'Sovereign of the Last Secret',root:'mage',hp:1.83,damage:2.46,speed:1.08,defense:18,description:'Immortal wisdom guarded behind an ancient shield.',passive:'Last Secret',passiveDesc:'+4% lifesteal.'},
     starwarden:{name:'Starwarden',title:'Keeper of the Far Green',root:'archer',hp:1.86,damage:2.28,speed:1.46,defense:19,description:'A celestial guardian whose arrows cross impossible distance.',passive:'Star Guidance',passiveDesc:'+12% critical chance.'},
     eclipsehunter:{name:'Eclipse Hunter',title:'The Last Moonshot',root:'archer',hp:1.58,damage:2.56,speed:1.42,defense:14,description:'A flawless hunter commanding the light and shadow of eclipses.',passive:'Eclipse Shot',passiveDesc:'+25% critical damage.'},
@@ -139,7 +267,7 @@
   normalizeClassProgression(state);if(state.level<10&&state.tab==='class')state.tab='inventory';
   if(rebirthData.count<=0&&state.tab==='rebirth')state.tab='inventory';
   let elapsed=0, combatClock=0, spawnClock=0, enemyAttackClock=0, victoryTimer=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, heroDoubleShot=0, fireballAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
-  let tempestStun=0, tempestHaste=0, meteorBurn=0, meteorBurnTick=0;
+  let tempestStun=0, tempestHaste=0, meteorBurn=0, meteorBurnTick=0, tempestCounter=0;
   let arcaneStacks=0, arcaneTimer=0, arcaneBurstAnim=0, trueSightTimer=0, trueSightHits=0, fatalGazeAnim=0;
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
@@ -229,12 +357,12 @@
   function buyRebirthUpgrade(stat,count=1){count=Number(count)||1;count=Math.min(count,rebirthData.points);if(count<1){toast('Not enough Rebirth Stats points.');return}rebirthData.points-=count;rebirthData.rewards[stat]=(rebirthData.rewards[stat]||0)+count;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+25*count);updateUI();renderTab();save();toast(`Rebirth upgrade improved ×${count}.`)}
   function updateUI(){let stats=calc(),map=palettes[mapIndex()],num=String(state.wave).padStart(2,'0');$('#mapName').textContent=map.name;$('#chapterEyebrow').innerHTML=`CHAPTER ${chapterIndex()+1} <span>·</span> ${map.sub}`;$('#biomeText').textContent=map.biome;$('#weather').textContent=map.weather;$('#sceneLocation').textContent=map.location;$('#waveNum').textContent=num;$('.campaign-tag b').textContent=`CHAPTER ${chapterIndex()+1} · WAVE ${String(localWave()).padStart(2,'0')}/30`;$('#progressFill').style.width=`${Math.max(1,localWave()/30*100)}%`;const chapterSteps=document.querySelector('.chapter-steps');if(chapterSteps)chapterSteps.innerHTML=palettes.map((p,i)=>`<span class="${i===mapIndex()?'active':''}">${String(i+1).padStart(2,'0')} · ${p.sub.replace('THE ','')}</span>`).join('');$('#rankBadge').textContent=`LV ${String(state.level).padStart(2,'0')}`;$('#className').textContent=state.class?`${classes[state.class]?.title||'Wayfarer'} · ${classes[state.class]?.name||''}`:'SPOREWARDEN · UNCLASSIFIED';$('#classTab').classList.toggle('locked',state.level<10);$('#classLock').textContent=state.level<10?'LV 10':state.class?'CHOSEN':'CHOOSE';$('#hpText').textContent=Math.max(0,Math.ceil(state.hp));$('#maxHpText').textContent=stats.maxHp;$('#hpFill').style.width=`${Math.max(0,state.hp/stats.maxHp*100)}%`;$('#xpText').textContent=state.xp;$('#xpGoal').textContent=xpGoal();$('#xpFill').style.width=`${state.xp/xpGoal()*100}%`;$('#damageText').textContent=fmt(stats.damage);$('#speedText').textContent=fmt(stats.speed);$('#defenseText').textContent=`${fmt(stats.defense)}%`;$('#critRateText').textContent=`${fmt(stats.critRate)}%`;$('#critDamageText').textContent=`${fmt(stats.critDamage)}%`;$('#lifestealText').textContent=`${fmt(stats.lifesteal)}%`;const cls=classes[state.class];const passives=classPassiveList(cls);$('#passiveName').textContent=passives[0]?.name||'—';$('#passiveDesc').textContent=passives[0]?.desc||'Choose a class to awaken a passive.';$('#passiveExtraList').innerHTML=passives.slice(1).map((p,i)=>`<div class="passive-skill"><span>PASSIVE ${['II','III','IV','V','VI'][i]||i+2}</span><b>${p.name}</b><small>${p.desc}</small></div>`).join('');const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;if(rebirthData.count<=0&&currentTab==='rebirth'){currentTab='inventory';state.tab='inventory'}$('#goldText').textContent=state.gold;$('#gemText').textContent=state.gems;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);updateEnemyHP();$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;}
   function renderTab(){const host=$('#contentPanel');if(currentTab==='rebirth'&&rebirthData.count<=0){currentTab='inventory';state.tab='inventory'}const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));if(currentTab==='inventory'){
-      const slotHTML=slotNames.map(s=>{let it=state.gear[s],rarityClass=it?`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`:'';return `<div class="slot ${it?rarityClass:''}"><div class="slot-art" style="color:${it?rarityColor(it.rarity):'#7c8979'}">${slotGlyph(s)}</div><label>${s.toUpperCase()}</label><b title="${it?`${it.name} · ${it.rarity}`:'Empty slot'}">${it?it.name:'— empty —'}</b>${it?`<small class="equipped-rarity ${rarityClass}">${it.rarity}</small><small class="equipped-stats">${itemStats(it)}</small>`:''}</div>`}).join('');
+      const slotHTML=slotNames.map(s=>{let it=state.gear[s],rarityClass=it?`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`:'';return `<div class="slot ${it?rarityClass:''}"><div class="slot-art">${it?`<div class="gear-sprite gear-${s.toLowerCase()}" role="img" aria-label="${it.name} gear sprite">${gearSprite(it)}</div>`:`<span style="color:#7c8979">${slotGlyph(s)}</span>`}</div><label>${s.toUpperCase()}</label><b title="${it?`${it.name} · ${it.rarity}`:'Empty slot'}">${it?it.name:'— empty —'}</b>${it?`<small class="equipped-rarity ${rarityClass}">${it.rarity}</small><small class="equipped-stats">${itemStats(it)}</small>`:''}</div>`}).join('');
       let filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):[...state.bag];
       if(inventoryFilter){
         filtered.sort((a,b)=>rarityRank(b.rarity)-rarityRank(a.rarity)||(a.slot==='Weapon'&&b.slot==='Weapon'?weaponPower(b)-weaponPower(a):itemPower(b)-itemPower(a))||b.id-a.id);
       }
-      const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(state.inventoryPage,pageCount-1));const start=state.inventoryPage*25;const pageItems=filtered.slice(start,start+25);const slots=Array.from({length:25},(_,i)=>{const it=pageItems[i];if(!it)return `<div class="inventory-slot-empty"><span>${String(i+1).padStart(2,'0')}</span></div>`;const rarityClass=`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`,color=rarityColor(it.rarity);return `<article class="loot-card ${rarityClass}" style="--rarity-color:${color}"><div class="loot-top"><span class="rarity-badge" title="${it.rarity} ${it.slot}" aria-label="${it.rarity} ${it.slot}">${it.rarity}</span><div class="gear-sprite gear-${it.slot.toLowerCase()}" style="--gear-color:${color};--gear-cap:${it.cap||'#775b47'};--gear-trim:${it.trim||color}" aria-label="${it.slot} gear sprite"><span></span></div></div><h4 title="${it.name}">${it.name}</h4><p>${itemStats(it)}</p><div class="loot-actions"><button data-equip="${it.id}">EQUIP</button><button data-sell="${it.id}" class="sell-btn">SELL</button></div></article>`}).join('');
+      const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(state.inventoryPage,pageCount-1));const start=state.inventoryPage*25;const pageItems=filtered.slice(start,start+25);const slots=Array.from({length:25},(_,i)=>{const it=pageItems[i];if(!it)return `<div class="inventory-slot-empty"><span>${String(i+1).padStart(2,'0')}</span></div>`;const rarityClass=`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`,color=rarityColor(it.rarity);return `<article class="loot-card ${rarityClass}" style="--rarity-color:${color}"><div class="loot-top"><span class="rarity-badge" title="${it.rarity} ${it.slot}" aria-label="${it.rarity} ${it.slot}">${it.rarity}</span><div class="gear-sprite gear-${it.slot.toLowerCase()}" role="img" aria-label="${it.slot} gear sprite">${gearSprite(it)}</div></div><h4 title="${it.name}">${it.name}</h4><p>${itemStats(it)}</p><div class="loot-actions"><button data-equip="${it.id}">EQUIP</button><button data-sell="${it.id}" class="sell-btn">SELL</button></div></article>`}).join('');
       const pageNav=`<div class="inventory-pages"><button data-inventory-page="prev" ${state.inventoryPage===0?'disabled':''}>‹</button><span>PAGE ${state.inventoryPage+1} / ${pageCount}</span><button data-inventory-page="next" ${state.inventoryPage>=pageCount-1?'disabled':''}>›</button></div>`;
       const satchelLabel=inventoryFilter?`SATCHEL · ${inventoryFilter.toUpperCase()}`:'SATCHEL · ALL';
       const sellAllTotal=state.bag.reduce((sum,it)=>sum+sellValue(it),0);
@@ -290,6 +418,38 @@
   }
   function rarityColor(r){return {common:'#a7b0a2',uncommon:'#8fc58c',rare:'#74b7cf',epic:'#c59ae0',legendary:'#f3cf73',mythic:'#ef9ad7',unique:'#d9e1df','ultra secret':'#c2b889'}[String(r).toLowerCase()]||'#a7b0a2'}
   function slotGlyph(s){return {Head:'◉',Chest:'▣',Hands:'✣',Boots:'⌑',Weapon:'⚔'}[s]||'◇'}
+  function mixHex(a,b,t){
+    const clean=v=>{const s=String(v||'#808080').replace('#','');return(s.length===3?s.split('').map(c=>c+c).join(''):s.padEnd(6,'0')).slice(0,6)};
+    const ai=parseInt(clean(a),16),bi=parseInt(clean(b),16);if(Number.isNaN(ai)||Number.isNaN(bi))return a||b||'#808080';
+    const ch=(x,y)=>Math.round(x+(y-x)*t).toString(16).padStart(2,'0');
+    return '#'+ch((ai>>16)&255,(bi>>16)&255)+ch((ai>>8)&255,(bi>>8)&255)+ch(ai&255,bi&255);
+  }
+  function gearSpriteKey(item){
+    if(item.slot!=='Weapon')return GEAR_SPRITE_MAPS[item.slot]?item.slot:'Chest';
+    const name=String(item.name||'').toLowerCase();
+    if(name.includes('cleaver')||name.includes('axe'))return 'axe';
+    if(name.includes('glaive')||name.includes('spear')||name.includes('lance'))return 'glaive';
+    return 'sword';
+  }
+  const gearSpriteCache=new Map();
+  function gearSprite(item){
+    if(!item)return '';
+    const key=gearSpriteKey(item),fallback={common:['#775b47','#d4b674','#b9ad84'],uncommon:['#566b49','#c4d28a','#b3c58a'],rare:['#4d6270','#b7d6de','#9bc8d4'],epic:['#69516f','#e2b9e8','#d5abe3'],legendary:['#806b35','#f3cf73','#ffe39a'],mythic:['#704f76','#ef9ad7','#ffc1e8'],unique:['#4d5558','#d9e1df','#ffffff'],'ultra secret':['#090909','#c2b889','#e5dcc1']}[String(item.rarity).toLowerCase()]||['#775b47','#d4b674','#b9ad84'];
+    const cap=item.cap||fallback[0],trim=item.trim||fallback[1],blade=item.blade||fallback[2],cacheKey=`${key}|${cap}|${trim}|${blade}`;
+    if(gearSpriteCache.has(cacheKey))return gearSpriteCache.get(cacheKey);
+    const pal={k:'#15100c',d:mixHex(cap,'#080706',.48),m:cap,l:mixHex(cap,blade,.52),h:mixHex(blade,'#ffffff',.45),g:trim,G:mixHex(trim,'#ffffff',.48),b:mixHex(blade,trim,.22),B:mixHex(blade,'#ffffff',.62),s:mixHex(blade,cap,.48),w:'#3e2717',W:'#70462a',t:'#a16b3b'};
+    const map=GEAR_SPRITE_MAPS[key],rects=[];
+    for(let y=0;y<16;y++){
+      const row=map[y]||'';let x=0;
+      while(x<16){
+        const ch=row[x];let end=x+1;while(end<16&&row[end]===ch)end++;
+        if(ch!=='.'&&pal[ch])rects.push(`<rect x="${x*2}" y="${y*2}" width="${(end-x)*2}" height="2" fill="${pal[ch]}"/>`);
+        x=end;
+      }
+    }
+    const svg=`<svg class="gear-art" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">${rects.join('')}</svg>`;
+    gearSpriteCache.set(cacheKey,svg);return svg;
+  }
   function itemStats(it){let a=[];if(it.damage)a.push(`+${it.damage} power`);if(it.hp)a.push(`+${it.hp} HP`);if(it.speed)a.push(`+${it.speed.toFixed(2)} pace`);if(it.defense)a.push(`+${it.defense}% guard`);if(it.critRate)a.push(`+${it.critRate.toFixed(1)}% crit`);return a.join(' · ')||'A curious keepsake.'}
   function box(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
   function outline(c,x,y,w,h,color='#171c16'){c.strokeStyle=color;c.lineWidth=1;c.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.round(w)-1,Math.round(h)-1)}
@@ -581,6 +741,54 @@
     c.fillStyle='#fffaf0';c.beginPath();c.arc(x,y,1,0,Math.PI*2);c.fill();
     c.restore();
   }
+  function drawBurnMark(c,x,y){
+    c.save();
+    const pulse=.78+.22*Math.sin(sceneTick*8),flicker=Math.sin(sceneTick*12)>0?1:0;
+    c.textAlign='center';c.font='bold 6px monospace';c.fillStyle='#ffb066';c.globalAlpha=pulse;
+    c.fillText(`BURN ${Math.max(1,Math.ceil(meteorBurn))}s`,x,y-11);
+    c.globalAlpha=.24*pulse;c.fillStyle='#ff7a3d';c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();
+    c.globalAlpha=1;
+    box(c,x-3,y+1,6,5,'#c24725');
+    box(c,x-2,y-2,4,7,'#f07f3c');
+    box(c,x-1,y-4-flicker,2,5,'#ffb04a');
+    box(c,x-1,y+2,2,3,'#ffe39a');
+    box(c,x-6,y-1,2,2,'#f07f3c');box(c,x+4,y-2,2,2,'#ffb04a');
+    c.restore();
+  }
+  function drawStunMark(c,x,y){
+    c.save();
+    const pulse=.78+.22*Math.sin(sceneTick*10);
+    c.textAlign='center';c.font='bold 6px monospace';c.fillStyle='#bfe9ff';c.globalAlpha=pulse;
+    c.fillText(`STUNNED ${Math.max(1,Math.ceil(tempestStun))}s`,x,y-11);
+    c.globalAlpha=.24*pulse;c.fillStyle='#8fd8ff';c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();
+    c.globalAlpha=1;
+    box(c,x-1,y-5,2,6,'#d6f4ff');
+    box(c,x+2,y-2,3,2,'#d6f4ff');box(c,x+3,y+2,2,2,'#8fd8ff');
+    box(c,x-4,y-1,3,2,'#8fd8ff');box(c,x-5,y+2,2,2,'#d6f4ff');
+    box(c,x-2,y+2,2,2,'#9fe4ff');box(c,x-2,y+5,2,1,'#d6f4ff');
+    box(c,x+2,y+1,2,2,'#fff1a8');
+    c.restore();
+  }
+  function drawBurnAura(c,enemyX){
+    if(meteorBurn<=0||!enemy.alive)return;
+    c.save();
+    c.globalAlpha=.16+.06*Math.sin(sceneTick*9);
+    box(c,enemyX-19,171,38,5,'#e36a2f');
+    const flames=[[-17,154,3,7],[-13,162,4,9],[12,158,4,8],[16,166,3,6],[0,149,4,7]];
+    for(let i=0;i<flames.length;i++){
+      const [ox,oy,fw,fh]=flames[i],flick=Math.sin(sceneTick*11+i*1.7);
+      const x=enemyX+ox+Math.round(flick*1.5),h=fh+(flick>.2?2:0),top=oy+(fh-h);
+      c.globalAlpha=.72+.18*Math.sin(sceneTick*13+i);
+      box(c,x,top,fw,h,i%2?'#e36a2f':'#f08b3f');
+      box(c,x+1,top+1,Math.max(1,fw-2),Math.max(2,h-3),'#ffd27a');
+    }
+    for(let i=0;i<6;i++){
+      const life=(sceneTick*1.3+i*.37)%1,x=enemyX-16+((i*13)%33)+Math.sin(life*6+i)*3,y=163-life*40;
+      c.globalAlpha=(1-life)*.85;
+      box(c,x,y,2,2,i%2?'#ffd27a':'#ff9b4b');
+    }
+    c.restore();
+  }
   function drawFatalGaze(c,enemyX){
     if(fatalGazeAnim<=0)return;
     const duration=.68,progress=Math.max(0,Math.min(1,1-fatalGazeAnim/duration)),fade=Math.sin(progress*Math.PI);
@@ -639,14 +847,18 @@
     }
     if(enemy.alive){
       groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
+      drawBurnAura(ctx,enemyX);
       drawWeatherEffect(ctx,enemyX);
       drawTrueSightWeakPoint(ctx,enemyX);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
       const markY=barY-((enemy.elite||enemy.boss)?27:15);
       const showArcaneMarks=arcaneStacks>0&&!classHasPassive('Omniscient Strike');
-      if(showArcaneMarks)drawArcaneMarks(ctx,enemyX,markY,arcaneStacks);
-      if(trueSightTimer>0)drawTrueSightMark(ctx,enemyX,markY-(showArcaneMarks?23:0),trueSightHits);
+      let nextMarkY=markY;
+      if(showArcaneMarks){drawArcaneMarks(ctx,enemyX,nextMarkY,arcaneStacks);nextMarkY-=23}
+      if(trueSightTimer>0){drawTrueSightMark(ctx,enemyX,nextMarkY,trueSightHits);nextMarkY-=23}
+      if(meteorBurn>0){drawBurnMark(ctx,enemyX,nextMarkY);nextMarkY-=23}
+      if(tempestStun>0)drawStunMark(ctx,enemyX,nextMarkY);
     }
     drawArcaneBurst(ctx,enemyX);
     drawFatalGaze(ctx,enemyX);
@@ -668,7 +880,7 @@
     sceneTick+=dt;elapsed+=dt;
     tempestStun=Math.max(0,tempestStun-dt);tempestHaste=Math.max(0,tempestHaste-dt);meteorBurn=Math.max(0,meteorBurn-dt);meteorBurnTick-=dt;
     if(weatherEffect){weatherEffect.life-=dt;if(weatherEffect.life<=0)weatherEffect=null}
-    combatClock+=tempestStun>0?0:dt*Math.min(1.35,stats.speed)*(tempestHaste>0?1.50:1);
+    combatClock+=dt*Math.min(1.35,stats.speed)*(tempestHaste>0?1.50:1);
     particleClock+=dt;
     heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);fatalGazeAnim=Math.max(0,fatalGazeAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);
     if(!classHasPassive('Arcane Resonance')&&!classHasPassive('Omniscient Strike')){arcaneStacks=0;arcaneTimer=0}
@@ -680,7 +892,7 @@
       deadTimer-=dt;
       if(deadTimer<=0){
         const rewind=Math.max(1,Math.floor(state.highestWave*.8));
-        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;
+        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
@@ -746,17 +958,21 @@
           floatText(`Fireball -${fireHit}`,292,80,'#f1a15c');
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
         }
-        if(enemy.alive&&cls.passive==='Tempest Fury'&&Math.random()<.03){
-          const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',.30,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
-          const weatherHit=mitigateEnemyDamage(enemy,stats.damage*weather[1]);enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]} -${weatherHit}`,292,63,weather[2]);
-          weatherEffect={kind:weather[0],life:weather[0]==='Heavy Rain'?1.25:.9,duration:weather[0]==='Heavy Rain'?1.25:.9};
-          if(weatherRoll===0)tempestStun=3;if(weatherRoll===1)tempestHaste=8;if(weatherRoll===3){meteorBurn=30;meteorBurnTick=1}particleClock=.25;
-          if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill()}
+        if(enemy.alive&&cls.passive==='Tempest Fury'){
+          tempestCounter++;
+          if(tempestCounter>=5){
+            tempestCounter=0;
+            const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',.30,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
+            const weatherHit=mitigateEnemyDamage(enemy,stats.damage*weather[1]);enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]} -${weatherHit}`,292,63,weather[2]);
+            weatherEffect={kind:weather[0],life:weather[0]==='Heavy Rain'?1.25:.9,duration:weather[0]==='Heavy Rain'?1.25:.9};
+            if(weatherRoll===0)tempestStun=3;if(weatherRoll===1)tempestHaste=8;if(weatherRoll===3){meteorBurn=30;meteorBurnTick=1}particleClock=.25;
+            if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill()}
+          }
         }
       }
       if(enemy.alive){
-        enemyAttackClock+=dt;
-        if(enemyAttackClock>=enemy.attackSpeed){
+        if(tempestStun<=0)enemyAttackClock+=dt;
+        if(tempestStun<=0&&enemyAttackClock>=enemy.attackSpeed){
           enemyAttackClock=Math.max(0,enemyAttackClock-enemy.attackSpeed);
           let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp=Math.max(0,state.hp-damage);enemyAttackAnim=.32;floatText(`-${damage}`,109,112,'#e68469');
           if(state.hp<=0){state.hp=0;deadTimer=1.35;enemyAttackAnim=0;combatClock=0;victoryTimer=0;toast('Thimblecap falls — gathering strength…')}
@@ -766,13 +982,13 @@
     }else{
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
-        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;
+        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
         $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
       }
     }
   }
   function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
-  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
+  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sellAll!==undefined)sellAllUnequipped();else if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
   $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode>=20?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
