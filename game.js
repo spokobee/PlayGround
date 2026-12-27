@@ -11,7 +11,7 @@
     paladin:{name:'Paladin',title:'Sunward Bastion',root:'warrior',hp:1.42,damage:1.28,speed:.82,defense:16,description:'A holy shield of the front line.',passive:'Dawnward',passiveDesc:'+12% defense.'},
     berserker:{name:'Berserker',title:'Rootfang Reaver',root:'warrior',hp:1.34,damage:1.48,speed:.96,defense:8,description:'A relentless warrior who trades caution for raw might.',passive:'Blood Fury',passiveDesc:'+18% damage below 50% HP.'},
     druid:{name:'Druid',title:'Wildheart Keeper',root:'mage',hp:1.12,damage:1.38,speed:.98,defense:5,description:'Ancient magic shaped from root and storm.',passive:'Renewing Roots',passiveDesc:'+2% lifesteal.'},
-    spellblade:{name:'Spellblade',title:'Runebark Duelist',root:'mage',hp:1.02,damage:1.46,speed:1.08,defense:7,description:'A warrior-scholar wielding blade and spell.',passive:'Arcane Edge',passiveDesc:'+15% critical damage.'},
+    spellblade:{name:'Spellblade',title:'Runebark Duelist',root:'mage',hp:1.02,damage:1.46,speed:1.08,defense:7,description:'A warrior-scholar wielding blade and spell.',passive:'Arcane Edge',passiveDesc:'+15% critical damage.',passive2:'Arcane Resonance',passiveDesc2:'Basic attacks apply a stack for 4s (max 5). At 5 stacks, the next attack consumes them to unleash Resonant Sever: 120% Attack + 80% Magic Power as Adaptive Magic Damage in a cone.'},
     warden:{name:'Warden',title:'Thornland Sentinel',root:'archer',hp:1.18,damage:1.22,speed:1.16,defense:8,description:'A patient guardian of forest paths.',passive:'Briar Guard',passiveDesc:'+10% defense.'},
     sharpshooter:{name:'Sharpshooter',title:'Moonbow Executioner',root:'archer',hp:.96,damage:1.42,speed:1.26,defense:4,description:'Exceptional range and precise killing power.',passive:'Double Volley',passiveDesc:'25% chance for a double attack.'},
     nightblade:{name:'Nightblade',title:'Veilknife Phantom',root:'assassin',hp:.92,damage:1.34,speed:1.30,defense:3,description:'A shadow blade of sudden, precise attacks.',passive:'Veilstrike',passiveDesc:'+12% damage against elites and bosses.'},
@@ -139,6 +139,7 @@
   if(rebirthData.count<=0&&state.tab==='rebirth')state.tab='inventory';
   let elapsed=0, combatClock=0, spawnClock=0, enemyAttackClock=0, victoryTimer=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, heroDoubleShot=0, fireballAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let tempestStun=0, tempestHaste=0, meteorBurn=0, meteorBurnTick=0;
+  let arcaneStacks=0, arcaneTimer=0, arcaneBurstAnim=0;
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -515,6 +516,44 @@
     else if(weatherEffect.kind==='Sun Ray'){let beam=g.createLinearGradient(enemyX,0,enemyX,178);beam.addColorStop(0,'#fff1a4');beam.addColorStop(1,'#e9a95f55');g.globalAlpha=.75*Math.sin(progress*Math.PI);g.fillStyle=beam;g.beginPath();g.moveTo(enemyX-28,0);g.lineTo(enemyX+28,0);g.lineTo(enemyX+11,177);g.lineTo(enemyX-11,177);g.fill();g.globalAlpha=1}
     else if(weatherEffect.kind==='Meteor Shower'){for(let i=0;i<5;i++){let age=(progress+i*.12)%1,x=enemyX-50+i*28+age*18,y=age*145-20;g.globalAlpha=1-age*.35;g.fillStyle='#ed9b5a';g.beginPath();g.arc(x,y,4-age*.5,0,Math.PI*2);g.fill();g.strokeStyle='#f3cf7a';g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x-13,y-18);g.stroke()}g.fillStyle='#d88958';g.globalAlpha=.45*Math.sin(progress*Math.PI);g.fillRect(enemyX-55,171,110,8);g.globalAlpha=1}
   }
+  function drawArcaneMarks(c,x,y,count){
+    const spacing=7,startX=x-(5-1)*spacing/2;
+    c.save();c.textAlign='center';c.font='bold 6px monospace';c.fillStyle='#dfc8ff';c.fillText(`ARCANE ${count}/5`,x,y-8);
+    for(let i=0;i<5;i++){
+      const px=startX+i*spacing,filled=i<count;
+      if(filled){
+        c.globalAlpha=.28;c.fillStyle='#9b6cff';c.beginPath();c.arc(px,y,4.5,0,Math.PI*2);c.fill();c.globalAlpha=1;
+        c.fillStyle=i===4?'#ffd0f4':'#b591ff';
+        c.beginPath();c.moveTo(px,y-4);c.lineTo(px+3,y);c.lineTo(px,y+4);c.lineTo(px-3,y);c.closePath();c.fill();
+        box(c,px-1,y-1,2,2,'#fff4ff');
+      }else{
+        c.strokeStyle='#584a78';c.lineWidth=1;
+        c.beginPath();c.moveTo(px,y-4);c.lineTo(px+3,y);c.lineTo(px,y+4);c.lineTo(px-3,y);c.closePath();c.stroke();
+      }
+    }
+    c.restore();
+  }
+  function drawArcaneBurst(c,enemyX){
+    if(arcaneBurstAnim<=0)return;
+    const duration=.65,progress=Math.max(0,Math.min(1,1-arcaneBurstAnim/duration)),fade=Math.sin(progress*Math.PI);
+    const cy=132,reach=10+progress*46;
+    c.save();
+    c.globalAlpha=fade*.78;c.fillStyle='#7550cf';
+    c.beginPath();c.moveTo(enemyX-10,cy);c.lineTo(enemyX+reach,cy-34);c.lineTo(enemyX+reach,cy+34);c.closePath();c.fill();
+    c.globalAlpha=fade;c.fillStyle='#dcb8ff';
+    c.beginPath();c.moveTo(enemyX-4,cy);c.lineTo(enemyX+reach*.78,cy-19);c.lineTo(enemyX+reach*.78,cy+19);c.closePath();c.fill();
+    c.fillStyle='#fff3ff';
+    c.beginPath();c.moveTo(enemyX,cy);c.lineTo(enemyX+reach*.5,cy-8);c.lineTo(enemyX+reach*.5,cy+8);c.closePath();c.fill();
+    c.strokeStyle='#ff9ce6';c.lineWidth=2;c.globalAlpha=fade;
+    c.beginPath();c.arc(enemyX,cy,8+progress*27,-1.05,1.05);c.stroke();
+    c.strokeStyle='#a77dff';c.lineWidth=1.5;
+    c.beginPath();c.arc(enemyX,cy,12+progress*20,Math.PI-1.05,Math.PI+1.05);c.stroke();
+    for(let i=0;i<6;i++){
+      const ang=-1+ i*.4, dist=14+progress*36;
+      c.globalAlpha=fade*(1-progress*.5);box(c,enemyX+Math.cos(ang)*dist,cy+Math.sin(ang)*dist,2,2,i%2?'#ffd0f4':'#b591ff');
+    }
+    c.restore();
+  }
   function resizeScene(){const rect=canvas.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);const width=Math.max(1,Math.round(rect.width*dpr));const height=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}}
   function drawScene(){resizeScene();const scale=canvas.width/400;const yScale=canvas.height/210;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,yScale,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;bossScale*=1+Math.min(.24,Math.floor((state.wave-1)/100)*.06);let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
     let heroAttack=heroAttackAnim>0?1-heroAttackAnim/.34:0, enemyAttack=enemyAttackAnim>0?1-enemyAttackAnim/.32:0;
@@ -548,7 +587,9 @@
       drawWeatherEffect(ctx,enemyX);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
+      if(arcaneStacks>0){const markY=barY-((enemy.elite||enemy.boss)?27:15);drawArcaneMarks(ctx,enemyX,markY,arcaneStacks)}
     }
+    drawArcaneBurst(ctx,enemyX);
     if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
   }
@@ -569,13 +610,15 @@
     if(weatherEffect){weatherEffect.life-=dt;if(weatherEffect.life<=0)weatherEffect=null}
     combatClock+=tempestStun>0?0:dt*Math.min(1.35,stats.speed)*(tempestHaste>0?1.50:1);
     particleClock+=dt;
-    heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);
+    heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);
+    if(!(classes[state.class]?.passive==='Arcane Resonance'||classes[state.class]?.passive2==='Arcane Resonance')){arcaneStacks=0;arcaneTimer=0}
+    if(arcaneStacks>0){arcaneTimer-=dt;if(arcaneTimer<=0){arcaneStacks=0;arcaneTimer=0}}
     particles.forEach(p=>{p.life-=dt;p.y-=dt*13});particles=particles.filter(p=>p.life>0);
     if(deadTimer>0){
       deadTimer-=dt;
       if(deadTimer<=0){
         const rewind=Math.max(1,Math.floor(state.highestWave*.8));
-        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;
+        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
@@ -611,6 +654,18 @@
         floatText(`${hitTag}${crit?'CRIT ':''}${doubleTriggered?'×2 ':''}-${hit}`,292,105,crit?'#efcf73':'#f1d8ae');
         if(stats.lifesteal>0){let healed=Math.max(0,Math.ceil(hit*stats.lifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
         if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
+        if(enemy.alive&&passiveNames.includes('Arcane Resonance')){
+          if(arcaneStacks>=5){
+            arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=.65;
+            const magicPower=stats.damage;
+            const severHit=Math.max(1,Math.round(stats.damage*1.2+magicPower*.8));
+            enemy.hp=Math.max(0,enemy.hp-severHit);updateEnemyHP();
+            floatText(`Resonant Sever -${severHit}`,292,82,'#c9a6ff');
+            if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
+          }else{
+            arcaneStacks=Math.min(5,arcaneStacks+1);arcaneTimer=4;
+          }
+        }
         if(enemy.alive&&passiveNames.includes('Fireball')&&Math.random()<.15){
           const fireHit=Math.max(1,Math.round(stats.damage*.60));
           enemy.hp=Math.max(0,enemy.hp-fireHit);updateEnemyHP();fireballAnim=.55;
@@ -637,13 +692,13 @@
     }else{
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
-        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;enemyAttackAnim=0;
+        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;enemyAttackAnim=0;
         $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
       }
     }
   }
   function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
-  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
+  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sellAll!==undefined)sellAllUnequipped();else if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
   $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode>=20?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
