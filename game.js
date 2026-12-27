@@ -13,7 +13,7 @@
     druid:{name:'Druid',title:'Wildheart Keeper',root:'mage',hp:1.12,damage:1.38,speed:.98,defense:5,description:'Ancient magic shaped from root and storm.',passive:'Renewing Roots',passiveDesc:'+2% lifesteal.'},
     spellblade:{name:'Spellblade',title:'Runebark Duelist',root:'mage',hp:1.02,damage:1.46,speed:1.08,defense:7,description:'A warrior-scholar wielding blade and spell.',passive:'Arcane Edge',passiveDesc:'+15% critical damage.'},
     warden:{name:'Warden',title:'Thornland Sentinel',root:'archer',hp:1.18,damage:1.22,speed:1.16,defense:8,description:'A patient guardian of forest paths.',passive:'Briar Guard',passiveDesc:'+10% defense.'},
-    sharpshooter:{name:'Sharpshooter',title:'Moonbow Executioner',root:'archer',hp:.96,damage:1.42,speed:1.26,defense:4,description:'Exceptional range and precise killing power.',passive:'Deadeye',passiveDesc:'+8% critical chance.'},
+    sharpshooter:{name:'Sharpshooter',title:'Moonbow Executioner',root:'archer',hp:.96,damage:1.42,speed:1.26,defense:4,description:'Exceptional range and precise killing power.',passive:'Double Volley',passiveDesc:'25% chance for a double attack.'},
     nightblade:{name:'Nightblade',title:'Veilknife Phantom',root:'assassin',hp:.92,damage:1.34,speed:1.30,defense:3,description:'A shadow blade of sudden, precise attacks.',passive:'Veilstrike',passiveDesc:'+12% damage against elites and bosses.'},
     ranger:{name:'Ranger',title:'Gloamtrail Stalker',root:'assassin',hp:1.04,damage:1.26,speed:1.28,defense:5,description:'A mobile hunter who thrives between shadows.',passive:'Trailblazer',passiveDesc:'+10% attack pace.'},
     warmaster:{name:'Warmaster',title:'Crown of Iron',root:'warrior',hp:1.55,damage:1.62,speed:.92,defense:18,description:'An unmatched master of the battlefield.',passive:'War Rhythm',passiveDesc:'+10% damage.'},
@@ -166,7 +166,7 @@
     let passiveDamage=cls.passive==='War Rhythm'?1.10:cls.passive==='Tectonic Might'?1.20:cls.passive==='Worldroot'?1.25:1;
     let passiveSpeed=cls.passive==='Shadowstep'?1.08:cls.passive==='Trailblazer'?1.10:cls.passive==='Night Court'?1.14:cls.passive==='Unseen Crown'?1.18:1;
     let passiveDefense=cls.passive==='Iron Resolve'?8:cls.passive==='Dawnward'?12:cls.passive==='Briar Guard'?10:cls.passive==='Watchful'?15:cls.passive==='Living Bastion'?20:0;
-    let passiveCrit=cls.passive==='Keen Sight'?4:cls.passive==='Deadeye'?8:cls.passive==='Perfect Ambush'?10:cls.passive==='Star Guidance'?12:cls.passive==='Omniscience'?18:0;
+    let passiveCrit=cls.passive==='Keen Sight'?4:cls.passive==='Perfect Ambush'?10:cls.passive==='Star Guidance'?12:cls.passive==='Omniscience'?18:0;
     let passiveCritDamage=cls.passive==='Wildcasting'?12:cls.passive==='Arcane Edge'?15:cls.passive==='Eclipse Shot'?25:cls.passive==='Astral Focus'?30:0;
     let passiveLifesteal=cls.passive==='Renewing Roots'?2:cls.passive==='Last Secret'?4:cls.passive==='Undying Memory'?6:0;
     let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
@@ -556,7 +556,8 @@
         let cls=classes[state.class]||{};let conditionalDamage=1;
         if(cls.passive==='Blood Fury'&&state.hp<=stats.maxHp*.5)conditionalDamage=1.18;
         if((cls.passive==='Veilstrike'||cls.passive==='Event Horizon'||cls.passive==='Final Eclipse')&&(enemy.elite||enemy.boss)){conditionalDamage=cls.passive==='Veilstrike'?1.12:cls.passive==='Event Horizon'?1.18:1.20}
-        let hitCount=cls.passive==='Double Shot'&&Math.random()<.15?2:1;
+        const doubleChance=cls.passive==='Double Shot'?.15:cls.passive==='Double Volley'?.25:0;
+        let hitCount=doubleChance&&Math.random()<doubleChance?2:1;
         for(let attack=0;attack<hitCount&&enemy.alive;attack++){
           let crit=Math.random()*100<stats.critRate;let hit=Math.max(1,Math.round(stats.damage*conditionalDamage*(crit?1+stats.critDamage/100:1)));
           enemy.hp=Math.max(0,enemy.hp-hit);updateEnemyHP();heroAttackAnim=.34;floatText(`${crit?'CRIT -':'-'}${hit}`,292,attack===0?105:96,crit?'#efcf73':'#f1d8ae');
