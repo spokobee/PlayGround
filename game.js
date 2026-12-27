@@ -46,7 +46,7 @@
   Object.keys(rebirthData.rewards).forEach(stat=>{rebirthData.rewards[stat]=Math.max(0,Math.floor(Number(rebirthData.rewards[stat])||0))});
   let state;
   try { state = Object.assign(structuredClone(base), JSON.parse(localStorage.getItem(STORE)||'{}')); } catch { state = structuredClone(base); }
-  state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.initialClass=state.initialClass||state.class||null;state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));if(state.class!==null&&!classes[state.class])state.class=null;if(state.initialClass&&classes[state.initialClass]&&!classes[state.initialClass].root)state.initialClass=null;if(state.level<10&&state.tab==='class')state.tab='inventory';
+  state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.initialClass=state.initialClass||state.class||null;state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));if(state.class!==null&&!classes[state.class])state.class=null;if(!state.initialClass||!['warrior','mage','archer','assassin'].includes(state.initialClass)||!classes[state.initialClass]||classes[state.initialClass].root!==state.initialClass)state.initialClass=null;Object.keys(state.advances).forEach(level=>{const key=state.advances[level];if(key&&!classes[key]||(key&&state.initialClass&&classes[key].root!==state.initialClass))state.advances[level]=null});if(state.initialClass&&state.class&&classes[state.class]?.root!==state.initialClass){const root=state.initialClass;const fallback=state.advances[1000]||state.advances[500]||state.advances[200]||state.advances[100]||state.advances[60]||state.advances[40]||state.advances[20]||root;if(classes[fallback]?.root===root)state.class=fallback;else state.class=root}if(state.level<10&&state.tab==='class')state.tab='inventory';
   let elapsed=0, combatClock=0, spawnClock=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -87,7 +87,8 @@
       state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
     }else{
       const milestone=advancementLevel();if(!milestone)return;
-      if(classes[key].root!==state.initialClass)return;
+      if(!['warrior','mage','archer','assassin'].includes(state.initialClass))return;
+      if(!classes[state.initialClass]||classes[key].root!==classes[state.initialClass].root||classes[key].root!==state.initialClass)return;
       let oldMax=calc().maxHp,healthRatio=oldMax>0?state.hp/oldMax:1;
       state.advances[milestone]=key;state.class=key;
       state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
