@@ -49,7 +49,7 @@
   function chapterIndex(w=state.wave){return Math.floor((w-1)/30)}
   function mapIndex(w=state.wave){return chapterIndex(w)%palettes.length}
   function localWave(w=state.wave){return (w-1)%30+1}
-  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),boss=local===30,elite=!boss&&local%10===0;let kind=(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*(boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);return{name,kind,variant,prefix,max,hp:max,elite,boss,map,chapter,local,attack:Math.round(attackBase*(boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),dragon=w>0&&w%100===0,boss=dragon||local===30,elite=!boss&&local%10===0;let kind=dragon?5:(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*(dragon?22:boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);return{name,kind,variant,prefix,max,hp:max,elite,boss,dragon,map,chapter,local,attack:Math.round(attackBase*(dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0;a.defense+=it.defense||0}return a},{damage:0,hp:0,speed:0,defense:0});let cls=classes[state.class]||{hp:1,damage:1,speed:1,defense:0};let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+gear.hp)*cls.hp);return{maxHp,damage:(12+state.upgrade.damage*2+state.stats.damage*2+gear.damage)*cls.damage,speed:(1+state.upgrade.speed*.08+state.stats.speed*.05+gear.speed)*cls.speed,defense:Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+gear.defense+cls.defense)}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
   function advancementLevel(){return [20,40,60].find(level=>state.level>=level&&!state.advances[level])||null}
@@ -231,6 +231,13 @@
       c.restore();
     } else {
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
+      const enemyStrike=swing>0?1-swing:0;
+      const strikeSide=kind===2||kind===3?-1:1;
+      const strikeReach=enemyStrike>0?Math.sin(enemyStrike*Math.PI)*18:0;
+      if(enemyStrike>0){
+        c.save();c.globalAlpha=.38+Math.sin(enemyStrike*Math.PI)*.38;c.fillStyle=sty.accent;
+        box(c,strikeSide*(13+strikeReach),-31,5,5,sty.accent);c.restore();
+      }
       const variant=enemy.variant||((state.wave-1)%100)+1;
       const cycle=Math.floor((state.wave-1)/100);
       const powerTier=Math.min(4,Math.floor((state.wave-1)/100));
@@ -269,6 +276,19 @@
       if(powerTier>=2){box(c,-26,-51,8,15,armor);box(c,18,-51,8,15,armor);dot(c,-27,-56,aura,3);dot(c,27,-56,aura,3)}
       if(powerTier>=3){c.strokeStyle=aura;c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.moveTo(-20,-66);c.lineTo(-28,-79);c.lineTo(-31,-94);c.moveTo(20,-66);c.lineTo(28,-79);c.lineTo(31,-94);c.stroke();c.globalAlpha=1}
       if(powerTier>=4){box(c,-10,-96,20,4,aura);box(c,-6,-103,12,8,aura);box(c,-11,-106,4,10,aura);box(c,7,-106,4,10,aura)}
+      // Kind-specific fight pose: weapon slash, punching, or claw/swipe strike.
+      if(enemyStrike>0){
+        if(kind===2||kind===4){
+          c.save();c.translate(strikeSide*(13+strikeReach),-31);c.rotate(strikeSide*(-.95+Math.sin(enemyStrike*Math.PI)*1.8));
+          box(c,-2,-4,5,30,trim);box(c,-6,-10,12,7,armor);c.restore();
+        }else if(kind===0||kind===1){
+          c.save();c.translate(strikeSide*(10+strikeReach),-27);c.rotate(strikeSide*(-.55+Math.sin(enemyStrike*Math.PI)*1.2));
+          box(c,-5,-4,10,22,sty.body);box(c,-8,-8,16,8,trim);c.restore();
+        }else{
+          c.save();c.translate(strikeSide*(12+strikeReach),-28);c.rotate(strikeSide*(-.7+Math.sin(enemyStrike*Math.PI)*1.5));
+          box(c,-4,-3,8,18,sty.body);box(c,-7,-8,14,7,sty.accent);c.restore();
+        }
+      }
       // variant weapon: cleaver, staff, spear, claws or paired blades
       if(elite||powerTier>=2){
         const weaponKind=(variant+kind)%5;
@@ -307,21 +327,21 @@
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
     groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0);
     if(enemy.alive){
-      groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,state.gear,sceneTick);
+      groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,state.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
     }
-    if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
+    if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
   }
   function drawPortrait(){let w=portrait.width,h=portrait.height; pctx.setTransform(1,0,0,1,0,0);let pal=palettes[mapIndex()],g=pctx.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(1,pal.mid);pctx.fillStyle=g;pctx.fillRect(0,0,w,h);for(let i=0;i<9;i++){let x=i*31-8,ht=45+(i*19%45);box(pctx,x,120-ht,15,ht+90,pal.far);box(pctx,x-7,112-ht,28,12,pal.mid)}box(pctx,0,156,w,54,pal.ground);box(pctx,0,155,w,3,pal.accent+'77');for(let i=0;i<15;i++)box(pctx,i*19%w,169+(i*11%32),3,1,pal.accent+'99');groundSprite(pctx,110,184,'hero',1.62,state.gear,sceneTick,0)}
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function sceneStep(dt){let stats=calc(),sim=dt*state.speedMode;sceneTick+=sim;elapsed+=sim;combatClock+=sim*Math.min(1.35,stats.speed);particleClock+=sim;heroAttackAnim=Math.max(0,heroAttackAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);particles.forEach(p=>{p.life-=sim;p.y-=sim*13});particles=particles.filter(p=>p.life>0);
-    if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){state.gold=Math.max(0,state.gold-8);state.wave=mapStart(state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;
+    if(deadTimer>0){deadTimer-=sim;if(deadTimer<=0){const rewind=Math.max(1,Math.floor(state.wave*.5));state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;
       state.hp=0;
       const fullVitality=calc().maxHp;
       state.hp=fullVitality;
-      $('#sceneCaption').textContent='At the map’s first step, you rise and try again.';toast(`Back at the beginning of ${palettes[mapIndex()].sub}. Vitality restored: ${fullVitality}/${fullVitality}.`);updateUI();save()}return}
+      $('#sceneCaption').textContent='The trail bends backward, but your journey continues.';toast(`Fall back to wave ${rewind}. Vitality restored: ${fullVitality}/${fullVitality}.`);updateUI();save()}return}
     if(enemy.alive){if(combatClock>=Math.max(.36,.95/Math.max(.65,Math.min(1.35,stats.speed)))){combatClock=0;let hit=Math.max(1,Math.round(stats.damage));enemy.hp-=hit;updateEnemyHP();heroAttackAnim=.34;floatText(`-${hit}`,292,105,'#f1d8ae');if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;awardKill()}}
       if(enemy.alive){spawnClock+=sim;if(spawnClock>=enemy.attackSpeed){spawnClock=0;let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp-=damage;enemyAttackAnim=.32;floatText(`-${damage}`,109,112,'#e68469');if(state.hp<=0){state.hp=0;deadTimer=1.35;toast('Thimblecap falls — gathering strength…')}updateUI();save()}}
     }else{spawnClock-=sim;if(spawnClock<=0){state.wave++;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;$('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save()}}
