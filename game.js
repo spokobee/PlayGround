@@ -148,7 +148,9 @@
   function chapterIndex(w=state.wave){return Math.floor((w-1)/30)}
   function mapIndex(w=state.wave){return chapterIndex(w)%palettes.length}
   function localWave(w=state.wave){return (w-1)%30+1}
-  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),dragon=w>0&&w%100===0,boss=dragon||local===30,elite=!boss&&local%10===0;let kind=dragon?5:(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*(dragon?22:boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);return{name,kind,variant,prefix,max,hp:max,elite,boss,dragon,map,chapter,local,attack:Math.round(attackBase*(dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),dragon=w>0&&w%100===0,boss=dragon||local===30,elite=!boss&&local%10===0;let kind=dragon?5:(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*(dragon?22:boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
+  const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret'];let tier=dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
+  return{name,kind,variant,prefix,max,hp:max,elite,boss,dragon,map,chapter,local,gear,attack:Math.round(attackBase*(dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0;a.defense+=it.defense||0;a.critRate+=it.critRate||0}return a},{damage:0,hp:0,speed:0,defense:0,critRate:0});let cls=classes[state.class]||{hp:1,damage:1,speed:1,defense:0};let r=rebirthData.rewards;let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp);return{maxHp,damage:(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage,speed:(1+state.upgrade.speed*.08+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed,defense:Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense),critRate:Math.min(75,r.critRate*.1+gear.critRate),critDamage:50+r.critDamage*25,lifesteal:r.lifesteal*1.5}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
   function advancementLevel(){return advancementMilestones.find(level=>state.level>=level&&!state.advances[level])||null}
@@ -350,6 +352,7 @@
       c.restore();
     } else {
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
+      const enemyGear=gear||enemy.gear||{};
       const enemyStrike=swing>0?1-swing:0;
       const strikeSide=kind===2||kind===3?-1:1;
       const strikeReach=enemyStrike>0?Math.sin(enemyStrike*Math.PI)*18:0;
@@ -362,8 +365,8 @@
       const powerTier=Math.min(4,Math.floor((state.wave-1)/100));
       const aura=elite?'#cfaa70':cycle>=2?'#b77b83':'#6f7d64';
       const mark=(variant*13+kind*7)%5;
-      const armor=elite||cycle>=1 ? '#657066' : sty.dark;
-      const trim=variant%10===0?'#f1d68c':variant%3===0?'#b6d1a0':sty.accent;
+      const armor=enemyGear.Chest?.armor||((elite||cycle>=1) ? '#657066' : sty.dark);
+      const trim=enemyGear.Chest?.trim||(variant%10===0?'#f1d68c':variant%3===0?'#b6d1a0':sty.accent);
       // Every wave has a deterministic variant identity, while high cycles add an escalating form.
       c.globalAlpha=.08+Math.min(.16,powerTier*.035);
       box(c,-25,-68,50,67,aura);c.globalAlpha=1;
@@ -409,13 +412,17 @@
         }
       }
       // variant weapon: cleaver, staff, spear, claws or paired blades
+      if(enemyGear.Hands){box(c,-20,-16,8,7,enemyGear.Hands.armor);box(c,12,-16,8,7,enemyGear.Hands.armor);box(c,-20,-17,8,2,enemyGear.Hands.trim);box(c,12,-17,8,2,enemyGear.Hands.trim)}
+      if(enemyGear.Boots){box(c,-13,-3,10,4,enemyGear.Boots.armor);box(c,3,-3,10,4,enemyGear.Boots.armor);box(c,-12,-5,8,2,enemyGear.Boots.trim);box(c,4,-5,8,2,enemyGear.Boots.trim)}
+      if(enemyGear.Head){box(c,-12,-60,24,5,enemyGear.Head.armor);box(c,-8,-66,16,7,enemyGear.Head.trim);dot(c,-7,-58,enemyGear.Head.trim,2);dot(c,5,-58,enemyGear.Head.trim,2)}
       if(elite||powerTier>=2){
         const weaponKind=(variant+kind)%5;
-        if(weaponKind===0){box(c,14,-35,4,31,trim);box(c,11,-50,10,18,armor);box(c,9,-55,14,7,trim)}
-        else if(weaponKind===1){box(c,-18,-48,3,37,trim);box(c,-22,-58,11,12,armor);dot(c,-18,-64,aura,4)}
-        else if(weaponKind===2){box(c,17,-15,3,31,trim);box(c,13,-40,11,28,armor);box(c,15,-43,7,6,trim)}
-        else if(weaponKind===3){box(c,-20,-18,5,20,trim);box(c,14,-18,5,20,trim);box(c,-23,-25,10,7,armor);box(c,13,-25,10,7,armor)}
-        else{box(c,15,-47,3,39,trim);box(c,12,-56,9,12,aura)}
+        const weaponBlade=enemyGear.Weapon?.blade||trim, weaponTrim=enemyGear.Weapon?.trim||armor;
+        if(weaponKind===0){box(c,14,-35,4,31,weaponTrim);box(c,11,-50,10,18,weaponBlade);box(c,9,-55,14,7,weaponTrim)}
+        else if(weaponKind===1){box(c,-18,-48,3,37,weaponTrim);box(c,-22,-58,11,12,weaponBlade);dot(c,-18,-64,aura,4)}
+        else if(weaponKind===2){box(c,17,-15,3,31,weaponTrim);box(c,13,-40,11,28,weaponBlade);box(c,15,-43,7,6,weaponTrim)}
+        else if(weaponKind===3){box(c,-20,-18,5,20,weaponTrim);box(c,14,-18,5,20,weaponTrim);box(c,-23,-25,10,7,weaponBlade);box(c,13,-25,10,7,weaponBlade)}
+        else{box(c,15,-47,3,39,weaponTrim);box(c,12,-56,9,12,weaponBlade)}
       }
       if(elite){box(c,-14,-64,28,6,enemy.boss?'#cfaf66':'#ba8060');box(c,-10,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,5,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,-3,-77,6,12,'#d7b76c');if(enemy.boss){box(c,-25,-72,4,20,'#d6c37c');box(c,20,-72,4,20,'#d6c37c');}}
       
@@ -446,7 +453,7 @@
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
     groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0);
     if(enemy.alive){
-      groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,state.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
+      groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
     }
