@@ -131,6 +131,16 @@
       const weaponRoot=classes[state.class]?.root||state.class;
       const costume={warrior:{cap:'#9c493e',shade:'#552e2c',body:'#768895',bodyShade:'#394851',boot:'#393b3b',glove:'#a7654f',trim:'#e0b86a'},mage:{cap:'#64528c',shade:'#392f5b',body:'#536b91',bodyShade:'#303950',boot:'#343448',glove:'#8976b1',trim:'#d4c0ed'},archer:{cap:'#587748',shade:'#344a32',body:'#74824c',bodyShade:'#424d32',boot:'#3a4430',glove:'#8a7046',trim:'#d4c77c'},assassin:{cap:'#4c4058',shade:'#292733',body:'#51475d',bodyShade:'#302d39',boot:'#292832',glove:'#755d77',trim:'#bc8ac5'}}[weaponRoot]||{cap:'#be674e',shade:'#75413a',body:'#d6c49a',bodyShade:'#7b765c',boot:'#554437',glove:'#ae8351',trim:'#d4bd79'};
       const cap=head?.cap||costume.cap, capShade=head?'#6a4535':costume.shade, body=chest?.armor||costume.body, bodyShade=chest?'#514c3b':costume.bodyShade, boot=boots?.armor||costume.boot, glove=hands?.armor||costume.glove;
+      // Character presence grows with each class milestone.
+      const milestoneTier=state.advances[60]?3:state.advances[40]?2:state.advances[20]?1:0;
+      const auraColors={warrior:['#e9bd69','#a95f3f'],mage:['#d4c0ed','#9e82cf'],archer:['#d4c77c','#78945c'],assassin:['#bc8ac5','#72577d']}[weaponRoot]||['#d4bd79','#9a7951'];
+      if(milestoneTier>0){
+        c.globalAlpha=.12+milestoneTier*.055;
+        box(c,-24,-73-milestoneTier*3,48,78,auraColors[1]);
+        c.globalAlpha=1;
+        dot(c,-27,-54-milestoneTier*2,auraColors[0],1+milestoneTier);
+        dot(c,24,-61-milestoneTier*2,auraColors[0],1+milestoneTier);
+      }
       // cast shadow
       box(c,-20,1,39,4,'#10180f99');
       // stride and boots
@@ -138,14 +148,51 @@
       // stalk body, layered tunic and armor
       box(c,-12,-35,24,27,bodyShade);box(c,-10,-34,20,24,body);box(c,-8,-31,5,16,chest?.trim||'#99885f');box(c,4,-32,7,17,bodyShade);box(c,-10,-14,20,4,bodyShade);
       if(chest){box(c,-12,-34,5,12,chest.trim||'#c39a62');box(c,7,-34,5,12,chest.trim||'#c39a62');box(c,-2,-28,5,4,'#d7c68c');}else{box(c,-8,-28,3,3,'#c7af79');box(c,4,-24,3,3,'#b49767')}
+      // Milestone armor escalates in size and menace.
+      if(milestoneTier>=1){
+        box(c,-19,-37,7,12,bodyShade);box(c,12,-37,7,12,bodyShade);
+        box(c,-19-milestoneTier,-40,9,5,chest?.trim||costume.trim);
+        box(c,10+milestoneTier,-40,9,5,chest?.trim||costume.trim);
+      }
+      if(milestoneTier>=2){
+        box(c,-24,-44,9,8,bodyShade);box(c,15,-44,9,8,bodyShade);
+        box(c,-22,-47,5,5,costume.trim);box(c,17,-47,5,5,costume.trim);
+      }
+      if(milestoneTier>=3){
+        box(c,-27,-52,6,13,bodyShade);box(c,21,-52,6,13,bodyShade);
+        box(c,-27,-55,8,5,auraColors[0]);box(c,19,-55,8,5,auraColors[0]);
+        c.strokeStyle=auraColors[0];c.globalAlpha=.65;c.lineWidth=1;
+        c.beginPath();c.moveTo(-20,-68);c.lineTo(-28,-79);c.lineTo(-31,-91);c.moveTo(20,-68);c.lineTo(28,-79);c.lineTo(31,-91);c.stroke();c.globalAlpha=1;
+      }
       // arms and articulated cuffs
       box(c,-18,-32,7,17,bodyShade);box(c,-20,-16,9,7,glove);box(c,12,-32,7,16,body);box(c,13,-17,9,8,glove);box(c,-19,-16,7,2,hands?.trim||'#d0ad67');box(c,14,-17,7,2,hands?.trim||'#d0ad67');
       // neck + mushroom cap silhouette
       box(c,-5,-42,10,10,'#d3c09a');box(c,-10,-52,20,14,'#dbcba6');box(c,-15,-62,30,13,capShade);box(c,-12,-67,24,7,cap);box(c,-7,-70,14,4,cap);box(c,-20,-61,7,5,capShade);box(c,13,-61,7,5,capShade);box(c,-12,-57,24,4,head?.trim||'#e4bd70');
       // spots / face
       dot(c,-6,-64,head?.trim||'#e8cf8e',3);dot(c,7,-62,head?.trim||'#e8cf8e',2);dot(c,-2,-59,'#eee0bd',2);box(c,-5,-48,3,3,'#282b22');box(c,4,-48,3,3,'#282b22');box(c,-1,-43,4,2,'#94765d');
-      // headwear tells
+      // Headwear tells and branch-specific intimidation.
       if(head){box(c,-2,-76,4,7,head.trim||'#e8d095');box(c,-1,-80,2,5,head.trim||'#e8d095');}
+      if(milestoneTier>=1){
+        if(weaponRoot==='warrior'){
+          box(c,-18,-69,7,4,costume.trim);box(c,11,-69,7,4,costume.trim);box(c,-22,-74,5,3,costume.trim);box(c,17,-74,5,3,costume.trim);
+        }else if(weaponRoot==='mage'){
+          box(c,-12,-74,24,4,auraColors[0]);dot(c,-15,-70,auraColors[0],3);dot(c,15,-70,auraColors[0],3);
+        }else if(weaponRoot==='archer'){
+          box(c,-17,-72,34,3,costume.trim);box(c,-20,-75,6,5,costume.trim);box(c,14,-75,6,5,costume.trim);
+        }else{
+          box(c,-16,-69,5,9,capShade);box(c,11,-69,5,9,capShade);box(c,-19,-75,8,4,costume.trim);box(c,11,-75,8,4,costume.trim);
+        }
+      }
+      if(milestoneTier>=2){
+        box(c,-5,-84,10,12,costume.trim);
+        box(c,-8,-87,16,4,costume.trim);
+        dot(c,-2,-81,auraColors[0],3);dot(c,5,-81,auraColors[0],3);
+      }
+      if(milestoneTier>=3){
+        box(c,-10,-92,20,5,auraColors[0]);box(c,-6,-99,12,8,auraColors[0]);
+        box(c,-11,-101,4,10,auraColors[0]);box(c,7,-101,4,10,auraColors[0]);box(c,-2,-105,4,11,auraColors[0]);
+        dot(c,-3,-72,auraColors[0],2);dot(c,7,-69,auraColors[0],2);
+      }
       // Class-specific held weapon, tinted by the equipped weapon rarity
       const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c', gem=weapon?.trim||costume.trim;
       c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
