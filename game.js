@@ -563,17 +563,26 @@
         let cls=classes[state.class]||{};let conditionalDamage=1;
         if(cls.passive==='Blood Fury'&&state.hp<=stats.maxHp*.5)conditionalDamage=1.18;
         if((cls.passive==='Veilstrike'||cls.passive==='Event Horizon'||cls.passive==='Final Eclipse')&&(enemy.elite||enemy.boss)){conditionalDamage=cls.passive==='Veilstrike'?1.12:cls.passive==='Event Horizon'?1.18:1.20}
-        const doubleChance=cls.passive==='Double Shot'?.15:cls.passive==='Double Volley'?.25:cls.passive==='Dawn Volley'?.70:0;
+        const passiveNames=classPassiveList(cls).map(p=>p.name);
+        const doubleChance=passiveNames.includes('Dawn Volley')?.70:passiveNames.includes('Double Volley')?.25:passiveNames.includes('Double Shot')?.15:0;
+        const doublePassive=doubleChance?(passiveNames.find(n=>n==='Dawn Volley'||n==='Double Volley'||n==='Double Shot')):'';
+        const critPassive=['Keen Sight','Perfect Ambush','Star Guidance','Omniscience'].includes(cls.passive)?cls.passive:'';
         let hitCount=doubleChance&&Math.random()<doubleChance?2:1;
         for(let attack=0;attack<hitCount&&enemy.alive;attack++){
           let crit=Math.random()*100<stats.critRate;let hit=Math.max(1,Math.round(stats.damage*conditionalDamage*(crit?1+stats.critDamage/100:1)));
-          enemy.hp=Math.max(0,enemy.hp-hit);updateEnemyHP();heroAttackAnim=.34;floatText(`${crit?'CRIT -':'-'}${hit}`,292,attack===0?105:96,crit?'#efcf73':'#f1d8ae');
+          enemy.hp=Math.max(0,enemy.hp-hit);updateEnemyHP();heroAttackAnim=.34;
+          const hitTags=[];
+          if(conditionalDamage>1)hitTags.push(cls.passive);
+          if(attack>0&&doublePassive)hitTags.push(doublePassive);
+          if(crit&&critPassive)hitTags.push(critPassive);
+          const hitTag=hitTags.length?`${hitTags.join(' · ')} `:'';
+          floatText(`${hitTag}${crit?'CRIT -':'-'}${hit}`,292,attack===0?105:96,crit?'#efcf73':'#f1d8ae');
           if(stats.lifesteal>0){let healed=Math.max(0,Math.ceil(hit*stats.lifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();break}
         }
         if(enemy.alive&&cls.passive==='Tempest Fury'&&Math.random()<.03){
           const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',.30,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
-          const weatherHit=Math.max(1,Math.round(stats.damage*weather[1]));enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`${weather[0]} -${weatherHit}`,292,63,weather[2]);
+          const weatherHit=Math.max(1,Math.round(stats.damage*weather[1]));enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]} -${weatherHit}`,292,63,weather[2]);
           weatherEffect={kind:weather[0],life:weather[0]==='Heavy Rain'?1.25:.9,duration:weather[0]==='Heavy Rain'?1.25:.9};
           if(weatherRoll===0)tempestStun=3;if(weatherRoll===1)tempestHaste=8;if(weatherRoll===3){meteorBurn=30;meteorBurnTick=1}particleClock=.25;
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill()}
