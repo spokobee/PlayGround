@@ -137,7 +137,7 @@
   state.equippedSkin=validSkins.includes(state.equippedSkin)&&state.ownedSkins.includes(state.equippedSkin)?state.equippedSkin:'classic';
   normalizeClassProgression(state);if(state.level<10&&state.tab==='class')state.tab='inventory';
   if(rebirthData.count<=0&&state.tab==='rebirth')state.tab='inventory';
-  let elapsed=0, combatClock=0, spawnClock=0, enemyAttackClock=0, victoryTimer=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
+  let elapsed=0, combatClock=0, spawnClock=0, enemyAttackClock=0, victoryTimer=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, heroDoubleShot=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let tempestStun=0, tempestHaste=0, meteorBurn=0, meteorBurnTick=0;
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
@@ -284,7 +284,7 @@
   function box(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
   function outline(c,x,y,w,h,color='#171c16'){c.strokeStyle=color;c.lineWidth=1;c.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.round(w)-1,Math.round(h)-1)}
   function dot(c,x,y,color,size=2){box(c,x,y,size,size,color)}
-  function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0){
+  function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0,doubleShot=false){
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
     const walking=Math.sin(t*7)*1.5;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
     if(kind==='hero'){
@@ -369,7 +369,7 @@
         box(c,9,-30,6,6,bodyShade);
         box(c,Math.min(14,handX),-24,Math.max(3,Math.abs(14-handX)+2),5,bodyShade);
         c.strokeStyle=gem;c.lineWidth=.9;c.beginPath();c.moveTo(21,-37);c.lineTo(nockX,-21);c.lineTo(21,-5);c.stroke();
-        if(swing<.30)paintArrow(nockX,-22);
+        if(swing<.30){if(doubleShot){paintArrow(nockX,-26);paintArrow(nockX,-18)}else paintArrow(nockX,-22)}
         c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(21,-37);c.quadraticCurveTo(35,-21,21,-5);c.stroke();
         box(c,25,-25,5,8,grip);
         box(c,24,-25,7,6,glove);
@@ -397,10 +397,17 @@
         const launch=Math.max(0,Math.min(1,(swing-.30)/.55));
         if(launch<1){
           const arrowX=25+launch*135;
-          c.globalAlpha=.35;box(c,arrowX-17,-21,14,1,blade);
-          c.globalAlpha=.16;box(c,arrowX-27,-21,8,1,gem);
-          c.globalAlpha=1;
-          paintArrow(arrowX,-22);
+          const paintFlight=(x,y)=>{
+            c.globalAlpha=.35;box(c,x-17,y+1,14,1,blade);
+            c.globalAlpha=.16;box(c,x-27,y+1,8,1,gem);
+            c.globalAlpha=1;
+            paintArrow(x,y);
+          };
+          paintFlight(arrowX,-22);
+          if(doubleShot){
+            paintFlight(arrowX,-26);
+            paintFlight(Math.max(25,arrowX-8),-18);
+          }
         }
       }
     } else {
@@ -511,7 +518,7 @@
     let heroLunge=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*15:0, enemyLunge=enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*10:0;
     let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
-    groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0);
+    groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0,heroDoubleShot>0&&heroAttackAnim>0);
     if(enemy.alive){
       groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
       drawWeatherEffect(ctx,enemyX);
@@ -538,13 +545,13 @@
     if(weatherEffect){weatherEffect.life-=dt;if(weatherEffect.life<=0)weatherEffect=null}
     combatClock+=tempestStun>0?0:dt*Math.min(1.35,stats.speed)*(tempestHaste>0?1.50:1);
     particleClock+=dt;
-    heroAttackAnim=Math.max(0,heroAttackAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);
+    heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);
     particles.forEach(p=>{p.life-=dt;p.y-=dt*13});particles=particles.filter(p=>p.life>0);
     if(deadTimer>0){
       deadTimer-=dt;
       if(deadTimer<=0){
         const rewind=Math.max(1,Math.floor(state.highestWave*.8));
-        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;
+        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
@@ -567,19 +574,19 @@
         const doubleChance=passiveNames.includes('Dawn Volley')?.70:passiveNames.includes('Double Volley')?.25:passiveNames.includes('Double Shot')?.15:0;
         const doublePassive=doubleChance?(passiveNames.find(n=>n==='Dawn Volley'||n==='Double Volley'||n==='Double Shot')):'';
         const critPassive=['Keen Sight','Perfect Ambush','Star Guidance','Omniscience'].includes(cls.passive)?cls.passive:'';
-        let hitCount=doubleChance&&Math.random()<doubleChance?2:1;
-        for(let attack=0;attack<hitCount&&enemy.alive;attack++){
-          let crit=Math.random()*100<stats.critRate;let hit=Math.max(1,Math.round(stats.damage*conditionalDamage*(crit?1+stats.critDamage/100:1)));
-          enemy.hp=Math.max(0,enemy.hp-hit);updateEnemyHP();heroAttackAnim=.34;
-          const hitTags=[];
-          if(conditionalDamage>1)hitTags.push(cls.passive);
-          if(attack>0&&doublePassive)hitTags.push(doublePassive);
-          if(crit&&critPassive)hitTags.push(critPassive);
-          const hitTag=hitTags.length?`${hitTags.join(' · ')} `:'';
-          floatText(`${hitTag}${crit?'CRIT -':'-'}${hit}`,292,attack===0?105:96,crit?'#efcf73':'#f1d8ae');
-          if(stats.lifesteal>0){let healed=Math.max(0,Math.ceil(hit*stats.lifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
-          if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();break}
-        }
+        const doubleTriggered=doubleChance>0&&Math.random()<doubleChance;
+        let crit=Math.random()*100<stats.critRate;
+        let hit=Math.max(1,Math.round(stats.damage*conditionalDamage*(crit?1+stats.critDamage/100:1)));
+        if(doubleTriggered)hit*=2;
+        enemy.hp=Math.max(0,enemy.hp-hit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
+        const hitTags=[];
+        if(conditionalDamage>1)hitTags.push(cls.passive);
+        if(doubleTriggered&&doublePassive)hitTags.push(doublePassive);
+        if(crit&&critPassive)hitTags.push(critPassive);
+        const hitTag=hitTags.length?`${hitTags.join(' · ')} `:'';
+        floatText(`${hitTag}${crit?'CRIT ':''}${doubleTriggered?'×2 ':''}-${hit}`,292,105,crit?'#efcf73':'#f1d8ae');
+        if(stats.lifesteal>0){let healed=Math.max(0,Math.ceil(hit*stats.lifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
+        if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
         if(enemy.alive&&cls.passive==='Tempest Fury'&&Math.random()<.03){
           const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',.30,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
           const weatherHit=Math.max(1,Math.round(stats.damage*weather[1]));enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]} -${weatherHit}`,292,63,weather[2]);
@@ -600,13 +607,13 @@
     }else{
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
-        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;enemyAttackAnim=0;
+        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;enemyAttackAnim=0;
         $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
       }
     }
   }
   function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
-  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
+  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
   $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode>=20?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
