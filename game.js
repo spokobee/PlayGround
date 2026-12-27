@@ -163,7 +163,18 @@
     astralarcher:{name:'Astral Archer',title:'Arrow at the Edge of Dawn',root:'archer',hp:2.24,damage:2.82,speed:1.6,defense:21,description:'A legendary marksman of stars, seasons, and fate.',passive:'Astral Focus',passiveDesc:'+30% critical damage.',passive2:'Dawn Volley',passiveDesc2:'70% chance for a double attack.'},
     verdantsovereign:{name:'Verdant Sovereign',title:'The Green Reign Eternal',root:'archer',hp:2.6,damage:2.62,speed:1.52,defense:24,description:'A forest sovereign whose dominion never recedes.',passive:'Evergreen Reign',passiveDesc:'+18% maximum vitality.'},
     nightsovereign:{name:'Night Sovereign',title:'Heir to the Unlit Throne',root:'assassin',hp:2,damage:3.2,speed:1.84,defense:19,description:'The ultimate apex of silent speed and perfect lethality.',passive:'Unseen Crown',passiveDesc:'+18% attack pace.'},
-    eclipselord:{name:'Eclipse Lord',title:'Bearer of the Final Dusk',root:'assassin',hp:2.45,damage:2.86,speed:1.7,defense:22,description:'A ruler of shadow and eclipse beyond mortal limits.',passive:'Final Eclipse',passiveDesc:'+20% damage against elites and bosses.'}
+    eclipselord:{name:'Eclipse Lord',title:'Bearer of the Final Dusk',root:'assassin',hp:2.45,damage:2.86,speed:1.7,defense:22,description:'A ruler of shadow and eclipse beyond mortal limits.',passive:'Final Eclipse',passiveDesc:'+20% damage against elites and bosses.'},
+    aetherwarden:{name:'Aether Warden',title:'The Iron Horizon',root:'warrior',hp:3.25,damage:3.45,speed:1.08,defense:38,description:'A post-mythic fortress wielding the weight of collapsing worlds.',passive:'Horizon Bastion',passiveDesc:'+32% defense.'},
+    worldeater:{name:'World Eater',title:'Devourer of Ages',root:'warrior',hp:2.72,damage:4.12,speed:1.02,defense:29,description:'A weapon-shaped titan whose blows break continents.',passive:'Agebreaker',passiveDesc:'+35% damage.'},
+    mythicengine:{name:'Mythic Engine',title:'The Unending Citadel',root:'warrior',hp:4.05,damage:3.68,speed:1.06,defense:42,description:'Living siegecraft beyond mortal engineering.',passive:'Siegeheart',passiveDesc:'+40% maximum vitality.'},
+    rootavatar:{name:'Root Avatar',title:'The Thousand-Year Grove',root:'mage',hp:2.72,damage:4.08,speed:1.22,defense:26,description:'The forest itself awakened to a boundless spell.',passive:'Viridian Crown',passiveDesc:'+10% lifesteal.'},
+    voidoracle:{name:'Void Oracle',title:'Seer Beyond Time',root:'mage',hp:2.28,damage:4.32,speed:1.32,defense:23,description:'A seer whose magic has already answered before the foe acts.',passive:'Future Sight',passiveDesc:'+25% critical chance.'},
+    cosmicloom:{name:'Cosmic Loom',title:'Weaver of All Roads',root:'mage',hp:2.95,damage:4.48,speed:1.28,defense:27,description:'A post-mythic arcanist weaving fate into destruction.',passive:'Fated Spell',passiveDesc:'+45% critical damage.'},
+    dawnsentinel:{name:'Dawn Sentinel',title:'The Ever-Rising Watch',root:'archer',hp:3.18,damage:3.72,speed:1.68,defense:30,description:'An immortal guardian at the first edge of light.',passive:'Dawnward Reign',passiveDesc:'+35% defense.'},
+    starscourge:{name:'Star Scourge',title:'Arrow of the Final Sky',root:'archer',hp:2.58,damage:4.35,speed:1.78,defense:24,description:'A celestial executioner whose volley crosses dying stars.',passive:'Starfall Volley',passiveDesc:'85% chance for a double attack.'},
+    greenabsolute:{name:'Green Absolute',title:'The Forest Unbound',root:'archer',hp:4.12,damage:3.82,speed:1.62,defense:34,description:'The absolute dominion of root, leaf, and season.',passive:'Absolute Evergreen',passiveDesc:'+30% maximum vitality.'},
+    blackcrown:{name:'Black Crown',title:'Sovereign of Absolute Night',root:'assassin',hp:2.82,damage:4.28,speed:2.02,defense:26,description:'A shadow throne elevated beyond history and mercy.',passive:'Crowned Silence',passiveDesc:'+28% attack pace.'},
+    eclipseascendant:{name:'Eclipse Ascendant',title:'The Death of All Suns',root:'assassin',hp:3.15,damage:4.02,speed:1.9,defense:30,description:'An eclipse given ambition, weapon, and will.',passive:'Absolute Eclipse',passiveDesc:'+38% damage against elites and bosses.'}
   };
   function classPassiveList(cls){
     if(!cls)return [];
@@ -188,27 +199,31 @@
       shadowlord:['voidblade','nightsovereign'],voidblade:['umbralking','eclipselord'],umbralking:['shadowlord','eclipselord'],nightsovereign:['voidblade','shadowlord'],eclipselord:['nightsovereign','umbralking']
     },
     100:{
-      warmaster:['ironsovereign','worldbreaker'],ironsovereign:['eternalbulwark','primaltitan'],worldbreaker:['primaltitan','eternalbulwark'],primaltitan:['worldbreaker','ironsovereign'],eternalbulwark:['primaltitan','worldbreaker'],
-      archmage:['stormcaller','lichkeeper'],stormcaller:['godseye','rootlich'],lichkeeper:['rootlich','godseye'],godseye:['archmage','rootlich'],rootlich:['lichkeeper','stormcaller'],
-      grandwarden:['starwarden','eclipsehunter'],starwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','grandwarden'],astralarcher:['grandwarden','starwarden'],verdantsovereign:['eclipsehunter','astralarcher'],
-      shadowlord:['voidblade','umbralking'],voidblade:['eclipselord','nightsovereign'],umbralking:['nightsovereign','eclipselord'],nightsovereign:['shadowlord','voidblade'],eclipselord:['umbralking','nightsovereign']
+      warmaster:['worldbreaker','primaltitan'],ironsovereign:['eternalbulwark','primaltitan'],worldbreaker:['eternalbulwark','primaltitan'],primaltitan:['worldbreaker','eternalbulwark'],eternalbulwark:['worldbreaker','primaltitan'],
+      archmage:['godseye','rootlich'],stormcaller:['rootlich','godseye'],lichkeeper:['godseye','rootlich'],godseye:['stormcaller','rootlich'],rootlich:['stormcaller','godseye'],
+      grandwarden:['astralarcher','verdantsovereign'],starwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','astralarcher'],astralarcher:['grandwarden','verdantsovereign'],verdantsovereign:['starwarden','astralarcher'],
+      shadowlord:['nightsovereign','eclipselord'],voidblade:['eclipselord','nightsovereign'],umbralking:['nightsovereign','eclipselord'],nightsovereign:['voidblade','eclipselord'],eclipselord:['umbralking','nightsovereign']
     },
     200:{
-      warmaster:['eternalbulwark','primaltitan'],ironsovereign:['worldbreaker','eternalbulwark'],worldbreaker:['ironsovereign','primaltitan'],primaltitan:['eternalbulwark','worldbreaker'],eternalbulwark:['ironsovereign','primaltitan'],
-      archmage:['godseye','rootlich'],stormcaller:['archmage','lichkeeper'],lichkeeper:['rootlich','stormcaller'],godseye:['lichkeeper','archmage'],rootlich:['stormcaller','godseye'],
-      grandwarden:['astralarcher','verdantsovereign'],starwarden:['grandwarden','eclipsehunter'],eclipsehunter:['verdantsovereign','starwarden'],astralarcher:['eclipsehunter','grandwarden'],verdantsovereign:['starwarden','astralarcher'],
-      shadowlord:['nightsovereign','eclipselord'],voidblade:['shadowlord','umbralking'],umbralking:['eclipselord','voidblade'],nightsovereign:['umbralking','shadowlord'],eclipselord:['voidblade','nightsovereign']
+      eternalbulwark:['worldbreaker','primaltitan'],primaltitan:['eternalbulwark','worldbreaker'],worldbreaker:['eternalbulwark','primaltitan'],
+      godseye:['rootlich','stormcaller'],rootlich:['godseye','stormcaller'],stormcaller:['rootlich','godseye'],lichkeeper:['rootlich','godseye'],
+      astralarcher:['verdantsovereign','grandwarden'],verdantsovereign:['astralarcher','grandwarden'],grandwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','astralarcher'],
+      nightsovereign:['eclipselord','voidblade'],eclipselord:['nightsovereign','voidblade'],voidblade:['nightsovereign','eclipselord'],umbralking:['eclipselord','nightsovereign']
     },
     500:{
-      warmaster:['eternalbulwark','primaltitan'],ironsovereign:['eternalbulwark','primaltitan'],worldbreaker:['primaltitan','eternalbulwark'],primaltitan:['eternalbulwark','primaltitan'],eternalbulwark:['primaltitan','eternalbulwark'],
-      archmage:['godseye','rootlich'],stormcaller:['godseye','rootlich'],lichkeeper:['rootlich','godseye'],godseye:['rootlich','godseye'],rootlich:['godseye','rootlich'],
-      grandwarden:['astralarcher','verdantsovereign'],starwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','astralarcher'],astralarcher:['verdantsovereign','astralarcher'],verdantsovereign:['astralarcher','verdantsovereign'],
-      shadowlord:['nightsovereign','eclipselord'],voidblade:['nightsovereign','eclipselord'],umbralking:['eclipselord','nightsovereign'],nightsovereign:['eclipselord','nightsovereign'],eclipselord:['nightsovereign','eclipselord']
+      eternalbulwark:['aetherwarden','mythicengine'],primaltitan:['worldeater','mythicengine'],worldbreaker:['aetherwarden','worldeater'],
+      godseye:['cosmicloom','voidoracle'],rootlich:['rootavatar','voidoracle'],stormcaller:['cosmicloom','rootavatar'],lichkeeper:['rootavatar','cosmicloom'],
+      astralarcher:['starscourge','greenabsolute'],verdantsovereign:['dawnsentinel','greenabsolute'],grandwarden:['dawnsentinel','starscourge'],eclipsehunter:['starscourge','dawnsentinel'],
+      nightsovereign:['blackcrown','eclipseascendant'],eclipselord:['eclipseascendant','blackcrown'],voidblade:['blackcrown','eclipseascendant'],umbralking:['eclipseascendant','blackcrown']
     },
     1000:{
-      eternalbulwark:['primaltitan'],primaltitan:['eternalbulwark'],godseye:['rootlich'],rootlich:['godseye'],astralarcher:['verdantsovereign'],verdantsovereign:['astralarcher'],nightsovereign:['eclipselord'],eclipselord:['nightsovereign']
+      aetherwarden:['mythicengine','worldeater'],worldeater:['aetherwarden','mythicengine'],mythicengine:['aetherwarden','worldeater'],
+      rootavatar:['cosmicloom','voidoracle'],voidoracle:['rootavatar','cosmicloom'],cosmicloom:['rootavatar','voidoracle'],
+      dawnsentinel:['starscourge','greenabsolute'],starscourge:['dawnsentinel','greenabsolute'],greenabsolute:['dawnsentinel','starscourge'],
+      blackcrown:['eclipseascendant'],eclipseascendant:['blackcrown']
     }
   };
+
   const earliestClassMilestone={};
   for(const level of Object.keys(advancementTree)){
     for(const parent of Object.keys(advancementTree[level])){
@@ -293,7 +308,31 @@
     {sky:'#3a1c25',glow:'#ef9a70',far:'#65333a',mid:'#49262d',ground:'#55312e',accent:'#d8885a',fog:'#bb7967',name:'Crimson Crucible',chapter:'CHAPTER VI',sub:'THE BLOOD FORGE',biome:'VOLCANIC DEPTHS',weather:'ASHFALL · RED HOUR',location:'THE MELTING ANVIL'}
   ];
   const species=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];
-  const speciesStyle=[{body:'#d4c99d',dark:'#817a62',accent:'#ddd3ae'},{body:'#79966b',dark:'#354d3d',accent:'#a5b17a'},{body:'#9c5c43',dark:'#53362d',accent:'#d29a56'},{body:'#86a65c',dark:'#405639',accent:'#d2bd67'},{body:'#aa8060',dark:'#574435',accent:'#d2a452'}];
+  const ENEMY_CATALOG=[
+    ['Bog Skeleton','Bog Dead','UNDEAD','Skeleton'],['Mire Zombie','Mire Walker','UNDEAD','Zombie'],['Thorn Orc','Briar Breaker','BRUTE','Orc'],['Moss Goblin','Moss Sneak','BEAST','Goblin'],['Iron Dwarf','Iron Anvil','DWARVEN','Dwarf'],
+    ['Fen Witch','Fen Hexer','ARCANE','Witch'],['Rootbound Slasher','Root Ripper','PLANT','Slasher'],['Briar Hound','Briar Fang','BEAST','Hound'],['Moss Knight','Gloam Knight','KNIGHT','Knight'],['Spore Bat','Cavern Flitter','BEAST','Bat'],
+    ['Reed Imp','Reedling','FIEND','Imp'],['Rotcap Shaman','Rotcap Seer','PLANT','Shaman'],['Canker Beetle','Canker Shell','BEAST','Beetle'],['Bog Serpent','Fen Coil','BEAST','Serpent'],['Oldwood Treant','Oldwood Guardian','PLANT','Treant'],
+    ['Ash Revenant','Ashen Husk','UNDEAD','Revenant'],['Cinder Ghoul','Cinder Maw','UNDEAD','Ghoul'],['Brimstone Brute','Brimstone Juggernaut','BRUTE','Brute'],['Ember Wraith','Ember Shade','SPIRIT','Wraith'],['Coalbound Orc','Coalbound Marauder','ORC','Orc'],
+    ['Scorchwing','Scorch Talon','BEAST','Wyvern'],['Ash Moth','Emberwing','BEAST','Moth'],['Cinder Elf','Cinder Ranger','ELF','Elf'],['Magma Slime','Magma Ooze','ELEMENTAL','Slime'],['Forge Beetle','Furnace Shell','CONSTRUCT','Beetle'],
+    ['Rimebound Knight','Frostplate','KNIGHT','Knight'],['Frost Wraith','White Shade','SPIRIT','Wraith'],['Icefang Troll','Icefang','GIANT','Troll'],['Glacial Mage','Glacier Sage','ARCANE','Mage'],['Snowborne Dwarf','Snow Anvil','DWARVEN','Dwarf'],
+    ['Hoarfrost Wolf','Rimefang','BEAST','Wolf'],['Yeti','White Giant','GIANT','Yeti'],['Crystal Spider','Glass Spinner','BEAST','Spider'],['Frost Imp','Rimeling','FIEND','Imp'],['Avalanche Golem','Snowbound Stone','CONSTRUCT','Golem'],
+    ['Veil Stalker','Veil Hunter','SPIRIT','Stalker'],['Hollow Witch','Hollow Hexer','ARCANE','Witch'],['Violet Shade','Violet Ghost','SPIRIT','Shade'],['Mycelium Horror','Mycelium Mass','PLANT','Horror'],['Eclipse Dryad','Eclipse Blossom','PLANT','Dryad'],
+    ['Umbral Moth','Nightwing','BEAST','Moth'],['Moonlit Lynx','Pale Lynx','BEAST','Cat'],['Dream Wisp','Dreamlight','SPIRIT','Wisp'],['Hollow Knight','Veiled Sentinel','KNIGHT','Knight'],['Void Slime','Night Ooze','ELEMENTAL','Slime'],
+    ['Drowned Marauder','Drowned Oar','UNDEAD','Marauder'],['Deepwood Serpent','Darkwood Coil','BEAST','Serpent'],['Reedbound Goblin','Reed Sneak','BEAST','Goblin'],['Silt Golem','Siltbound Stone','CONSTRUCT','Golem'],['Tidal Shaman','Tidecaller','ARCANE','Shaman'],
+    ['Barnacle Crab','Drowned Shell','BEAST','Crab'],['Sunken Elf','Tide Elf','ELF','Elf'],['Blackfin Shark','Darkfin','BEAST','Shark'],['Brine Witch','Brine Hexer','ARCANE','Witch'],['Coral Treant','Reefwood','PLANT','Treant']
+  ];
+  const speciesStyle=[
+    {body:'#d4c99d',dark:'#817a62',accent:'#ddd3ae'},
+    {body:'#79966b',dark:'#354d3d',accent:'#a5b17a'},
+    {body:'#9c5c43',dark:'#53362d',accent:'#d29a56'},
+    {body:'#86a65c',dark:'#405639',accent:'#d2bd67'},
+    {body:'#aa8060',dark:'#574435',accent:'#d2a452'},
+    {body:'#d17a58',dark:'#713f35',accent:'#edb06a'},
+    {body:'#b65e52',dark:'#65333a',accent:'#f08a63'},
+    {body:'#d2d8e8',dark:'#6c7891',accent:'#f1f3ff'},
+    {body:'#9180ac',dark:'#4e4568',accent:'#c7a8da'},
+    {body:'#72a8a1',dark:'#3f6667',accent:'#add0be'}
+  ];
   const enemyPrefixes=['Ashborn','Rootbound','Cinder','Frost','Veil','Sunken','Dread','Void','Raven','Ancient','Blighted','Iron','Thorn','Skull','Moss','Crimson','Shadow','Bone','Storm','Grave'];
   const rarityData=[['common',1],['uncommon',1.45],['rare',2.05],['epic',3.15],['legendary',5.25],['mythic',8.1],['unique',11.5],['ultra secret',16]];
   let enemy = makeEnemy(state.wave);
@@ -304,9 +343,19 @@
   function chapterIndex(w=state.wave){return Math.floor((w-1)/30)}
   function mapIndex(w=state.wave){return chapterIndex(w)%palettes.length}
   function localWave(w=state.wave){return (w-1)%30+1}
-  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),secretBoss=Math.random()<.001,dragon=!secretBoss&&w>0&&w%100===0,boss=secretBoss||dragon||local===30,elite=!boss&&local%10===0;let kind=dragon?5:(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let max=Math.max(1,Math.round(baseHp*waveScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
+  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),secretBoss=Math.random()<.001,dragon=!secretBoss&&w>0&&w%100===0,boss=secretBoss||dragon||local===30,elite=!boss&&local%10===0;
+    // Catalog rows are organized by region: bog, ash, frost, void, and tide.
+    // Normal enemies rotate deterministically through all 55 kinds; regional compatibility
+    // remains available through row alternates and biome-specific kind ranges.
+    const regionalRanges=[[0,14],[15,24],[25,34],[35,44],[45,54]];
+    const range=regionalRanges[map]||regionalRanges[0];
+    let kind=range[0]+((Math.floor((w-1)/2)+chapter*3+(Math.floor(w/30)%5)*2)%(range[1]-range[0]+1));
+    const catalogKind=ENEMY_CATALOG[kind];
+    let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];
+    let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());
+    let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let max=Math.max(1,Math.round(baseHp*waveScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
   const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
-  return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,map,chapter,local,gear,attack:Math.round(attackBase*waveScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,map,chapter,local,catalogKind,gear,attack:Math.round(attackBase*waveScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function mitigateEnemyDamage(target,raw,ignore=0,trueDamage=false){
     if(trueDamage)return Math.max(1,Math.round(raw));
     const defense=Number(target?.defense)||0;
@@ -422,7 +471,9 @@
       const locked=milestone&&state.level<milestone;
       host.innerHTML=`<div class="section-heading"><div><h3>${locked?'A calling awaits':milestone?'Choose your level '+milestone+' advancement':'Advancement complete'}</h3><p>${locked?`Reach level ${milestone} to unlock this choice. You are level ${state.level}.`:'Choose one path. It permanently advances your initial class family.'}</p></div><span class="subtle-label">${locked?'LOCKED · LEVEL '+milestone:milestone?'BRANCH CHOICE':'COMPLETE'}</span></div><div class="class-grid">${cards||'<p>No advancement choices remain.</p>'}</div>`;
     }else{
-      const entries=[...palettes.map((p,i)=>[`BIOME ${String(i+1).padStart(2,'0')}`,p.name,`${p.sub} returns every six chapters; each chapter spans 30 waves.`]),['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Every 30th wave','A chapter-ending guardian awaits at the end of every chapter.'],['FIELDCRAFT','An endless march','Chapter numbers keep climbing while biomes and monsters cycle.']];host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead.</p></div><span class="subtle-label">30-WAVE CHAPTERS · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div>`;
+      const entries=[...palettes.map((p,i)=>[`BIOME ${String(i+1).padStart(2,'0')}`,p.name,`${p.sub} returns every six chapters; each chapter spans 30 waves.`]),['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Every 30th wave','A chapter-ending guardian awaits at the end of every chapter.'],['FIELDCRAFT','An endless march','Chapter numbers keep climbing while biomes and monsters cycle.']];
+      const catalog=ENEMY_CATALOG.map(([name,alternate,category,archetype],i)=>{const palette=speciesStyle[i%speciesStyle.length];return `<div class="codex-entry"><i style="background:${palette.body};box-shadow:0 0 0 2px ${palette.dark} inset"></i><div><b>${name}</b><span>${alternate} · ${category} · ${archetype}</span></div><em>${String(i+1).padStart(2,'0')}</em></div>`}).join('');
+      host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead.</p></div><span class="subtle-label">55 ENEMY KINDS · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div><div class="section-heading codex-heading"><div><h3>Enemy catalog</h3><p>Regional kinds, alternate names, categories, and silhouettes.</p></div></div><div class="codex-grid">${catalog}</div>`;
     }
   }
   function rarityColor(r){return {common:'#a7b0a2',uncommon:'#8fc58c',rare:'#74b7cf',epic:'#c59ae0',legendary:'#f3cf73',mythic:'#ef9ad7',unique:'#d9e1df','ultra secret':'#c2b889'}[String(r).toLowerCase()]||'#a7b0a2'}
@@ -610,8 +661,37 @@
       c.globalAlpha=.08+Math.min(.16,powerTier*.035);
       box(c,-25,-68,50,67,aura);c.globalAlpha=1;
       box(c,-19,1,38,4,'#10180f99');
-      // common lower silhouette
-      if(kind===0){ // exposed bones
+      // Catalog silhouette families: kind determinism plus archetype-specific proportions.
+      const catalogInfo=enemy.catalogKind||ENEMY_CATALOG[kind]||ENEMY_CATALOG[0];
+      const visualKind=catalogInfo[0]+' '+catalogInfo[3];
+      const arche=String(catalogInfo[3]).toLowerCase();
+      const family=(kind%10);
+      if(arche.includes('skeleton')||arche.includes('revenant')||arche.includes('husk')){ // exposed bones
+        box(c,-10,-39,20,8,sty.dark);box(c,-8,-38,5,7,sty.body);box(c,3,-38,5,7,sty.body);box(c,-7,-31,14,9,sty.body);box(c,-12,-26,7,12,sty.dark);box(c,5,-26,7,12,sty.dark);box(c,-10,-15,7,14,sty.body);box(c,3,-15,7,14,sty.body);box(c,-13,-3,11,3,sty.dark);box(c,2,-3,11,3,sty.dark);box(c,-10,-51,20,14,sty.body);box(c,-12,-57,24,8,sty.dark);box(c,-8,-59,4,4,'#171c16');box(c,5,-59,4,4,'#171c16');box(c,-1,-54,5,3,'#583b33');
+      }else if(arche.includes('bat')||arche.includes('moth')||arche.includes('wisp')||arche.includes('wyvern')){
+        box(c,-18,-35,36,25,sty.dark);box(c,-13,-39,26,24,sty.body);box(c,-28,-43,12,18,sty.accent);box(c,16,-43,12,18,sty.accent);box(c,-9,-14,8,12,sty.dark);box(c,3,-14,8,12,sty.dark);box(c,-12,-51,24,12,sty.body);dot(c,-6,-47,'#f1df93',3);dot(c,6,-47,'#f1df93',3);
+      }else if(arche.includes('spider')||arche.includes('crab')||arche.includes('beetle')){
+        box(c,-15,-28,30,18,sty.dark);box(c,-11,-34,22,20,sty.body);box(c,-20,-40,40,8,sty.accent);box(c,-24,-25,10,4,sty.dark);box(c,14,-25,10,4,sty.dark);box(c,-21,-12,8,4,sty.dark);box(c,13,-12,8,4,sty.dark);box(c,-8,-47,16,14,sty.body);dot(c,-5,-43,'#f1df93',2);dot(c,5,-43,'#f1df93',2);
+      }else if(arche.includes('serpent')||arche.includes('shark')||arche.includes('slime')||arche.includes('ooze')){
+        box(c,-20,-24,40,17,sty.dark);box(c,-16,-29,32,18,sty.body);box(c,-27,-20,9,7,sty.accent);box(c,18,-20,9,7,sty.accent);box(c,-12,-40,24,18,sty.body);box(c,-8,-43,16,5,sty.dark);dot(c,-5,-36,'#efe09a',3);dot(c,5,-36,'#efe09a',3);
+      }else if(arche.includes('treant')||arche.includes('horror')||arche.includes('golem')||arche.includes('yeti')){
+        box(c,-18,-36,36,34,sty.dark);box(c,-15,-38,30,29,sty.body);box(c,-24,-37,10,22,sty.dark);box(c,14,-37,10,22,sty.body);box(c,-14,-10,12,9,sty.dark);box(c,2,-10,12,9,sty.dark);box(c,-15,-56,30,20,sty.body);box(c,-18,-61,36,7,sty.accent);dot(c,-7,-50,'#e8d99a',3);dot(c,7,-50,'#e8d99a',3);
+      }else if(arche.includes('wraith')||arche.includes('shade')||arche.includes('spirit')||arche.includes('wisp')){
+        box(c,-12,-41,24,38,sty.dark);box(c,-9,-43,18,32,sty.body);box(c,-16,-35,7,20,sty.accent);box(c,9,-35,7,20,sty.accent);box(c,-12,-57,24,17,sty.body);dot(c,-6,-51,'#f0dda2',3);dot(c,6,-51,'#f0dda2',3);box(c,-7,-8,14,5,sty.accent);
+      }else if(family===2||arche.includes('orc')||arche.includes('brute')){ // orc/brute shoulders and tusks
+        box(c,-12,-38,24,35,sty.dark);box(c,-9,-38,18,30,sty.body);box(c,-20,-40,10,17,sty.dark);box(c,10,-40,10,17,sty.body);box(c,-12,-17,9,15,sty.dark);box(c,4,-17,9,15,sty.dark);box(c,-14,-54,28,17,sty.body);box(c,-17,-59,34,8,sty.dark);box(c,-7,-51,5,3,'#efe0a0');box(c,5,-51,5,3,'#efe0a0');box(c,-5,-44,4,8,'#e2d4b3');box(c,2,-44,4,8,'#e2d4b3');
+      }else if(arche.includes('goblin')||arche.includes('imp')||arche.includes('moth')){ // small long-eared creature
+        box(c,-9,-31,18,27,sty.dark);box(c,-7,-30,14,24,sty.body);box(c,-15,-30,8,17,sty.dark);box(c,9,-30,8,17,sty.body);box(c,-7,-13,6,12,sty.dark);box(c,2,-13,6,12,sty.dark);box(c,-11,-49,22,18,sty.body);box(c,-20,-49,10,5,sty.accent);box(c,10,-49,10,5,sty.accent);box(c,-5,-44,4,3,'#edda8b');box(c,4,-44,4,3,'#edda8b');
+      }else if(arche.includes('dwarf')||arche.includes('knight')){ // armored dwarf/broad knight
+        box(c,-17,-33,34,29,sty.dark);box(c,-14,-33,28,25,sty.body);box(c,-20,-35,7,18,sty.dark);box(c,13,-35,7,18,sty.body);box(c,-13,-12,10,11,sty.dark);box(c,3,-12,10,11,sty.dark);box(c,-14,-51,28,16,sty.body);box(c,-17,-56,34,7,sty.dark);box(c,-7,-48,4,3,'#e4d086');box(c,5,-48,4,3,'#e4d086');
+      }else if(arche.includes('wolf')||arche.includes('hound')||arche.includes('cat')||arche.includes('lynx')){
+        box(c,-16,-31,32,26,sty.dark);box(c,-12,-34,24,24,sty.body);box(c,-20,-43,40,15,sty.body);box(c,-17,-49,8,10,sty.dark);box(c,9,-49,8,10,sty.dark);box(c,-11,-13,8,12,sty.dark);box(c,4,-13,8,12,sty.dark);dot(c,-7,-39,'#f2d98e',3);dot(c,7,-39,'#f2d98e',3);
+      }else{ // witch, mage, elf, dryad, shaman and generic humanoid
+        box(c,-11,-38,22,35,sty.dark);box(c,-8,-39,16,30,sty.body);box(c,-15,-33,7,18,sty.dark);box(c,8,-33,7,18,sty.body);box(c,-9,-12,7,11,sty.dark);box(c,3,-12,7,11,sty.dark);box(c,-12,-55,24,18,sty.body);box(c,-16,-59,32,6,sty.accent);dot(c,-6,-49,'#eadb91',3);dot(c,6,-49,'#eadb91',3);
+      }
+      void visualKind;
+      /* Legacy kind 0–4 branches are retained below only as compatibility fallbacks for special sprites. */
+      if(kind===0&&visualKind===''){ // exposed bones
         box(c,-10,-39,20,8,sty.dark);box(c,-8,-38,5,7,sty.body);box(c,3,-38,5,7,sty.body);box(c,-7,-31,14,9,sty.body);box(c,-12,-26,7,12,sty.dark);box(c,5,-26,7,12,sty.dark);box(c,-10,-15,7,14,sty.body);box(c,3,-15,7,14,sty.body);box(c,-13,-3,11,3,sty.dark);box(c,2,-3,11,3,sty.dark);box(c,-10,-51,20,14,sty.body);box(c,-12,-57,24,8,sty.dark);box(c,-8,-59,4,4,'#171c16');box(c,5,-59,4,4,'#171c16');box(c,-1,-54,5,3,'#583b33');
       }else if(kind===1){ // hunched moss zombie
         box(c,-13,-35,26,32,sty.dark);box(c,-10,-36,20,28,sty.body);box(c,-17,-33,8,21,sty.dark);box(c,10,-32,9,22,sty.body);box(c,-10,-12,8,12,'#42392e');box(c,3,-12,8,12,'#42392e');box(c,-14,-52,28,18,sty.body);box(c,-11,-59,22,9,sty.dark);box(c,-6,-50,4,3,'#e5ca74');box(c,5,-49,4,3,'#e5ca74');box(c,2,-43,8,3,'#594e3a');dot(c,-16,-31,'#afbd7c',3);dot(c,14,-21,'#c28a55',3);
