@@ -209,14 +209,23 @@
       eternalbulwark:['primaltitan'],primaltitan:['eternalbulwark'],godseye:['rootlich'],rootlich:['godseye'],astralarcher:['verdantsovereign'],verdantsovereign:['astralarcher'],nightsovereign:['eclipselord'],eclipselord:['nightsovereign']
     }
   };
+  const earliestClassMilestone={};
+  for(const level of Object.keys(advancementTree)){
+    for(const parent of Object.keys(advancementTree[level])){
+      for(const child of advancementTree[level][parent]||[]){
+        if(!earliestClassMilestone[child]||Number(level)<earliestClassMilestone[child])earliestClassMilestone[child]=Number(level);
+      }
+    }
+  }
   const advancementMilestones=[20,40,60,100,200,500,1000];
 
   function advancementChoices(level, previousKey){
     const tier=advancementTree[level];
     if(!tier)return [];
-    if(level===20)return tier[state.initialClass]||[];
-    if(!previousKey)return [];
-    return tier[previousKey]||[];
+    let ids=[];
+    if(level===20)ids=tier[state.initialClass]||[];
+    else if(previousKey)ids=tier[previousKey]||[];
+    return ids.filter(id=>earliestClassMilestone[id]===level);
   }
 
   function normalizeClassProgression(s){
