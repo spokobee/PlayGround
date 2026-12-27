@@ -150,7 +150,7 @@
     shadowlord:{name:'Shadowlord',title:'Master of the Veil',root:'assassin',hp:1.56,damage:2.5,speed:1.45,defense:15,description:'The apex of precision and shadow, with balanced attack pace.',passive:'Perfect Ambush',passiveDesc:'+10% critical chance.'},
     ironsovereign:{name:'Iron Sovereign',title:'The Living Fortress',root:'warrior',hp:2.35,damage:2.15,speed:1.02,defense:29,description:'A peerless bulwark whose armor turns whole armies.',passive:'Living Bastion',passiveDesc:'+20% defense.'},
     worldbreaker:{name:'Worldbreaker',title:'Titan of the Deep Roots',root:'warrior',hp:2.02,damage:2.55,speed:0.98,defense:21,description:'Cataclysmic strength made into a devastating weapon.',passive:'Tectonic Might',passiveDesc:'+20% damage.'},
-    stormcaller:{name:'Stormcaller',title:'The Skyroot Tempest',root:'mage',hp:1.5,damage:2.58,speed:1.26,defense:14,description:'Moss, lightning, and wild aether in perfect accord.',passive:'Tempest Fury',passiveDesc:'Every 5th basic attack summons Lightning, Heavy Rain, Sun Ray, or Meteor Shower. Lightning stuns the enemy for 3s; Meteor Shower burns them for 30s.'},
+    stormcaller:{name:'Stormcaller',title:'The Skyroot Tempest',root:'mage',hp:1.5,damage:2.58,speed:1.26,defense:14,description:'Moss, lightning, and wild aether in perfect accord.',passive:'Tempest Fury',passiveDesc:'Every 5th basic attack summons Lightning, Heavy Rain, Sun Ray, or Meteor Shower. Lightning always critically strikes for 180% critical damage and stuns the enemy for 3s; Meteor Shower burns them for 30s.'},
     lichkeeper:{name:'Lichkeeper',title:'Sovereign of the Last Secret',root:'mage',hp:1.83,damage:2.46,speed:1.08,defense:18,description:'Immortal wisdom guarded behind an ancient shield.',passive:'Last Secret',passiveDesc:'+4% lifesteal.'},
     starwarden:{name:'Starwarden',title:'Keeper of the Far Green',root:'archer',hp:1.86,damage:2.28,speed:1.46,defense:19,description:'A celestial guardian whose arrows cross impossible distance.',passive:'Star Guidance',passiveDesc:'+12% critical chance.'},
     eclipsehunter:{name:'Eclipse Hunter',title:'The Last Moonshot',root:'archer',hp:1.58,damage:2.56,speed:1.42,defense:14,description:'A flawless hunter commanding the light and shadow of eclipses.',passive:'Eclipse Shot',passiveDesc:'+25% critical damage.'},
@@ -962,8 +962,9 @@
           tempestCounter++;
           if(tempestCounter>=5){
             tempestCounter=0;
-            const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',.30,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
-            const weatherHit=mitigateEnemyDamage(enemy,stats.damage*weather[1]);enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]} -${weatherHit}`,292,63,weather[2]);
+            const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',1.80,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
+            const weatherCrit=weatherRoll===0;
+            const weatherHit=mitigateEnemyDamage(enemy,stats.damage*weather[1]);enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]}${weatherCrit?' CRIT':''} -${weatherHit}`,292,63,weather[2]);
             weatherEffect={kind:weather[0],life:weather[0]==='Heavy Rain'?1.25:.9,duration:weather[0]==='Heavy Rain'?1.25:.9};
             if(weatherRoll===0)tempestStun=3;if(weatherRoll===1)tempestHaste=8;if(weatherRoll===3){meteorBurn=30;meteorBurnTick=1}particleClock=.25;
             if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill()}
