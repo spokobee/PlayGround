@@ -350,29 +350,23 @@
       }
       // Class-specific held weapon, tinted by the equipped weapon rarity
       const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c', gem=weapon?.trim||costume.trim;
-      c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
-      box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
       const weaponClass=classes[state.class]?.root||state.class;
+      const rangedClass=['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass);
+      const paintArrow=(x,y)=>{box(c,x,y,14,2,blade);box(c,x+14,y-2,4,5,gem);box(c,x-3,y-2,4,3,grip);box(c,x-3,y+1,4,3,grip)};
+      c.save();c.translate(16,-28);c.rotate(rangedClass?(swing>0?Math.sin(swing*Math.PI)*.10:0):(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0));
+      box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
       if(['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
         // focused staff
         box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
         box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
-      }else if(['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass)){
-        // curved bow held beside the hero
-        c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(-2,-58);c.quadraticCurveTo(18,-42,-2,-18);c.stroke();
-        c.strokeStyle=gem;c.lineWidth=.8;c.beginPath();c.moveTo(-2,-58);c.lineTo(7,-38);c.lineTo(-2,-18);c.stroke();
-        box(c,-2,-43,5,10,grip);
-        // Keep the arrow nocked at the string, then release it from that same point.
-        if(swing>0){
-          const launch=Math.max(0,Math.min(1,(swing-.08)/.82));
-          const arrowX=6+launch*100;
-          box(c,arrowX,-40,22,2,blade);box(c,arrowX+20,-42,5,6,gem);
-          box(c,arrowX-3,-43,4,3,grip);
-          box(c,arrowX-5,-45,3,2,grip);box(c,arrowX-5,-39,3,2,grip);
-        }else{
-          box(c,6,-40,22,2,blade);box(c,26,-42,5,6,gem);
-          box(c,3,-43,4,3,grip);box(c,1,-45,3,2,grip);box(c,1,-39,3,2,grip);
-        }
+      }else if(rangedClass){
+        // Upright bow: draw the string, then release a compact arrow horizontally toward the enemy.
+        const draw=swing>0?Math.max(0,Math.min(1,swing/.28)):0;
+        const nockX=-2-7*draw;
+        c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(-2,-58);c.quadraticCurveTo(18,-38,-2,-18);c.stroke();
+        c.strokeStyle=gem;c.lineWidth=.9;c.beginPath();c.moveTo(-2,-58);c.lineTo(nockX,-38);c.lineTo(-2,-18);c.stroke();
+        box(c,6,-43,5,10,grip);
+        if(swing<.30)paintArrow(nockX,-39);
       }else if(['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
         // paired daggers, one in each hand
         c.save();c.translate(-36,-1);c.rotate(.12);
@@ -384,6 +378,16 @@
         box(c,3,-14,3,20,grip);box(c,0,-31,9,18,blade);box(c,3,-37,3,7,'#eee1bc');box(c,-3,-12,14,3,gem);box(c,3,5,3,9,grip);box(c,2,12,5,3,'#d1b875');
       }
       c.restore();
+      if(rangedClass&&swing>=.30){
+        const launch=Math.max(0,Math.min(1,(swing-.30)/.55));
+        if(launch<1){
+          const arrowX=7+launch*152;
+          c.globalAlpha=.35;box(c,arrowX-17,-65,14,1,blade);
+          c.globalAlpha=.16;box(c,arrowX-27,-65,8,1,gem);
+          c.globalAlpha=1;
+          paintArrow(arrowX,-66);
+        }
+      }
     } else {
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
       const enemyGear=gear||enemy.gear||{};
