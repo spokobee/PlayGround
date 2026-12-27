@@ -30,7 +30,7 @@
     umbralking:{name:'Umbral King',title:'Crown of the Endless Night',root:'assassin',hp:1.78,damage:2.3,speed:1.5,defense:19,description:'A sovereign of shadow with brutal reach and poise.',passive:'Night Court',passiveDesc:'+14% attack pace.'},
     eternalbulwark:{name:'Eternal Bulwark',title:'The Unbroken Mountain',root:'warrior',hp:2.95,damage:2.45,speed:1.02,defense:33,description:'A titanic defender who has outlasted empires.',passive:'Unbroken',passiveDesc:'+25% maximum vitality.'},
     primaltitan:{name:'Primal Titan',title:'Heart of the Worldroot',root:'warrior',hp:2.32,damage:3.28,speed:0.98,defense:25,description:'Primordial force unleashed beneath iron and bark.',passive:'Worldroot',passiveDesc:'+25% damage.'},
-    godseye:{name:'Godseye',title:'The Infinite Constellation',root:'mage',hp:1.82,damage:3.35,speed:1.26,defense:19,description:'Arcane sight and power spanning every constellation.',passive:'Omniscience',passiveDesc:'+18% critical chance.'},
+    godseye:{name:'Godseye',title:'The Infinite Constellation',root:'mage',hp:1.82,damage:3.35,speed:1.26,defense:19,description:'Arcane sight and power spanning every constellation.',passive:'Omniscience',passiveDesc:'+18% critical chance.',passive2:'Omniscient Strike',passiveDesc2:'Basic attacks mark targets with True Sight for 5s. Against True Sight, attacks ignore 25% Defense and trigger 1 Arcane Resonance stack. Every 3rd consecutive hit triggers Fatal Gaze: 150% Attack as bonus True Damage and a guaranteed critical strike.'},
     rootlich:{name:'Rootlich',title:'Undying Memory of the Forest',root:'mage',hp:2.18,damage:2.92,speed:1.16,defense:22,description:'The ancient forest given an immortal, terrible will.',passive:'Undying Memory',passiveDesc:'+6% lifesteal.'},
     astralarcher:{name:'Astral Archer',title:'Arrow at the Edge of Dawn',root:'archer',hp:2.24,damage:2.82,speed:1.6,defense:21,description:'A legendary marksman of stars, seasons, and fate.',passive:'Astral Focus',passiveDesc:'+30% critical damage.',passive2:'Dawn Volley',passiveDesc2:'70% chance for a double attack.'},
     verdantsovereign:{name:'Verdant Sovereign',title:'The Green Reign Eternal',root:'archer',hp:2.6,damage:2.62,speed:1.52,defense:24,description:'A forest sovereign whose dominion never recedes.',passive:'Evergreen Reign',passiveDesc:'+18% maximum vitality.'},
@@ -44,6 +44,7 @@
     if(Array.isArray(cls.passives))for(const p of cls.passives)list.push(typeof p==='string'?{name:p,desc:''}:{name:p.name,desc:p.desc||''});
     return list.filter(p=>p.name);
   }
+  function classHasPassive(name,key=state.class){return classPassiveList(classes[key]).some(p=>p.name===name)}
   const advancementTree={
     20:{warrior:['paladin','berserker'],mage:['druid','spellblade'],archer:['warden','sharpshooter'],assassin:['nightblade','ranger']},
     40:{
@@ -139,7 +140,7 @@
   if(rebirthData.count<=0&&state.tab==='rebirth')state.tab='inventory';
   let elapsed=0, combatClock=0, spawnClock=0, enemyAttackClock=0, victoryTimer=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, heroDoubleShot=0, fireballAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let tempestStun=0, tempestHaste=0, meteorBurn=0, meteorBurnTick=0;
-  let arcaneStacks=0, arcaneTimer=0, arcaneBurstAnim=0;
+  let arcaneStacks=0, arcaneTimer=0, arcaneBurstAnim=0, trueSightTimer=0, trueSightHits=0, fatalGazeAnim=0;
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -166,9 +167,14 @@
   function chapterIndex(w=state.wave){return Math.floor((w-1)/30)}
   function mapIndex(w=state.wave){return chapterIndex(w)%palettes.length}
   function localWave(w=state.wave){return (w-1)%30+1}
-  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),secretBoss=Math.random()<.001,dragon=!secretBoss&&w>0&&w%100===0,boss=secretBoss||dragon||local===30,elite=!boss&&local%10===0;let kind=dragon?5:(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*waveScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
+  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),secretBoss=Math.random()<.001,dragon=!secretBoss&&w>0&&w%100===0,boss=secretBoss||dragon||local===30,elite=!boss&&local%10===0;let kind=dragon?5:(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let max=Math.max(1,Math.round(baseHp*waveScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
   const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
-  return{name,kind,variant,prefix,max,hp:max,elite,boss,dragon,secretBoss,map,chapter,local,gear,attack:Math.round(attackBase*waveScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,map,chapter,local,gear,attack:Math.round(attackBase*waveScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  function mitigateEnemyDamage(target,raw,ignore=0,trueDamage=false){
+    if(trueDamage)return Math.max(1,Math.round(raw));
+    const defense=Number(target?.defense)||0;
+    return Math.max(1,Math.round(raw*(1-defense*(1-ignore)/100)));
+  }
   function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0;a.defense+=it.defense||0;a.critRate+=(it.critRate||0)*.5}return a},{damage:0,hp:0,speed:0,defense:0,critRate:0});let cls=classes[state.class]||{hp:1,damage:1,speed:1,defense:0};let r=rebirthData.rewards;
     let passiveHp=cls.passive==='Overgrowth'?1.08:cls.passive==='Unbroken'?1.25:cls.passive==='Evergreen Reign'?1.18:1;
     let passiveDamage=cls.passive==='War Rhythm'?1.10:cls.passive==='Tectonic Might'?1.20:cls.passive==='Worldroot'?1.25:1;
@@ -554,6 +560,55 @@
     }
     c.restore();
   }
+  function drawTrueSightWeakPoint(c,enemyX){
+    if(trueSightTimer<=0||fatalGazeAnim>0)return;
+    const cx=enemyX,cy=132,pulse=.7+.3*Math.sin(sceneTick*8);
+    c.save();
+    c.globalAlpha=pulse;c.strokeStyle='#ffe6a6';c.lineWidth=1;
+    c.beginPath();c.moveTo(cx,cy-6);c.lineTo(cx+8,cy);c.lineTo(cx,cy+6);c.lineTo(cx-8,cy);c.closePath();c.stroke();
+    box(c,cx-1,cy-1,2,2,'#fff6d6');
+    c.globalAlpha=pulse*.85;box(c,cx-13,cy,5,1,'#a9e6f5');box(c,cx+9,cy,5,1,'#a9e6f5');
+    c.restore();
+  }
+  function drawTrueSightMark(c,x,y,hits){
+    c.save();
+    const pulse=.78+.22*Math.sin(sceneTick*7);
+    c.textAlign='center';c.font='bold 6px monospace';c.fillStyle='#ffe9af';c.globalAlpha=pulse;
+    c.fillText(`TRUE SIGHT ${hits}/3`,x,y-11);
+    c.strokeStyle='#ffe1a0';c.lineWidth=1.2;
+    c.beginPath();c.moveTo(x-8,y);c.quadraticCurveTo(x,y-7,x+8,y);c.quadraticCurveTo(x,y+7,x-8,y);c.stroke();
+    c.fillStyle='#ffd36a';c.beginPath();c.arc(x,y,2.4,0,Math.PI*2);c.fill();
+    c.fillStyle='#fffaf0';c.beginPath();c.arc(x,y,1,0,Math.PI*2);c.fill();
+    c.restore();
+  }
+  function drawFatalGaze(c,enemyX){
+    if(fatalGazeAnim<=0)return;
+    const duration=.68,progress=Math.max(0,Math.min(1,1-fatalGazeAnim/duration)),fade=Math.sin(progress*Math.PI);
+    const cx=enemyX,cy=132;
+    const reticle=28-12*Math.min(1,progress/.3)+22*Math.max(0,progress-.3);
+    c.save();
+    c.globalAlpha=fade*.36;c.fillStyle='#ffe6a6';
+    c.beginPath();c.moveTo(cx-2,0);c.lineTo(cx+2,0);c.lineTo(cx+11,cy);c.lineTo(cx-11,cy);c.closePath();c.fill();
+    c.globalAlpha=fade*.95;c.strokeStyle='#ffe6a6';c.lineWidth=1.4;
+    c.beginPath();c.arc(cx,cy,reticle,0,Math.PI*2);c.stroke();
+    c.strokeStyle='#9fe4ff';c.lineWidth=1;
+    c.beginPath();c.arc(cx,cy,reticle+6,-.55,.55);c.stroke();
+    c.beginPath();c.arc(cx,cy,reticle+6,Math.PI-.55,Math.PI+.55);c.stroke();
+    box(c,cx-reticle-5,cy,5,1,'#ffe6a6');box(c,cx+reticle,cy,5,1,'#ffe6a6');
+    box(c,cx,cy-reticle-5,1,5,'#ffe6a6');box(c,cx,cy+reticle,1,5,'#ffe6a6');
+    const slash=Math.min(1,progress/.48),sx=cx-34+slash*10,sy=cy-34+slash*10;
+    c.globalAlpha=fade;c.strokeStyle='#ffcf6b';c.lineWidth=4;
+    c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+52*slash,sy+52*slash);c.stroke();
+    c.strokeStyle='#fff9e6';c.lineWidth=1.6;
+    c.beginPath();c.moveTo(sx+3,sy+3);c.lineTo(sx+3+44*slash,sy+3+44*slash);c.stroke();
+    const flare=Math.sin(Math.min(1,progress/.6)*Math.PI);
+    c.globalAlpha=fade*flare;box(c,cx-12,cy-2,24,4,'#fff7d6');box(c,cx-2,cy-12,4,24,'#fff7d6');box(c,cx-5,cy-5,10,10,'#ffffff');
+    for(let i=0;i<8;i++){
+      const ang=i*.785+progress*.5,dist=16+progress*38;
+      c.globalAlpha=fade*(1-progress*.45);box(c,cx+Math.cos(ang)*dist,cy+Math.sin(ang)*dist,2,2,i%2?'#ffe6a6':'#9fe4ff');
+    }
+    c.restore();
+  }
   function resizeScene(){const rect=canvas.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);const width=Math.max(1,Math.round(rect.width*dpr));const height=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}}
   function drawScene(){resizeScene();const scale=canvas.width/400;const yScale=canvas.height/210;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,yScale,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;bossScale*=1+Math.min(.24,Math.floor((state.wave-1)/100)*.06);let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
     let heroAttack=heroAttackAnim>0?1-heroAttackAnim/.34:0, enemyAttack=enemyAttackAnim>0?1-enemyAttackAnim/.32:0;
@@ -585,11 +640,15 @@
     if(enemy.alive){
       groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
       drawWeatherEffect(ctx,enemyX);
+      drawTrueSightWeakPoint(ctx,enemyX);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
-      if(arcaneStacks>0){const markY=barY-((enemy.elite||enemy.boss)?27:15);drawArcaneMarks(ctx,enemyX,markY,arcaneStacks)}
+      const markY=barY-((enemy.elite||enemy.boss)?27:15);
+      if(arcaneStacks>0)drawArcaneMarks(ctx,enemyX,markY,arcaneStacks);
+      if(trueSightTimer>0)drawTrueSightMark(ctx,enemyX,markY-(arcaneStacks>0?23:0),trueSightHits);
     }
     drawArcaneBurst(ctx,enemyX);
+    drawFatalGaze(ctx,enemyX);
     if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
   }
@@ -610,15 +669,17 @@
     if(weatherEffect){weatherEffect.life-=dt;if(weatherEffect.life<=0)weatherEffect=null}
     combatClock+=tempestStun>0?0:dt*Math.min(1.35,stats.speed)*(tempestHaste>0?1.50:1);
     particleClock+=dt;
-    heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);
-    if(!(classes[state.class]?.passive==='Arcane Resonance'||classes[state.class]?.passive2==='Arcane Resonance')){arcaneStacks=0;arcaneTimer=0}
+    heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);fatalGazeAnim=Math.max(0,fatalGazeAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);
+    if(!classHasPassive('Arcane Resonance')&&!classHasPassive('Omniscient Strike')){arcaneStacks=0;arcaneTimer=0}
     if(arcaneStacks>0){arcaneTimer-=dt;if(arcaneTimer<=0){arcaneStacks=0;arcaneTimer=0}}
+    if(!classHasPassive('Omniscient Strike')){trueSightTimer=0;trueSightHits=0}
+    if(trueSightTimer>0){trueSightTimer-=dt;if(trueSightTimer<=0){trueSightTimer=0;trueSightHits=0}}
     particles.forEach(p=>{p.life-=dt;p.y-=dt*13});particles=particles.filter(p=>p.life>0);
     if(deadTimer>0){
       deadTimer-=dt;
       if(deadTimer<=0){
         const rewind=Math.max(1,Math.floor(state.highestWave*.8));
-        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;
+        state.wave=rewind;enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
@@ -628,7 +689,7 @@
     }
     if(enemy.alive){
       if(meteorBurnTick<=0&&meteorBurn>0&&enemy.alive){
-        meteorBurnTick=1;const burnHit=Math.max(1,Math.round(stats.damage*.10));enemy.hp-=burnHit;updateEnemyHP();floatText(`Burn -${burnHit}`,292,48,'#d88a62');
+        meteorBurnTick=1;const burnHit=mitigateEnemyDamage(enemy,stats.damage*.10);enemy.hp-=burnHit;updateEnemyHP();floatText(`Burn -${burnHit}`,292,48,'#d88a62');
         if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;awardKill();return}
       }
       const attackInterval=Math.max(.36,.95/Math.max(.65,Math.min(1.35,stats.speed)*(tempestHaste>0?1.50:1)));
@@ -642,39 +703,51 @@
         const doublePassive=doubleChance?(passiveNames.find(n=>n==='Dawn Volley'||n==='Double Volley'||n==='Double Shot')):'';
         const critPassive=['Keen Sight','Perfect Ambush','Star Guidance','Omniscience'].includes(cls.passive)?cls.passive:'';
         const doubleTriggered=doubleChance>0&&Math.random()<doubleChance;
-        let crit=Math.random()*100<stats.critRate;
-        let hit=Math.max(1,Math.round(stats.damage*conditionalDamage*(crit?1+stats.critDamage/100:1)));
-        if(doubleTriggered)hit*=2;
-        enemy.hp=Math.max(0,enemy.hp-hit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
+        const omniscientStrike=passiveNames.includes('Omniscient Strike');
+        let defenseIgnore=0,fatalGazeTriggered=false;
+        if(omniscientStrike){
+          trueSightTimer=5;trueSightHits++;defenseIgnore=.25;
+          if(trueSightHits>=3){trueSightHits=0;fatalGazeTriggered=true}
+        }
+        let crit=Math.random()*100<stats.critRate||fatalGazeTriggered;
+        let rawHit=stats.damage*conditionalDamage*(crit?1+stats.critDamage/100:1);
+        if(doubleTriggered)rawHit*=2;
+        let hit=mitigateEnemyDamage(enemy,rawHit,defenseIgnore);
+        let fatalGazeHit=0;
+        if(fatalGazeTriggered)fatalGazeHit=mitigateEnemyDamage(enemy,stats.damage*1.5,0,true);
+        enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
+        if(fatalGazeTriggered)fatalGazeAnim=.68;
         const hitTags=[];
         if(conditionalDamage>1)hitTags.push(cls.passive);
         if(doubleTriggered&&doublePassive)hitTags.push(doublePassive);
-        if(crit&&critPassive)hitTags.push(critPassive);
+        if(fatalGazeTriggered)hitTags.push('Omniscient Strike');
+        if(crit&&critPassive&&!fatalGazeTriggered)hitTags.push(critPassive);
         const hitTag=hitTags.length?`${hitTags.join(' · ')} `:'';
         floatText(`${hitTag}${crit?'CRIT ':''}${doubleTriggered?'×2 ':''}-${hit}`,292,105,crit?'#efcf73':'#f1d8ae');
+        if(fatalGazeTriggered)floatText(`Fatal Gaze · True Damage -${fatalGazeHit}`,292,90,'#ffe6a3');
         if(stats.lifesteal>0){let healed=Math.max(0,Math.ceil(hit*stats.lifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
         if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
-        if(enemy.alive&&passiveNames.includes('Arcane Resonance')){
+        if(enemy.alive&&(omniscientStrike||passiveNames.includes('Arcane Resonance'))){
           if(arcaneStacks>=5){
             arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=.65;
             const magicPower=stats.damage;
-            const severHit=Math.max(1,Math.round(stats.damage*1.2+magicPower*.8));
+            const severHit=mitigateEnemyDamage(enemy,stats.damage*1.2+magicPower*.8);
             enemy.hp=Math.max(0,enemy.hp-severHit);updateEnemyHP();
-            floatText(`Resonant Sever -${severHit}`,292,82,'#c9a6ff');
+            floatText(`Resonant Sever -${severHit}`,292,74,'#c9a6ff');
             if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
           }else{
             arcaneStacks=Math.min(5,arcaneStacks+1);arcaneTimer=4;
           }
         }
         if(enemy.alive&&passiveNames.includes('Fireball')&&Math.random()<.15){
-          const fireHit=Math.max(1,Math.round(stats.damage*.60));
+          const fireHit=mitigateEnemyDamage(enemy,stats.damage*.60);
           enemy.hp=Math.max(0,enemy.hp-fireHit);updateEnemyHP();fireballAnim=.55;
           floatText(`Fireball -${fireHit}`,292,80,'#f1a15c');
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
         }
         if(enemy.alive&&cls.passive==='Tempest Fury'&&Math.random()<.03){
           const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',.30,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
-          const weatherHit=Math.max(1,Math.round(stats.damage*weather[1]));enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]} -${weatherHit}`,292,63,weather[2]);
+          const weatherHit=mitigateEnemyDamage(enemy,stats.damage*weather[1]);enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();floatText(`Tempest Fury · ${weather[0]} -${weatherHit}`,292,63,weather[2]);
           weatherEffect={kind:weather[0],life:weather[0]==='Heavy Rain'?1.25:.9,duration:weather[0]==='Heavy Rain'?1.25:.9};
           if(weatherRoll===0)tempestStun=3;if(weatherRoll===1)tempestHaste=8;if(weatherRoll===3){meteorBurn=30;meteorBurnTick=1}particleClock=.25;
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill()}
@@ -692,13 +765,13 @@
     }else{
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
-        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;enemyAttackAnim=0;
+        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;
         $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
       }
     }
   }
   function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
-  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
+  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sellAll!==undefined)sellAllUnequipped();else if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
   $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode>=20?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
