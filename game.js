@@ -169,7 +169,7 @@
     let passiveCritDamage=cls.passive==='Wildcasting'?12:cls.passive==='Arcane Edge'?15:cls.passive==='Eclipse Shot'?25:cls.passive==='Astral Focus'?30:0;
     let passiveLifesteal=cls.passive==='Renewing Roots'?2:cls.passive==='Last Secret'?4:cls.passive==='Undying Memory'?6:0;
     let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
-    return{maxHp,damage:(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage,speed:(1+state.upgrade.speed*.08+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed,defense:Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense+passiveDefense),critRate:Math.min(75,r.critRate*.1+gear.critRate+passiveCrit),critDamage:50+r.critDamage*25+passiveCritDamage,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal)}}
+    return{maxHp,damage:(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage,speed:(1+state.upgrade.speed*.08+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed,defense:Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense+passiveDefense),critRate:Math.min(75,r.critRate*.1+gear.critRate+passiveCrit),critDamage:r.critDamage*25+passiveCritDamage,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal)}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
   function advancementLevel(){return advancementMilestones.find(level=>state.level>=level&&!state.advances[level])||null}
   function selectClass(key){
