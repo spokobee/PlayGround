@@ -484,8 +484,8 @@
     else if(weatherEffect.kind==='Sun Ray'){let beam=ctx.createLinearGradient(enemyX,0,enemyX,178);beam.addColorStop(0,'#fff1a4');beam.addColorStop(1,'#e9a95f55');ctx.globalAlpha=.75*Math.sin(progress*Math.PI);ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(enemyX-28,0);ctx.lineTo(enemyX+28,0);ctx.lineTo(enemyX+11,177);ctx.lineTo(enemyX-11,177);ctx.fill();ctx.globalAlpha=1}
     else if(weatherEffect.kind==='Meteor Shower'){for(let i=0;i<5;i++){let age=(progress+i*.12)%1,x=enemyX-50+i*28+age*18,y=age*145-20;ctx.globalAlpha=1-age*.35;ctx.fillStyle='#ed9b5a';ctx.beginPath();ctx.arc(x,y,4-age*.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f3cf7a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-13,y-18);ctx.stroke()}ctx.fillStyle='#d88958';ctx.globalAlpha=.45*Math.sin(progress*Math.PI);ctx.fillRect(enemyX-55,171,110,8);ctx.globalAlpha=1}
   }
-  function resizeScene(){const rect=canvas.parentElement.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);const width=Math.max(1,Math.round(rect.width*dpr));const height=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}}
-  function drawScene(){resizeScene();const scale=canvas.width/400;const yScale=canvas.height/210;ctx.setTransform(scale,0,0,yScale,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;bossScale*=1+Math.min(.24,Math.floor((state.wave-1)/100)*.06);let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
+  function resizeScene(){const rect=canvas.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);const width=Math.max(1,Math.round(rect.width*dpr));const height=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}}
+  function drawScene(){resizeScene();const scale=canvas.width/400;const yScale=canvas.height/210;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.setTransform(scale,0,0,yScale,0,0);drawBackground(ctx,400,210,sceneTick,mapIndex());let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;bossScale*=1+Math.min(.24,Math.floor((state.wave-1)/100)*.06);let walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
     let heroAttack=heroAttackAnim>0?1-heroAttackAnim/.34:0, enemyAttack=enemyAttackAnim>0?1-enemyAttackAnim/.32:0;
     let heroLunge=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*15:0, enemyLunge=enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*10:0;
     let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
@@ -519,5 +519,5 @@
   $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode===5?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
   $('#resetBtn').addEventListener('click',rebirth);
   $('#soundBtn').addEventListener('click',()=>toast('The forest keeps its own music.'));
-  updateUI();renderTab();requestAnimationFrame(loop);
+  updateUI();renderTab();resizeScene();drawScene();requestAnimationFrame(loop);
 })();
