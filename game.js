@@ -145,8 +145,28 @@
       dot(c,-6,-64,head?.trim||'#e8cf8e',3);dot(c,7,-62,head?.trim||'#e8cf8e',2);dot(c,-2,-59,'#eee0bd',2);box(c,-5,-48,3,3,'#282b22');box(c,4,-48,3,3,'#282b22');box(c,-1,-43,4,2,'#94765d');
       // headwear tells
       if(head){box(c,-2,-76,4,7,head.trim||'#e8d095');box(c,-1,-80,2,5,head.trim||'#e8d095');}
-      // equipment-aware weapon
-      const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c';c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);box(c,3,-14,3,20,grip);box(c,0,-31,9,18,blade);box(c,3,-37,3,7,'#eee1bc');box(c,-3,-12,14,3,weapon?.trim||'#d3ae64');box(c,3,5,3,9,grip);box(c,2,12,5,3,'#d1b875');c.restore();
+      // Class-specific held weapon, tinted by the equipped weapon rarity
+      const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c', gem=weapon?.trim||costume.trim;
+      c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
+      box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
+      if(['mage','paladin','cleric','druid','shaman','warlock','magus'].includes(state.class)){
+        // focused staff
+        box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
+        box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
+      }else if(['archer','ranger','sniper','hunter','warden','bard'].includes(state.class)){
+        // curved bow and taut string
+        c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(-2,-58);c.quadraticCurveTo(18,-42,-2,-18);c.stroke();
+        c.strokeStyle=gem;c.lineWidth=.8;c.beginPath();c.moveTo(-2,-58);c.lineTo(7,-38);c.lineTo(-2,-18);c.stroke();
+        box(c,-2,-41,5,9,grip);box(c,6,-40,18,2,blade);box(c,22,-43,3,8,blade);box(c,23,-41,2,4,'#e9ddb5');
+      }else if(['assassin','rogue','shadow','ninja','stalker','blademaster'].includes(state.class)){
+        // paired daggers
+        box(c,3,-17,3,31,grip);box(c,0,-34,9,18,blade);box(c,-3,-16,15,3,gem);
+        c.save();c.translate(-15,-5);c.rotate(-.7);box(c,3,-17,3,31,grip);box(c,0,-34,9,18,blade);box(c,-3,-16,15,3,gem);c.restore();
+      }else{
+        // sword for warrior and other frontline classes
+        box(c,3,-14,3,20,grip);box(c,0,-31,9,18,blade);box(c,3,-37,3,7,'#eee1bc');box(c,-3,-12,14,3,gem);box(c,3,5,3,9,grip);box(c,2,12,5,3,'#d1b875');
+      }
+      c.restore();
     } else {
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
       box(c,-19,1,38,4,'#10180f99');
