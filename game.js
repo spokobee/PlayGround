@@ -37,6 +37,81 @@
     nightsovereign:{name:'Night Sovereign',title:'Heir to the Unlit Throne',root:'assassin',hp:1.86,damage:3.08,speed:1.82,defense:16,description:'The ultimate apex of silent speed and perfect lethality.'},
     eclipselord:{name:'Eclipse Lord',title:'Bearer of the Final Dusk',root:'assassin',hp:2.32,damage:2.72,speed:1.66,defense:20,description:'A ruler of shadow and eclipse beyond mortal limits.'}
   };
+  const advancementTree={
+    20:{warrior:['paladin','berserker'],mage:['druid','spellblade'],archer:['warden','sharpshooter'],assassin:['nightblade','ranger']},
+    40:{
+      paladin:['warmaster','ironsovereign'],berserker:['worldbreaker','primaltitan'],
+      druid:['archmage','stormcaller'],spellblade:['lichkeeper','godseye'],
+      warden:['grandwarden','starwarden'],sharpshooter:['eclipsehunter','astralarcher'],
+      nightblade:['shadowlord','voidblade'],ranger:['umbralking','nightsovereign']
+    },
+    60:{
+      warmaster:['ironsovereign','eternalbulwark'],ironsovereign:['worldbreaker','primaltitan'],worldbreaker:['primaltitan','eternalbulwark'],primaltitan:['warmaster','worldbreaker'],eternalbulwark:['ironsovereign','primaltitan'],
+      archmage:['stormcaller','godseye'],stormcaller:['lichkeeper','rootlich'],lichkeeper:['archmage','rootlich'],godseye:['stormcaller','lichkeeper'],rootlich:['godseye','lichkeeper'],
+      grandwarden:['starwarden','astralarcher'],starwarden:['eclipsehunter','verdantsovereign'],eclipsehunter:['grandwarden','verdantsovereign'],astralarcher:['starwarden','grandwarden'],verdantsovereign:['astralarcher','eclipsehunter'],
+      shadowlord:['voidblade','nightsovereign'],voidblade:['umbralking','eclipselord'],umbralking:['shadowlord','eclipselord'],nightsovereign:['voidblade','shadowlord'],eclipselord:['nightsovereign','umbralking']
+    },
+    100:{
+      warmaster:['ironsovereign','worldbreaker'],ironsovereign:['eternalbulwark','primaltitan'],worldbreaker:['primaltitan','eternalbulwark'],primaltitan:['worldbreaker','ironsovereign'],eternalbulwark:['primaltitan','worldbreaker'],
+      archmage:['stormcaller','lichkeeper'],stormcaller:['godseye','rootlich'],lichkeeper:['rootlich','godseye'],godseye:['archmage','rootlich'],rootlich:['lichkeeper','stormcaller'],
+      grandwarden:['starwarden','eclipsehunter'],starwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','grandwarden'],astralarcher:['grandwarden','starwarden'],verdantsovereign:['eclipsehunter','astralarcher'],
+      shadowlord:['voidblade','umbralking'],voidblade:['eclipselord','nightsovereign'],umbralking:['nightsovereign','eclipselord'],nightsovereign:['shadowlord','voidblade'],eclipselord:['umbralking','nightsovereign']
+    },
+    200:{
+      warmaster:['eternalbulwark','primaltitan'],ironsovereign:['worldbreaker','eternalbulwark'],worldbreaker:['ironsovereign','primaltitan'],primaltitan:['eternalbulwark','worldbreaker'],eternalbulwark:['ironsovereign','primaltitan'],
+      archmage:['godseye','rootlich'],stormcaller:['archmage','lichkeeper'],lichkeeper:['rootlich','stormcaller'],godseye:['lichkeeper','archmage'],rootlich:['stormcaller','godseye'],
+      grandwarden:['astralarcher','verdantsovereign'],starwarden:['grandwarden','eclipsehunter'],eclipsehunter:['verdantsovereign','starwarden'],astralarcher:['eclipsehunter','grandwarden'],verdantsovereign:['starwarden','astralarcher'],
+      shadowlord:['nightsovereign','eclipselord'],voidblade:['shadowlord','umbralking'],umbralking:['eclipselord','voidblade'],nightsovereign:['umbralking','shadowlord'],eclipselord:['voidblade','nightsovereign']
+    },
+    500:{
+      warmaster:['eternalbulwark','primaltitan'],ironsovereign:['eternalbulwark','primaltitan'],worldbreaker:['primaltitan','eternalbulwark'],primaltitan:['eternalbulwark','primaltitan'],eternalbulwark:['primaltitan','eternalbulwark'],
+      archmage:['godseye','rootlich'],stormcaller:['godseye','rootlich'],lichkeeper:['rootlich','godseye'],godseye:['rootlich','godseye'],rootlich:['godseye','rootlich'],
+      grandwarden:['astralarcher','verdantsovereign'],starwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','astralarcher'],astralarcher:['verdantsovereign','astralarcher'],verdantsovereign:['astralarcher','verdantsovereign'],
+      shadowlord:['nightsovereign','eclipselord'],voidblade:['nightsovereign','eclipselord'],umbralking:['eclipselord','nightsovereign'],nightsovereign:['eclipselord','nightsovereign'],eclipselord:['nightsovereign','eclipselord']
+    },
+    1000:{
+      eternalbulwark:['primaltitan'],primaltitan:['eternalbulwark'],godseye:['rootlich'],rootlich:['godseye'],astralarcher:['verdantsovereign'],verdantsovereign:['astralarcher'],nightsovereign:['eclipselord'],eclipselord:['nightsovereign']
+    }
+  };
+  const advancementMilestones=[20,40,60,100,200,500,1000];
+
+  function advancementChoices(level, previousKey){
+    const tier=advancementTree[level];
+    if(!tier)return [];
+    if(level===20)return tier[state.initialClass]||[];
+    if(!previousKey)return [];
+    return tier[previousKey]||[];
+  }
+
+  function normalizeClassProgression(s){
+    s.initialClass=['warrior','mage','archer','assassin'].includes(s.initialClass)?s.initialClass:null;
+    s.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},s.advances||{});
+
+    if(s.level<10)s.initialClass=null;
+    if(s.initialClass){
+      let previous=s.initialClass;
+      for(let i=0;i<advancementMilestones.length;i++){
+        const level=advancementMilestones[i];
+        const key=s.advances[level];
+        if(!key||classes[key]?.root!==s.initialClass||!advancementChoices(level,previous).includes(key)){
+          s.advances[level]=null;
+        }else{
+          previous=key;
+        }
+      }
+    }else{
+      advancementMilestones.forEach(level=>s.advances[level]=null);
+    }
+
+    if(s.initialClass&&classes[s.class]?.root!==s.initialClass){
+      s.class=s.initialClass;
+    }
+    if(!s.initialClass&&s.class&&['warrior','mage','archer','assassin'].includes(s.class)&&classes[s.class]?.root===s.class){
+      s.initialClass=s.class;
+    }
+    if(!s.initialClass)s.class=null;
+  }
+
   const REBIRTH_STORE='myceliumIron.rebirth.v1';
   const base = {wave:1, hp:100, level:1, xp:0, gold:120, points:0, kills:0, damage:12, speed:1, defense:0, class:null, initialClass:null, advances:{20:null,40:null,60:null,100:null,200:null,500:null,1000:null}, upgrade:{hp:0,damage:0,speed:0,defense:0}, stats:{hp:0,damage:0,speed:0,defense:0}, gear:{}, bag:[], inventoryPage:0, speedMode:5, tab:'inventory'};
   let rebirthData;
@@ -46,7 +121,7 @@
   Object.keys(rebirthData.rewards).forEach(stat=>{rebirthData.rewards[stat]=Math.max(0,Math.floor(Number(rebirthData.rewards[stat])||0))});
   let state;
   try { state = Object.assign(structuredClone(base), JSON.parse(localStorage.getItem(STORE)||'{}')); } catch { state = structuredClone(base); }
-  state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.initialClass=state.initialClass||state.class||null;state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));if(state.class!==null&&!classes[state.class])state.class=null;if(!state.initialClass||!['warrior','mage','archer','assassin'].includes(state.initialClass)||!classes[state.initialClass]||classes[state.initialClass].root!==state.initialClass)state.initialClass=null;Object.keys(state.advances).forEach(level=>{const key=state.advances[level];if(key&&!classes[key]||(key&&state.initialClass&&classes[key].root!==state.initialClass))state.advances[level]=null});if(state.initialClass&&state.class&&classes[state.class]?.root!==state.initialClass){const root=state.initialClass;const fallback=state.advances[1000]||state.advances[500]||state.advances[200]||state.advances[100]||state.advances[60]||state.advances[40]||state.advances[20]||root;if(classes[fallback]?.root===root)state.class=fallback;else state.class=root}if(state.level<10&&state.tab==='class')state.tab='inventory';
+  state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));normalizeClassProgression(state);if(state.level<10&&state.tab==='class')state.tab='inventory';
   let elapsed=0, combatClock=0, spawnClock=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -76,19 +151,20 @@
   function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),dragon=w>0&&w%100===0,boss=dragon||local===30,elite=!boss&&local%10===0;let kind=dragon?5:(Math.floor((w-1)/2)+map)%5;let names=['Bog Skeleton','Mire Zombie','Thorn Orc','Moss Goblin','Iron Dwarf'];let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());let name=dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind]:regionalNames[map][kind];let baseHp=22+Math.pow(w,1.22)*6;let max=Math.round(baseHp*(dragon?22:boss?9.6:elite?4.25:1.35));let attackBase=4.2+Math.pow(w,.82)*.95;let variant=((w-1)%100)+1;let prefix=enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);return{name,kind,variant,prefix,max,hp:max,elite,boss,dragon,map,chapter,local,attack:Math.round(attackBase*(dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0;a.defense+=it.defense||0}return a},{damage:0,hp:0,speed:0,defense:0});let cls=classes[state.class]||{hp:1,damage:1,speed:1,defense:0};let r=rebirthData.rewards;let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp);return{maxHp,damage:(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage,speed:(1+state.upgrade.speed*.08+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed,defense:Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense),critRate:Math.min(75,r.critRate*.1),critDamage:50+r.critDamage*25,lifesteal:r.lifesteal*1.5}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
-  function advancementLevel(){return [20,40,60,100,200,500,1000].find(level=>state.level>=level&&!state.advances[level])||null}
+  function advancementLevel(){return advancementMilestones.find(level=>state.level>=level&&!state.advances[level])||null}
   function selectClass(key){
     if(!classes[key])return;
     if(!state.initialClass){
       if(state.level<10||state.class!==null)return;
-      const root=classes[key].root;if(!['warrior','mage','archer','assassin'].includes(root)||key!==root)return;
+      const root=classes[key].root;if(!['warrior','mage','assassin','archer'].includes(root)||key!==root)return;
       let oldMax=calc().maxHp,healthRatio=oldMax>0?state.hp/oldMax:1;
       state.initialClass=key;state.class=key;
       state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
     }else{
       const milestone=advancementLevel();if(!milestone)return;
-      if(!['warrior','mage','archer','assassin'].includes(state.initialClass))return;
-      if(!classes[state.initialClass]||classes[key].root!==classes[state.initialClass].root||classes[key].root!==state.initialClass)return;
+      const previousIndex=advancementMilestones.indexOf(milestone)-1;
+      const previousKey=previousIndex<0?state.initialClass:state.advances[advancementMilestones[previousIndex]];
+      if(!advancementChoices(milestone,previousKey).includes(key))return;
       let oldMax=calc().maxHp,healthRatio=oldMax>0?state.hp/oldMax:1;
       state.advances[milestone]=key;state.class=key;
       state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
@@ -146,19 +222,21 @@
       host.innerHTML=`<div class="section-heading"><div><h3>Rebirth legacy</h3><p>The reward is <b>floor(wave / 10) + floor(wave / 30) + 1</b>. Wave 10 grants 2 points; wave 30 grants 4. Critical and lifesteal bonuses are exclusive to this panel.</p></div><span class="subtle-label">${rebirthData.points} REBIRTH POINT${rebirthData.points===1?'':'S'} · ${rebirthData.count} REBIRTH${rebirthData.count===1?'':'S'}</span></div><div class="rebirth-summary"><div><span>NEXT REBIRTH</span><b>${rebirthPointsForWave(state.wave)} point${rebirthPointsForWave(state.wave)==1?'':'s'} at wave ${state.wave}</b></div><div><span>GOLD MULTIPLIER</span><b>×${rebirthGoldMultiplier().toFixed(2)}</b></div><div><span>CRIT CHANCE</span><b>${fmt(calc().critRate)}%</b></div><div><span>CRIT DAMAGE</span><b>+${rebirthData.rewards.critDamage*25}%</b></div><div><span>LIFESTEAL</span><b>${fmt(calc().lifesteal)}%</b></div></div><div class="rebirth-grid">${defs.map(([id,icon,title,desc,label,val])=>`<div class="rebirth-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><div class="upgrade-controls">${[1,5,10,25].map(count=>`<button data-rebirth-upgrade="${id}" data-rebirth-count="${count}" ${rebirthData.points<count?'disabled':''}>×${count}</button>`).join('')}</div></div>`).join('')}</div>`;
     }else if(currentTab==='class'){
       const symbols={warrior:'⚔',mage:'✦',archer:'➶',assassin:'◈',paladin:'⚔',berserker:'⚔',druid:'✦',spellblade:'✦',warden:'➶',sharpshooter:'➶',nightblade:'◈',ranger:'◈',warmaster:'⚔',archmage:'✦',grandwarden:'➶',shadowlord:'◈',ironsovereign:'⚔',worldbreaker:'⚔',stormcaller:'✦',lichkeeper:'✦',starwarden:'➶',eclipsehunter:'➶',voidblade:'◈',umbralking:'◈',eternalbulwark:'⚔',primaltitan:'⚔',godseye:'✦',rootlich:'✦',astralarcher:'➶',verdantsovereign:'➶',nightsovereign:'◈',eclipselord:'◈'};
-      let milestone=null, choices=[];
-      if(!state.initialClass){milestone=10;choices=[['warrior','mage','archer','assassin']]}
-      else if(!state.advances[20]){milestone=20;choices=[['paladin','berserker','druid','spellblade','warden','sharpshooter','nightblade','ranger'].filter(id=>classes[id].root===state.initialClass)]}
-      else if(!state.advances[40]){const tierTwo=['paladin','berserker','druid','spellblade','warden','sharpshooter','nightblade','ranger'];milestone=40;choices=[tierTwo.filter(id=>classes[id].root===state.initialClass&&id!==state.advances[20])]}
-      else if(!state.advances[60]){milestone=60;choices=[['warmaster','archmage','grandwarden','shadowlord'].filter(id=>classes[id].root===state.initialClass)]}
-      else if(!state.advances[100]){milestone=100;choices=[['ironsovereign','worldbreaker','stormcaller','lichkeeper','starwarden','eclipsehunter','voidblade','umbralking'].filter(id=>classes[id].root===state.initialClass)]}
-      else if(!state.advances[200]){const tierFour=['ironsovereign','worldbreaker','stormcaller','lichkeeper','starwarden','eclipsehunter','voidblade','umbralking'];milestone=200;choices=[tierFour.filter(id=>classes[id].root===state.initialClass&&id!==state.advances[100])]}
-      else if(!state.advances[500]){milestone=500;choices=[['eternalbulwark','primaltitan','godseye','rootlich','astralarcher','verdantsovereign','nightsovereign','eclipselord'].filter(id=>classes[id].root===state.initialClass)]}
-      else if(!state.advances[1000]){const tierSix=['eternalbulwark','primaltitan','godseye','rootlich','astralarcher','verdantsovereign','nightsovereign','eclipselord'];milestone=1000;choices=[tierSix.filter(id=>classes[id].root===state.initialClass&&id!==state.advances[500])]}
-      const ids=choices.flat();
-      const cards=ids.map(id=>{const cls=classes[id];return `<article class="class-card ${state.class===id?'chosen':''}"><div class="class-mark ${id}">${symbols[id]}</div><h4>${cls.name}</h4><strong>${cls.title}</strong><p>${cls.description}</p><ul><li>VITALITY <b>×${cls.hp.toFixed(2)}</b></li><li>POWER <b>×${cls.damage.toFixed(2)}</b></li><li>PACE <b>×${cls.speed.toFixed(2)}</b></li><li>GUARD <b>+${cls.defense}%</b></li></ul><button data-class="${id}" ${state.level<milestone?'disabled':''}>${state.class===id?'CURRENT CLASS':'CHOOSE CLASS'}</button></article>`}).join('');
-      const locked=state.level<milestone;
-      host.innerHTML=`<div class="section-heading"><div><h3>${locked?'A calling awaits':milestone?'Choose your level '+milestone+' advancement':'Advancement complete'}</h3><p>${locked?`Reach level ${milestone} to unlock this choice. You are level ${state.level}.`:'Choose one path. It permanently advances your initial class family.'}</p></div><span class="subtle-label">${locked?'LOCKED · LEVEL '+milestone:milestone?'BRANCH CHOICE':'COMPLETE'}</span></div><div class="class-grid">${cards||'<p>No advancement choices remain.</p>'}</div>`;
+      let milestone=10, ids=[];
+      if(!state.initialClass)ids=['warrior','mage','archer','assassin'];
+      else{
+        milestone=advancementLevel()||null;
+        if(milestone){
+          const previousIndex=advancementMilestones.indexOf(milestone)-1;
+          const previousKey=previousIndex<0?state.initialClass:state.advances[advancementMilestones[previousIndex]];
+          ids=advancementChoices(milestone,previousKey);
+        }
+      }
+      const cards=ids.map(id=>{const cls=classes[id];return `<article class="class-card ${state.class===id?'chosen':''}"><div class="class-mark ${id}">${symbols[id]}</div><h4>${cls.name}</h4><strong>${cls.title}</strong><p>${cls.description}</p><ul><li>VITALITY <b>×${cls.hp.toFixed(2)}</b></li><li>POWER <b>×${cls.damage.toFixed(2)}</b></li><li>PACE <b>×${cls.speed.toFixed(2)}</b></li><li>GUARD <b>+${cls.defense}%</b></li></ul><button data-class="${id}" ${milestone&&state.level<milestone?'disabled':''}>${state.class===id?'CURRENT CLASS':'CHOOSE CLASS'}</button></article>`}).join('');
+      const locked=milestone&&state.level<milestone;
+      const pathKeys=[state.initialClass,...advancementMilestones.map(level=>state.advances[level]).filter(Boolean)];
+      const pathHTML=pathKeys.length?pathKeys.map((id,i)=>`<span class="path-step ${i===pathKeys.length-1?'active':''}">${classes[id]?.name||id}</span>`).join('<i>›</i>'):'<span>UNCLASSIFIED</span>';
+      host.innerHTML=`<div class="section-heading"><div><h3>${locked?'A calling awaits':milestone?'Choose your level '+milestone+' advancement':'Advancement complete'}</h3><p>${locked?`Reach level ${milestone} to unlock this choice. You are level ${state.level}.`:'Choose one path. It permanently advances your initial class family.'}</p></div><span class="subtle-label">${locked?'LOCKED · LEVEL '+milestone:milestone?'BRANCH CHOICE':'COMPLETE'}</span></div><button class="class-path-button" data-tab="class"><span>CLASS PATH</span><b>${pathHTML}</b></button><div class="class-grid">${cards||'<p>No advancement choices remain.</p>'}</div>`;
     }else{
       const entries=[...palettes.map((p,i)=>[`BIOME ${String(i+1).padStart(2,'0')}`,p.name,`${p.sub} returns every six chapters; each chapter spans 30 waves.`]),['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Every 30th wave','A chapter-ending guardian awaits at the end of every chapter.'],['FIELDCRAFT','An endless march','Chapter numbers keep climbing while biomes and monsters cycle.']];host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead.</p></div><span class="subtle-label">30-WAVE CHAPTERS · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div>`;
     }
