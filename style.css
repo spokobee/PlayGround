@@ -27,3 +27,6 @@
 @keyframes gearIdle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-1.5px) rotate(.7deg)}}
 @media(max-width:650px){.gear-sprite{width:20px;height:20px;flex-basis:20px}.gear-sprite{transform:scale(.72);transform-origin:center}.loot-card{overflow:hidden}}
 @media(prefers-reduced-motion:reduce){.gear-sprite{animation:none}}
+/* Keep inventory art anchored to the card corner, independent of title width. */
+.item-grid .loot-top{position:relative;justify-content:flex-start;padding-right:24px}
+.item-grid .loot-top .gear-sprite{position:absolute;right:0;top:0;margin:0}
