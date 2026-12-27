@@ -361,15 +361,16 @@
         c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(-2,-58);c.quadraticCurveTo(18,-42,-2,-18);c.stroke();
         c.strokeStyle=gem;c.lineWidth=.8;c.beginPath();c.moveTo(-2,-58);c.lineTo(7,-38);c.lineTo(-2,-18);c.stroke();
         box(c,-2,-43,5,10,grip);
-        // Nocked arrow on idle; shoot it forward with the attack timing
+        // Keep the arrow nocked at the string, then release it from that same point.
         if(swing>0){
-          const launch=Math.max(0,Math.min(1,swing));
-          const arrowX=12+launch*92;
+          const launch=Math.max(0,Math.min(1,(swing-.08)/.82));
+          const arrowX=6+launch*100;
           box(c,arrowX,-40,22,2,blade);box(c,arrowX+20,-42,5,6,gem);
           box(c,arrowX-3,-43,4,3,grip);
           box(c,arrowX-5,-45,3,2,grip);box(c,arrowX-5,-39,3,2,grip);
         }else{
-          box(c,6,-40,18,2,blade);box(c,22,-43,3,8,blade);box(c,23,-41,2,4,'#e9ddb5');
+          box(c,6,-40,22,2,blade);box(c,26,-42,5,6,gem);
+          box(c,3,-43,4,3,grip);box(c,1,-45,3,2,grip);box(c,1,-39,3,2,grip);
         }
       }else if(['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
         // paired daggers, one in each hand
