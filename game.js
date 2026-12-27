@@ -644,8 +644,9 @@
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
       const markY=barY-((enemy.elite||enemy.boss)?27:15);
-      if(arcaneStacks>0)drawArcaneMarks(ctx,enemyX,markY,arcaneStacks);
-      if(trueSightTimer>0)drawTrueSightMark(ctx,enemyX,markY-(arcaneStacks>0?23:0),trueSightHits);
+      const showArcaneMarks=arcaneStacks>0&&!classHasPassive('Omniscient Strike');
+      if(showArcaneMarks)drawArcaneMarks(ctx,enemyX,markY,arcaneStacks);
+      if(trueSightTimer>0)drawTrueSightMark(ctx,enemyX,markY-(showArcaneMarks?23:0),trueSightHits);
     }
     drawArcaneBurst(ctx,enemyX);
     drawFatalGaze(ctx,enemyX);
