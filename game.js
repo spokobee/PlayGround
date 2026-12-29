@@ -335,7 +335,9 @@
   try { state = Object.assign(structuredClone(base), JSON.parse(localStorage.getItem(STORE)||'{}')); } catch { state = structuredClone(base); }
   state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.highestWave=Math.max(1,Math.floor(Number(state.highestWave)||1),Math.floor(Number(state.wave)||1));state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));
   state.gems=Math.max(0,Math.floor(Number(state.gems)||0));
-  state.speedMode=Math.max(1,Math.min(20,Math.round(Number(state.speedMode)||5)));
+  const COMBAT_SPEED_PRESETS=[1,30,40,50,100];
+  const savedSpeed=Number(state.speedMode)||1;
+  state.speedMode=COMBAT_SPEED_PRESETS.reduce((best,preset)=>Math.abs(preset-savedSpeed)<Math.abs(best-savedSpeed)?preset:best,COMBAT_SPEED_PRESETS[0]);
   const validSkins=['classic','ember','moss','frost','void','royal'];
   state.ownedSkins=Array.isArray(state.ownedSkins)?state.ownedSkins.filter(id=>validSkins.includes(id)):[];
   if(!state.ownedSkins.includes('classic'))state.ownedSkins.unshift('classic');
@@ -413,9 +415,9 @@
     const catalogKind=ENEMY_CATALOG[kind];
     let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];
     let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());
-    let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];if(doom)name=`Doom ${name}`;let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let doomHpScale=doom?6*Math.pow(1.012,Math.max(0,w-1000)):1;let doomAttackScale=doom?3*Math.pow(1.006,Math.max(0,w-1000)):1;let max=Math.max(1,Math.round(baseHp*waveScale*doomHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
+    let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];if(doom)name=`Doom ${name}`;let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let doomHpScale=doom?6*Math.pow(1.012,Math.max(0,w-1000)):1;let doomAttackScale=doom?3*Math.pow(1.006,Math.max(0,w-1000)):1;let max=Math.max(1,Math.round(baseHp*waveScale*doomHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);if(doom&&boss){let doomBossDepth=Math.max(0,w-1000);attackSpeed=Math.max(.18,attackSpeed*(1-Math.min(.42,doomBossDepth*.002))*.62);}
   const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret','super ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768'],'super ultra secret':['#3b0808','#ff2020','#ff7777']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
-  return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate:doom&&boss?10:0,critDamage:doom&&boss?150:0,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,attack:Math.round(attackBase*waveScale*doomAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  let doomBossAttackScale=doom&&boss?1.65:1;let critRate=doom&&boss?28:0;let critDamage=doom&&boss?225:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate,critDamage,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,attack:Math.round(attackBase*waveScale*doomAttackScale*doomBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function mitigateEnemyDamage(target,raw,ignore=0,trueDamage=false){
     if(trueDamage)return Math.max(1,Math.round(raw));
     const shred=target===enemy?activeAstralStacks()*.05:0;
@@ -627,18 +629,6 @@
       const milestoneTier=state.advances[1000]?7:state.advances[500]?6:state.advances[200]?5:state.advances[100]?4:state.advances[60]?3:state.advances[40]?2:state.advances[20]?1:0;
       const secretAuras={godmushroom:['#ffe9a1','#e7b85e'],demonicmushroom:['#ff8263','#7c2b2b'],voidmushroom:['#c69dff','#4e3278'],cosmicmushroom:['#9fd9ff','#6e78d6']};
       const auraColors=secretAuras[secretClass]||{warrior:['#e9bd69','#a95f3f'],mage:['#d4c0ed','#9e82cf'],archer:['#d4c77c','#78945c'],assassin:['#bc8ac5','#72577d']}[weaponRoot]||['#d4bd79','#9a7951'];
-      if(secretClass){
-        c.globalAlpha=.14+.05*Math.sin(t*5);box(c,-27,-78,54,84,auraColors[1]);
-        c.globalAlpha=.25;box(c,-22,-73,44,76,auraColors[0]);c.globalAlpha=1;
-        for(let i=0;i<4;i++){const ang=t*1.4+i*1.57,px=Math.cos(ang)*27,py=-38+Math.sin(ang)*30;dot(c,px-1,py-1,auraColors[0],2)}
-      }
-      if(milestoneTier>0){
-        c.globalAlpha=.12+milestoneTier*.055;
-        box(c,-24,-73-milestoneTier*3,48,78,auraColors[1]);
-        c.globalAlpha=1;
-        dot(c,-27,-54-milestoneTier*2,auraColors[0],1+milestoneTier);
-        dot(c,24,-61-milestoneTier*2,auraColors[0],1+milestoneTier);
-      }
       // Secret class back adornments: wings, tendrils, or a starry mantle.
       if(secretClass==='godmushroom'){
         c.globalAlpha=.95;box(c,-25,-43,10,8,'#fff3ce');box(c,-31,-49,13,8,'#ffe5a0');box(c,-28,-56,9,8,'#fff8e3');box(c,15,-43,10,8,'#fff3ce');box(c,18,-49,13,8,'#ffe5a0');box(c,19,-56,9,8,'#fff8e3');
@@ -826,8 +816,6 @@
       const armor=enemy.doom?'#45131c':enemyGear.Chest?.armor||((elite||cycle>=1) ? '#657066' : sty.dark);
       const trim=enemy.doom?'#ff593d':enemyGear.Chest?.trim||(variant%10===0?'#f1d68c':variant%3===0?'#b6d1a0':sty.accent);
       // Every wave has a deterministic variant identity, while high cycles add an escalating form.
-      c.globalAlpha=.08+Math.min(.16,powerTier*.035);
-      box(c,-25,-68,50,67,aura);c.globalAlpha=1;
       box(c,-19,1,38,4,'#10180f99');
       // Catalog silhouette families: kind determinism plus archetype-specific proportions.
       const catalogInfo=enemy.catalogKind||ENEMY_CATALOG[kind]||ENEMY_CATALOG[0];
@@ -885,7 +873,7 @@
       if(powerTier>=2){box(c,-26,-51,8,15,armor);box(c,18,-51,8,15,armor);dot(c,-27,-56,aura,3);dot(c,27,-56,aura,3)}
       if(powerTier>=3){c.strokeStyle=aura;c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.moveTo(-20,-66);c.lineTo(-28,-79);c.lineTo(-31,-94);c.moveTo(20,-66);c.lineTo(28,-79);c.lineTo(31,-94);c.stroke();c.globalAlpha=1}
       if(powerTier>=4){box(c,-10,-96,20,4,aura);box(c,-6,-103,12,8,aura);box(c,-11,-106,4,10,aura);box(c,7,-106,4,10,aura)}
-      if(enemy.doom){c.save();c.globalAlpha=.88;box(c,-23,-62,7,15,'#3a0c17');box(c,16,-62,7,15,'#3a0c17');box(c,-29,-77,13,4,'#ff593d');box(c,16,-77,13,4,'#ff593d');box(c,-20,-75,6,13,'#8f171f');box(c,14,-75,6,13,'#8f171f');dot(c,-6,-48,'#fff1c2',4);dot(c,7,-48,'#fff1c2',4);box(c,-3,-38,8,3,'#ff8a45');c.globalAlpha=.3+Math.sin(sceneTick*.16)*.12;box(c,-27,-66,54,65,'#f3232b');c.restore()}
+      if(enemy.doom){c.save();c.globalAlpha=.88;box(c,-23,-62,7,15,'#3a0c17');box(c,16,-62,7,15,'#3a0c17');box(c,-29,-77,13,4,'#ff593d');box(c,16,-77,13,4,'#ff593d');box(c,-20,-75,6,13,'#8f171f');box(c,14,-75,6,13,'#8f171f');dot(c,-6,-48,'#fff1c2',4);dot(c,7,-48,'#fff1c2',4);box(c,-3,-38,8,3,'#ff8a45');c.restore()}
       // Kind-specific fight pose: weapon slash, punching, or claw/swipe strike.
       if(enemyStrike>0){
         if(kind===2||kind===4){
@@ -1308,7 +1296,7 @@
   function combatPace(stats){const astralHaste=1+(stats.astralStacks||0)*.05;const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.02:1;const godTempo=classHasPassive('Ascendant Tempo')&&godTempoTimer>0?1.65:1;return Math.min(2.25,stats.speed/astralHaste)*astralHaste*windHaste*godTempo}
   function sceneStep(dt){
     dt=Math.max(0,Math.min(.05,dt||0));
-    let remaining=dt*Math.max(1,Math.min(20,Number(state.speedMode)||1));
+    let remaining=dt*Math.max(1,Math.min(100,Number(state.speedMode)||1));
     while(remaining>0){
       const step=Math.min(.05,remaining);
       sceneSubStep(step);
@@ -1511,8 +1499,17 @@
   function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;clearWindrangerProgress();clearGodMushroomProgress();currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sellAll!==undefined)sellAllUnequipped();else if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
-  $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode>=20?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
+  function updateCombatSpeedLabel(){
+    $('#speedBtn').textContent=`×${state.speedMode}`;
+  }
+  $('#speedBtn').addEventListener('click',()=>{
+    const index=COMBAT_SPEED_PRESETS.indexOf(Number(state.speedMode));
+    state.speedMode=COMBAT_SPEED_PRESETS[(index<0?0:index+1)%COMBAT_SPEED_PRESETS.length];
+    updateCombatSpeedLabel();
+    save();
+    toast(`Combat speed ×${state.speedMode}`);
+  });
   $('#resetBtn').addEventListener('click',rebirth);
   $('#soundBtn').addEventListener('click',()=>toast('The forest keeps its own music.'));
-  updateUI();renderTab();resizeScene();drawScene();requestAnimationFrame(loop);
+  updateCombatSpeedLabel();updateUI();renderTab();resizeScene();drawScene();requestAnimationFrame(loop);
 })();
