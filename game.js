@@ -174,8 +174,14 @@
     starscourge:{name:'Star Scourge',title:'Arrow of the Final Sky',root:'archer',hp:2.58,damage:4.35,speed:1.78,defense:24,description:'A celestial executioner whose volley crosses dying stars.',passive:'Starfall Volley',passiveDesc:'85% chance for a double attack.'},
     greenabsolute:{name:'Green Absolute',title:'The Forest Unbound',root:'archer',hp:4.12,damage:3.82,speed:1.62,defense:34,description:'The absolute dominion of root, leaf, and season.',passive:'Absolute Evergreen',passiveDesc:'+30% maximum vitality.'},
     blackcrown:{name:'Black Crown',title:'Sovereign of Absolute Night',root:'assassin',hp:2.82,damage:4.28,speed:2.02,defense:26,description:'A shadow throne elevated beyond history and mercy.',passive:'Crowned Silence',passiveDesc:'+28% attack pace.'},
-    eclipseascendant:{name:'Eclipse Ascendant',title:'The Death of All Suns',root:'assassin',hp:3.15,damage:4.02,speed:1.9,defense:30,description:'An eclipse given ambition, weapon, and will.',passive:'Absolute Eclipse',passiveDesc:'+38% damage against elites and bosses.'}
+    eclipseascendant:{name:'Eclipse Ascendant',title:'The Death of All Suns',root:'assassin',hp:3.15,damage:4.02,speed:1.9,defense:30,description:'An eclipse given ambition, weapon, and will.',passive:'Absolute Eclipse',passiveDesc:'+38% damage against elites and bosses.'},
+    godmushroom:{name:'God Mushroom',title:'The Radiant Spore',root:'secret',hp:3.05,damage:3.3,speed:1.32,defense:28,description:'A luminous mushroom blessed by dawn. Its halo shelters the weary and burns away corruption.',passive:'Radiant Mycelium',passiveDesc:'+20% maximum vitality and +18% defense.'},
+    demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal.'},
+    voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.'},
+    cosmicmushroom:{name:'Cosmic Mushroom',title:'The Starroot Wanderer',root:'secret',hp:3,damage:3.72,speed:1.7,defense:25,description:'A mushroom grown from a fallen constellation, moving with the rhythm of orbiting worlds.',passive:'Starroot Tempo',passiveDesc:'+20% attack pace and +15% critical chance.'}
   };
+  const SECRET_CLASS_IDS=['godmushroom','demonicmushroom','voidmushroom','cosmicmushroom'];
+  const SECRET_CLASS_LEVEL=150;
   function classPassiveList(cls){
     if(!cls)return [];
     const list=[{name:cls.passive,desc:cls.passiveDesc||''}];
@@ -246,9 +252,15 @@
   }
 
   function normalizeClassProgression(s){
-    s.initialClass=['warrior','mage','archer','assassin'].includes(s.initialClass)?s.initialClass:null;
     s.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},s.advances||{});
-
+    const normalRoots=['warrior','mage','archer','assassin'];
+    const secretClass=SECRET_CLASS_IDS.includes(s.class);
+    if(secretClass&&Number(s.level)>=SECRET_CLASS_LEVEL){
+      s.initialClass='secret';
+      advancementMilestones.forEach(level=>s.advances[level]=null);
+      return;
+    }
+    s.initialClass=normalRoots.includes(s.initialClass)?s.initialClass:null;
     if(s.level<10)s.initialClass=null;
     if(s.initialClass){
       let previous=s.initialClass;
@@ -268,7 +280,7 @@
     if(s.initialClass&&classes[s.class]?.root!==s.initialClass){
       s.class=s.initialClass;
     }
-    if(!s.initialClass&&s.class&&['warrior','mage','archer','assassin'].includes(s.class)&&classes[s.class]?.root===s.class){
+    if(!s.initialClass&&s.class&&normalRoots.includes(s.class)&&classes[s.class]?.root===s.class){
       s.initialClass=s.class;
     }
     if(!s.initialClass)s.class=null;
@@ -373,6 +385,10 @@
     let passiveCrit=cls.passive==='Keen Sight'?4:cls.passive==='Perfect Ambush'?10:cls.passive==='Star Guidance'?12:cls.passive==='Omniscience'?18:0;
     let passiveCritDamage=cls.passive==='Wildcasting'?12:cls.passive==='Arcane Edge'?15:cls.passive==='Eclipse Shot'?25:cls.passive==='Astral Focus'?30:0;
     let passiveLifesteal=cls.passive==='Renewing Roots'?2:cls.passive==='Last Secret'?4:cls.passive==='Undying Memory'?6:0;
+    if(cls.passive==='Radiant Mycelium'){passiveHp*=1.20;passiveDefense+=18}
+    if(cls.passive==='Crimson Hunger'){passiveDamage*=1.25;passiveLifesteal+=5}
+    if(cls.passive==='Abyssal Sight'){passiveCrit+=15;passiveCritDamage+=30}
+    if(cls.passive==='Starroot Tempo'){passiveSpeed*=1.20;passiveCrit+=15}
     const astral=cls.passive3==='Starfall Constellation'?Math.min(10,astralStacks):0;
     let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
     const damage=(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*(1+astral*.05);
@@ -381,16 +397,27 @@
     const critRate=Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+gear.critRate+passiveCrit)+astral*5));
     return{maxHp,damage,speed,defense,critRate,critDamage:r.critDamage*25+passiveCritDamage+astral*25,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal),astralStacks:astral}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
-  function advancementLevel(){return advancementMilestones.find(level=>state.level>=level&&!state.advances[level])||null}
+  function advancementLevel(){if(!state.initialClass||state.initialClass==='secret')return null;return advancementMilestones.find(level=>state.level>=level&&!state.advances[level])||null}
   function selectClass(key){
     if(!classes[key])return;
+    const secretChoice=SECRET_CLASS_IDS.includes(key);
     if(!state.initialClass){
-      if(state.level<10||state.class!==null)return;
-      const root=classes[key].root;if(!['warrior','mage','assassin','archer'].includes(root)||key!==root)return;
-      let oldMax=calc().maxHp,healthRatio=oldMax>0?state.hp/oldMax:1;
-      state.initialClass=key;state.class=key;
-      state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
+      if(state.class!==null)return;
+      if(secretChoice){
+        if(state.level<SECRET_CLASS_LEVEL)return;
+        let oldMax=calc().maxHp,healthRatio=oldMax>0?state.hp/oldMax:1;
+        state.initialClass='secret';state.class=key;
+        advancementMilestones.forEach(level=>state.advances[level]=null);
+        state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
+      }else{
+        if(state.level<10||state.level>=SECRET_CLASS_LEVEL)return;
+        const root=classes[key].root;if(!['warrior','mage','assassin','archer'].includes(root)||key!==root)return;
+        let oldMax=calc().maxHp,healthRatio=oldMax>0?state.hp/oldMax:1;
+        state.initialClass=key;state.class=key;
+        state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
+      }
     }else{
+      if(secretChoice||state.initialClass==='secret')return;
       const milestone=advancementLevel();if(!milestone)return;
       const previousIndex=advancementMilestones.indexOf(milestone)-1;
       const previousKey=previousIndex<0?state.initialClass:state.advances[advancementMilestones[previousIndex]];
@@ -399,7 +426,7 @@
       state.advances[milestone]=key;state.class=key;
       state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
     }
-    astralStacks=0;astralStarAnim=0;updateUI();renderTab();save();toast(`${classes[key].name} class chosen permanently.`)
+    astralStacks=0;astralStarAnim=0;updateUI();renderTab();save();toast(secretChoice?`Secret class ${classes[key].name} awakened permanently.`:`${classes[key].name} class chosen permanently.`)
   }
   function xpGoal(){return Math.round(90*Math.pow(state.level,1.28)+20)}
   function fmt(n){return Number.isInteger(n)?n:n.toFixed(1)}
@@ -407,7 +434,7 @@
   function slotForType(type){return slotNames.find(n=>n.toLowerCase()===type.toLowerCase())||'Weapon'}
   function itemName(slot,rarity){const names={Head:['Cap of the Deepwood','Cinder-Crown','Snowmelt Shroomcap'],Chest:['Barkweave Hauberk','Emberguard Vest','Frostbound Carapace'],Hands:['Mossgrip Mitts','Ash-knuckle Wraps','Rimeclasp Gloves'],Boots:['Fernstalker Boots','Cinderstep Greaves','Tundra Treads'],Weapon:['Thornwake Blade','Coalheart Cleaver','Winterspore Glaive']};const pool=names[slot]||names.Weapon;return pool[Math.floor(Math.random()*pool.length)]}
   function rollLoot(guaranteed=false){if(!guaranteed&&Math.random()>.27)return;let r=Math.random(),rarity=r<.50?0:r<.80?1:r<.94?2:r<.97?3:r<.98?4:r<.986?5:r<.998?6:7;if(enemy.secretBoss){rarity=7}else if(!enemy.boss){rarity=Math.min(rarity,5)}else if(enemy.dragon){rarity=r<.40?4:r<.65?5:r<.85?6:7}else{rarity=r<.55?4:r<.78?5:r<.93?6:7}let slot=slotNames[Math.floor(Math.random()*slotNames.length)],mult=rarityData[rarity][1],power=Math.max(1,Math.round((2+state.wave*.14)*mult)),rarityName=rarityData[rarity][0],palette={common:['#775b47','#d4b674','#b9ad84'],uncommon:['#566b49','#c4d28a','#b3c58a'],rare:['#4d6270','#b7d6de','#9bc8d4'],epic:['#69516f','#e2b9e8','#d5abe3'],legendary:['#806b35','#f3cf73','#ffe39a'],mythic:['#704f76','#ef9ad7','#ffc1e8'],unique:['#4d5558','#d9e1df','#ffffff'],'ultra secret':['#090909','#c2b889','#e5dcc1']}[rarityName];let statCount=rarity>=5?5:rarity>=3?3:rarity>=2?2:rarity===1?2:1;let item={id:Date.now()+Math.random(),name:itemName(slot,rarityName),slot,rarity:rarityName,damage:0,hp:0,speed:0,defense:0,critRate:0,cap:palette[0],trim:palette[1],armor:palette[0],blade:palette[2]};let preferred={Weapon:'damage',Chest:'hp',Head:'hp',Boots:'speed',Hands:'defense'}[slot];let allowed=['damage','hp','speed','defense','critRate'];let stats=[preferred,...allowed.filter(stat=>stat!==preferred).sort(()=>Math.random()-.5)].slice(0,statCount);const highRarityScale={legendary:{damage:.82,hp:2.25,speed:.016,defense:.68,crit:.062},mythic:{damage:.92,hp:2.40,speed:.017,defense:.72,crit:.068},unique:{damage:1.04,hp:2.55,speed:.018,defense:.76,crit:.075},'ultra secret':{damage:1.16,hp:2.70,speed:.019,defense:.82,crit:.082}}[rarityName];for(const stat of stats){if(stat==='damage')item.damage=Math.max(1,Math.round(power*(highRarityScale?highRarityScale.damage:.75)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))));else if(stat==='hp')item.hp=Math.max(2,Math.round(power*(highRarityScale?highRarityScale.hp:2.5)*(highRarityScale?(.92+Math.random()*.16):(.85+Math.random()*.3))));else if(stat==='speed')item.speed=+(power*(highRarityScale?highRarityScale.speed:.018)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))).toFixed(2);else if(stat==='defense')item.defense=Math.max(1,Math.round(power*(highRarityScale?highRarityScale.defense:.62)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))));else item.critRate=+(power*(highRarityScale?highRarityScale.crit:.07)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))).toFixed(1)}state.bag.unshift(item);let pageCount=Math.max(1,Math.ceil(state.bag.length/25));if(state.inventoryPage>pageCount-1)state.inventoryPage=pageCount-1;if(state.bag.length===25)toast('Satchel page 1 filled — page 2 can hold 25 more.');else toast(`${item.rarity.toUpperCase()} ${slot.toLowerCase()} found: ${item.name}`)}
-  function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');if([10,20,40,60,100,200,500,1000].includes(state.level)){currentTab='class';state.tab='class';toast(state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
+  function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');const secretUnlock=state.level===SECRET_CLASS_LEVEL&&!state.initialClass&&!state.class;const normalMilestone=[10,20,40,60,100,200,500,1000].includes(state.level)&&state.initialClass!=='secret';if(normalMilestone||secretUnlock){currentTab='class';state.tab='class';toast(secretUnlock?'Level 150 reached — a hidden calling awakens!':state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
   function awardKill(){let defeatedEnemy=enemy;astralStacks=0;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':defeatedEnemy.dragon?'Ancient Dragon defeated · gems claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!')}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
   function allocate(stat,count=1){count=Number(count)||1;if(state.points<1)return;count=Math.min(count,state.points);for(let i=0;i<count;i++){state.points--;state.stats[stat]++;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+10)}updateUI();renderTab();save();toast(`${stat.toUpperCase()} improved ×${count}.`)}
   function upgradeCost(stat){let baseCost={hp:50,damage:55,speed:65,defense:60}[stat];return Math.round(baseCost*Math.pow(1.55,state.upgrade[stat]))}
@@ -422,7 +449,7 @@
   function sellAllUnequipped(){if(!state.bag.length){toast('No unequipped gear to sell.');return}const count=state.bag.length,total=state.bag.reduce((sum,it)=>sum+sellValue(it),0);state.bag=[];state.gold+=total;state.inventoryPage=0;updateUI();renderTab();save();toast(`Sold ${count} unequipped item${count===1?'':'s'} for ${total} gold`)}
   function buyOrEquipSkin(id){const prices={classic:0,ember:80,moss:120,frost:180,void:260,royal:400};const names={classic:'Classic Thimblecap',ember:'Embercoat',moss:'Mossborn',frost:'Rimeveil',void:'Duskleaf',royal:'Goldcrest'};if(!prices.hasOwnProperty(id))return;if(state.ownedSkins.includes(id)){state.equippedSkin=id;toast(`${names[id]} equipped`)}else{const price=prices[id];if(state.gems<price){toast(`Need ${price-state.gems} more gems`);return}state.gems-=price;state.ownedSkins.push(id);state.equippedSkin=id;toast(`${names[id]} unlocked and equipped`)}updateUI();renderTab();save()}
   function buyRebirthUpgrade(stat,count=1){count=Number(count)||1;count=Math.min(count,rebirthData.points);if(count<1){toast('Not enough Rebirth Stats points.');return}rebirthData.points-=count;rebirthData.rewards[stat]=(rebirthData.rewards[stat]||0)+count;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+25*count);updateUI();renderTab();save();toast(`Rebirth upgrade improved ×${count}.`)}
-  function updateUI(){let stats=calc(),map=palettes[mapIndex()],num=String(state.wave).padStart(2,'0');$('#mapName').textContent=map.name;$('#chapterEyebrow').innerHTML=`CHAPTER ${chapterIndex()+1} <span>·</span> ${map.sub}`;$('#biomeText').textContent=map.biome;$('#weather').textContent=map.weather;$('#sceneLocation').textContent=map.location;$('#waveNum').textContent=num;$('.campaign-tag b').textContent=`CHAPTER ${chapterIndex()+1} · WAVE ${String(localWave()).padStart(2,'0')}/30`;$('#progressFill').style.width=`${Math.max(1,localWave()/30*100)}%`;const chapterSteps=document.querySelector('.chapter-steps');if(chapterSteps)chapterSteps.innerHTML=palettes.map((p,i)=>`<span class="${i===mapIndex()?'active':''}">${String(i+1).padStart(2,'0')} · ${p.sub.replace('THE ','')}</span>`).join('');$('#rankBadge').textContent=`LV ${String(state.level).padStart(2,'0')}`;$('#className').textContent=state.class?`${classes[state.class]?.title||'Wayfarer'} · ${classes[state.class]?.name||''}`:'SPOREWARDEN · UNCLASSIFIED';$('#classTab').classList.toggle('locked',state.level<10);$('#classLock').textContent=state.level<10?'LV 10':state.class?'CHOSEN':'CHOOSE';$('#hpText').textContent=Math.max(0,Math.ceil(state.hp));$('#maxHpText').textContent=stats.maxHp;$('#hpFill').style.width=`${Math.max(0,state.hp/stats.maxHp*100)}%`;$('#xpText').textContent=state.xp;$('#xpGoal').textContent=xpGoal();$('#xpFill').style.width=`${state.xp/xpGoal()*100}%`;$('#damageText').textContent=fmt(stats.damage);$('#speedText').textContent=fmt(stats.speed);$('#defenseText').textContent=`${fmt(stats.defense)}%`;$('#critRateText').textContent=`${fmt(stats.critRate)}%`;$('#critDamageText').textContent=`${fmt(stats.critDamage)}%`;$('#lifestealText').textContent=`${fmt(stats.lifesteal)}%`;const cls=classes[state.class];const passives=classPassiveList(cls);$('#passiveName').textContent=passives[0]?.name||'—';$('#passiveDesc').textContent=passives[0]?.desc||'Choose a class to awaken a passive.';$('#passiveExtraList').innerHTML=passives.slice(1).map((p,i)=>`<div class="passive-skill"><span>PASSIVE ${['II','III','IV','V','VI'][i]||i+2}</span><b>${p.name}</b><small>${p.desc}</small></div>`).join('');const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;if(rebirthData.count<=0&&currentTab==='rebirth'){currentTab='inventory';state.tab='inventory'}$('#goldText').textContent=state.gold;$('#gemText').textContent=state.gems;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);updateEnemyHP();$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;}
+  function updateUI(){let stats=calc(),map=palettes[mapIndex()],num=String(state.wave).padStart(2,'0');$('#mapName').textContent=map.name;$('#chapterEyebrow').innerHTML=`CHAPTER ${chapterIndex()+1} <span>·</span> ${map.sub}`;$('#biomeText').textContent=map.biome;$('#weather').textContent=map.weather;$('#sceneLocation').textContent=map.location;$('#waveNum').textContent=num;$('.campaign-tag b').textContent=`CHAPTER ${chapterIndex()+1} · WAVE ${String(localWave()).padStart(2,'0')}/30`;$('#progressFill').style.width=`${Math.max(1,localWave()/30*100)}%`;const chapterSteps=document.querySelector('.chapter-steps');if(chapterSteps)chapterSteps.innerHTML=palettes.map((p,i)=>`<span class="${i===mapIndex()?'active':''}">${String(i+1).padStart(2,'0')} · ${p.sub.replace('THE ','')}</span>`).join('');$('#rankBadge').textContent=`LV ${String(state.level).padStart(2,'0')}`;$('#className').textContent=state.class?`${classes[state.class]?.title||'Wayfarer'} · ${classes[state.class]?.name||''}`:'SPOREWARDEN · UNCLASSIFIED';$('#classTab').classList.toggle('locked',state.level<10);$('#classLock').textContent=state.level<10?'LV 10':state.class?'CHOSEN':state.level>=SECRET_CLASS_LEVEL?'SECRET':'CHOOSE';$('#hpText').textContent=Math.max(0,Math.ceil(state.hp));$('#maxHpText').textContent=stats.maxHp;$('#hpFill').style.width=`${Math.max(0,state.hp/stats.maxHp*100)}%`;$('#xpText').textContent=state.xp;$('#xpGoal').textContent=xpGoal();$('#xpFill').style.width=`${state.xp/xpGoal()*100}%`;$('#damageText').textContent=fmt(stats.damage);$('#speedText').textContent=fmt(stats.speed);$('#defenseText').textContent=`${fmt(stats.defense)}%`;$('#critRateText').textContent=`${fmt(stats.critRate)}%`;$('#critDamageText').textContent=`${fmt(stats.critDamage)}%`;$('#lifestealText').textContent=`${fmt(stats.lifesteal)}%`;const cls=classes[state.class];const passives=classPassiveList(cls);$('#passiveName').textContent=passives[0]?.name||'—';$('#passiveDesc').textContent=passives[0]?.desc||'Choose a class to awaken a passive.';$('#passiveExtraList').innerHTML=passives.slice(1).map((p,i)=>`<div class="passive-skill"><span>PASSIVE ${['II','III','IV','V','VI'][i]||i+2}</span><b>${p.name}</b><small>${p.desc}</small></div>`).join('');const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;if(rebirthData.count<=0&&currentTab==='rebirth'){currentTab='inventory';state.tab='inventory'}$('#goldText').textContent=state.gold;$('#gemText').textContent=state.gems;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);updateEnemyHP();$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;}
   function renderTab(){const host=$('#contentPanel');if(currentTab==='rebirth'&&rebirthData.count<=0){currentTab='inventory';state.tab='inventory'}const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));if(currentTab==='inventory'){
       const slotHTML=slotNames.map(s=>{let it=state.gear[s],rarityClass=it?`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`:'';return `<div class="slot ${it?rarityClass:''}"><div class="slot-art">${it?`<div class="gear-sprite gear-${s.toLowerCase()}" role="img" aria-label="${it.name} gear sprite">${gearSprite(it)}</div>`:`<span style="color:#7c8979">${slotGlyph(s)}</span>`}</div><label>${s.toUpperCase()}</label><b title="${it?`${it.name} · ${it.rarity}`:'Empty slot'}">${it?it.name:'— empty —'}</b>${it?`<small class="equipped-rarity ${rarityClass}">${it.rarity}</small><small class="equipped-stats">${itemStats(it)}</small>`:''}</div>`}).join('');
       let filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):[...state.bag];
@@ -465,10 +492,14 @@
       const cards=skins.map(([id,name,desc,price,cap,trim])=>{const owned=state.ownedSkins.includes(id),equipped=state.equippedSkin===id;return `<article class="skin-card ${equipped?'equipped':''}"><div class="skin-preview" style="--skin-cap:${cap};--skin-trim:${trim}"><span class="skin-head"></span><span class="skin-body"></span><span class="skin-cape"></span></div><h4>${name}</h4><p>${desc}</p><button data-skin-action="${id}" ${!owned&&state.gems<price?'disabled':''}>${equipped?'EQUIPPED':owned?'EQUIP':`BUY · ${price} ◆`}</button></article>`}).join('');
       host.innerHTML=`<div class="section-heading"><div><h3>Wayfarer skins</h3><p>Cosmetics change the hero silhouette and never affect combat stats.</p></div><span class="subtle-label gem-balance">◆ ${state.gems} GEMS</span></div><div class="skin-grid">${cards}</div>`;
     }else if(currentTab==='class'){
-      const symbols={warrior:'⚔',mage:'✦',archer:'➶',assassin:'◈',paladin:'⚔',berserker:'⚔',druid:'✦',spellblade:'✦',warden:'➶',sharpshooter:'➶',nightblade:'◈',ranger:'◈',warmaster:'⚔',archmage:'✦',grandwarden:'➶',shadowlord:'◈',ironsovereign:'⚔',worldbreaker:'⚔',stormcaller:'✦',lichkeeper:'✦',starwarden:'➶',eclipsehunter:'➶',voidblade:'◈',umbralking:'◈',eternalbulwark:'⚔',primaltitan:'⚔',godseye:'✦',rootlich:'✦',astralarcher:'➶',verdantsovereign:'➶',nightsovereign:'◈',eclipselord:'◈'};
-      let milestone=10, ids=[];
-      if(!state.initialClass)ids=['warrior','mage','archer','assassin'];
-      else{
+      const symbols={warrior:'⚔',mage:'✦',archer:'➶',assassin:'◈',paladin:'⚔',berserker:'⚔',druid:'✦',spellblade:'✦',warden:'➶',sharpshooter:'➶',nightblade:'◈',ranger:'◈',warmaster:'⚔',archmage:'✦',grandwarden:'➶',shadowlord:'◈',ironsovereign:'⚔',worldbreaker:'⚔',stormcaller:'✦',lichkeeper:'✦',starwarden:'➶',eclipsehunter:'➶',voidblade:'◈',umbralking:'◈',eternalbulwark:'⚔',primaltitan:'⚔',godseye:'✦',rootlich:'✦',astralarcher:'➶',verdantsovereign:'➶',nightsovereign:'◈',eclipselord:'◈',godmushroom:'✹',demonicmushroom:'♆',voidmushroom:'◉',cosmicmushroom:'✶'};
+      let milestone=10, ids=[], secretChoice=false, secretSelected=false;
+      if(!state.initialClass){
+        if(state.level>=SECRET_CLASS_LEVEL){milestone=SECRET_CLASS_LEVEL;ids=[...SECRET_CLASS_IDS];secretChoice=true}
+        else ids=['warrior','mage','archer','assassin'];
+      }else if(state.initialClass==='secret'){
+        milestone=null;secretSelected=true;ids=state.class?[state.class]:[];
+      }else{
         milestone=advancementLevel()||null;
         if(milestone){
           const previousIndex=advancementMilestones.indexOf(milestone)-1;
@@ -476,9 +507,12 @@
           ids=advancementChoices(milestone,previousKey);
         }
       }
-      const cards=ids.map(id=>{const cls=classes[id];return `<article class="class-card ${state.class===id?'chosen':''}"><div class="class-mark ${id}">${symbols[id]}</div><h4>${cls.name}</h4><strong>${cls.title}</strong><p>${cls.description}</p>${classPassiveList(cls).map(p=>`<div class="class-passive"><b>PASSIVE · ${p.name}</b><span>${p.desc}</span></div>`).join('')}<ul><li>VITALITY <b>×${cls.hp.toFixed(2)}</b></li><li>POWER <b>×${cls.damage.toFixed(2)}</b></li><li>PACE <b>×${cls.speed.toFixed(2)}</b></li><li>GUARD <b>+${cls.defense}%</b></li></ul><button data-class="${id}" ${milestone&&state.level<milestone?'disabled':''}>${state.class===id?'CURRENT CLASS':'CHOOSE CLASS'}</button></article>`}).join('');
+      const cards=ids.map(id=>{const cls=classes[id],isSecret=SECRET_CLASS_IDS.includes(id);return `<article class="class-card ${state.class===id?'chosen':''} ${isSecret?'secret-card '+id:''}"><div class="class-mark ${id}">${symbols[id]}</div><h4>${cls.name}</h4><strong>${cls.title}</strong><p>${cls.description}</p>${classPassiveList(cls).map(p=>`<div class="class-passive"><b>PASSIVE · ${p.name}</b><span>${p.desc}</span></div>`).join('')}<ul><li>VITALITY <b>×${cls.hp.toFixed(2)}</b></li><li>POWER <b>×${cls.damage.toFixed(2)}</b></li><li>PACE <b>×${cls.speed.toFixed(2)}</b></li><li>GUARD <b>+${cls.defense}%</b></li></ul><button data-class="${id}" ${milestone&&state.level<milestone?'disabled':''}>${state.class===id?'CURRENT CLASS':'CHOOSE CLASS'}</button></article>`}).join('');
       const locked=milestone&&state.level<milestone;
-      host.innerHTML=`<div class="section-heading"><div><h3>${locked?'A calling awaits':milestone?'Choose your level '+milestone+' advancement':'Advancement complete'}</h3><p>${locked?`Reach level ${milestone} to unlock this choice. You are level ${state.level}.`:'Choose one path. It permanently advances your initial class family.'}</p></div><span class="subtle-label">${locked?'LOCKED · LEVEL '+milestone:milestone?'BRANCH CHOICE':'COMPLETE'}</span></div><div class="class-grid">${cards||'<p>No advancement choices remain.</p>'}</div>`;
+      const heading=secretChoice?'The hidden calling awakens':secretSelected?'Secret calling awakened':locked?'A calling awaits':milestone?'Choose your level '+milestone+' advancement':'Advancement complete';
+      const description=secretChoice?'You reached level 150 without choosing a class. Four forbidden mushroom sovereigns answer your patience. Choose one secret class.':secretSelected?'Your hidden mushroom form is complete. No further advancements remain on this secret path.':locked?`Reach level ${milestone} to unlock this choice. You are level ${state.level}.`:'Choose one path. It permanently advances your initial class family.';
+      const tag=secretChoice?'SECRET CHOICE · LEVEL 150':secretSelected?'SECRET CLASS':locked?'LOCKED · LEVEL '+milestone:milestone?'BRANCH CHOICE':'COMPLETE';
+      host.innerHTML=`<div class="section-heading"><div><h3>${heading}</h3><p>${description}</p></div><span class="subtle-label">${tag}</span></div><div class="class-grid">${cards||'<p>No advancement choices remain.</p>'}</div>`;
     }else{
       const entries=[...palettes.map((p,i)=>[`BIOME ${String(i+1).padStart(2,'0')}`,p.name,`${p.sub} returns every six chapters; each chapter spans 30 waves.`]),['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Every 30th wave','A chapter-ending guardian awaits at the end of every chapter.'],['FIELDCRAFT','An endless march','Chapter numbers keep climbing while biomes and monsters cycle.']];
       const catalog=ENEMY_CATALOG.map(([name,alternate,category,archetype],i)=>{const palette=speciesStyle[i%speciesStyle.length];return `<div class="codex-entry"><i style="background:${palette.body};box-shadow:0 0 0 2px ${palette.dark} inset"></i><div><b>${name}</b><span>${alternate} · ${category} · ${archetype}</span></div><em>${String(i+1).padStart(2,'0')}</em></div>`}).join('');
@@ -527,20 +561,41 @@
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
     const walking=Math.sin(t*7)*1.5;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
     if(kind==='hero'){
+      const secretClass=SECRET_CLASS_IDS.includes(state.class)?state.class:null;
       const weaponRoot=classes[state.class]?.root||state.class;
       const skinCostumes={classic:{cap:'#be674e',shade:'#75413a',body:'#d6c49a',bodyShade:'#7b765c',boot:'#554437',glove:'#ae8351',trim:'#d4bd79'},ember:{cap:'#c45f45',shade:'#71392f',body:'#6f4a45',bodyShade:'#403130',boot:'#3a2927',glove:'#b55c43',trim:'#e8a06c'},moss:{cap:'#66884c',shade:'#3e5a35',body:'#75864f',bodyShade:'#46533a',boot:'#3d4a32',glove:'#73834b',trim:'#b5c76b'},frost:{cap:'#6e91a5',shade:'#405e70',body:'#9ebec4',bodyShade:'#58717a',boot:'#455761',glove:'#91abb2',trim:'#d2edf0'},void:{cap:'#685179',shade:'#3e3151',body:'#51475d',bodyShade:'#302d39',boot:'#292832',glove:'#755d77',trim:'#c6a0d4'},royal:{cap:'#b79543',shade:'#67552f',body:'#7b7048',bodyShade:'#494633',boot:'#554437',glove:'#9d8141',trim:'#f0d789'}};
+      const secretCostumes={godmushroom:{cap:'#fff0c4',shade:'#d7a94e',body:'#f2e7c5',bodyShade:'#b9a36b',boot:'#8a6d3e',glove:'#f7e8b0',trim:'#ffd66e'},demonicmushroom:{cap:'#8f2f2f',shade:'#421c22',body:'#5d2428',bodyShade:'#34151b',boot:'#231417',glove:'#b74438',trim:'#ff8c5a'},voidmushroom:{cap:'#2d2348',shade:'#171426',body:'#3f3459',bodyShade:'#241d35',boot:'#17131f',glove:'#6f5897',trim:'#b897ff'},cosmicmushroom:{cap:'#2f4f8f',shade:'#1e2a58',body:'#4d5fa0',bodyShade:'#2b3266',boot:'#1e2545',glove:'#7d8fe0',trim:'#9fe4ff'}};
       const classCostume={warrior:{cap:'#9c493e',shade:'#552e2c',body:'#768895',bodyShade:'#394851',boot:'#393b3b',glove:'#a7654f',trim:'#e0b86a'},mage:{cap:'#64528c',shade:'#392f5b',body:'#536b91',bodyShade:'#303950',boot:'#343448',glove:'#8976b1',trim:'#d4c0ed'},archer:{cap:'#587748',shade:'#344a32',body:'#74824c',bodyShade:'#424d32',boot:'#3a4430',glove:'#8a7046',trim:'#d4c77c'},assassin:{cap:'#4c4058',shade:'#292733',body:'#51475d',bodyShade:'#302d39',boot:'#292832',glove:'#755d77',trim:'#bc8ac5'}}[weaponRoot];
-      const costume=skinCostumes[state.equippedSkin]||classCostume||{cap:'#be674e',shade:'#75413a',body:'#d6c49a',bodyShade:'#7b765c',boot:'#554437',glove:'#ae8351',trim:'#d4bd79'};
-      const cap=head?.cap||costume.cap, capShade=head?'#6a4535':costume.shade, body=chest?.armor||costume.body, bodyShade=chest?'#514c3b':costume.bodyShade, boot=boots?.armor||costume.boot, glove=hands?.armor||costume.glove;
+      const costume=secretCostumes[secretClass]||skinCostumes[state.equippedSkin]||classCostume||{cap:'#be674e',shade:'#75413a',body:'#d6c49a',bodyShade:'#7b765c',boot:'#554437',glove:'#ae8351',trim:'#d4bd79'};
+      const cap=secretClass?costume.cap:(head?.cap||costume.cap), capShade=secretClass?costume.shade:(head?'#6a4535':costume.shade), body=chest?.armor||costume.body, bodyShade=chest?'#514c3b':costume.bodyShade, boot=boots?.armor||costume.boot, glove=hands?.armor||costume.glove;
       // Character presence grows with each class milestone.
       const milestoneTier=state.advances[1000]?7:state.advances[500]?6:state.advances[200]?5:state.advances[100]?4:state.advances[60]?3:state.advances[40]?2:state.advances[20]?1:0;
-      const auraColors={warrior:['#e9bd69','#a95f3f'],mage:['#d4c0ed','#9e82cf'],archer:['#d4c77c','#78945c'],assassin:['#bc8ac5','#72577d']}[weaponRoot]||['#d4bd79','#9a7951'];
+      const secretAuras={godmushroom:['#ffe9a1','#e7b85e'],demonicmushroom:['#ff8263','#7c2b2b'],voidmushroom:['#c69dff','#4e3278'],cosmicmushroom:['#9fd9ff','#6e78d6']};
+      const auraColors=secretAuras[secretClass]||{warrior:['#e9bd69','#a95f3f'],mage:['#d4c0ed','#9e82cf'],archer:['#d4c77c','#78945c'],assassin:['#bc8ac5','#72577d']}[weaponRoot]||['#d4bd79','#9a7951'];
+      if(secretClass){
+        c.globalAlpha=.14+.05*Math.sin(t*5);box(c,-27,-78,54,84,auraColors[1]);
+        c.globalAlpha=.25;box(c,-22,-73,44,76,auraColors[0]);c.globalAlpha=1;
+        for(let i=0;i<4;i++){const ang=t*1.4+i*1.57,px=Math.cos(ang)*27,py=-38+Math.sin(ang)*30;dot(c,px-1,py-1,auraColors[0],2)}
+      }
       if(milestoneTier>0){
         c.globalAlpha=.12+milestoneTier*.055;
         box(c,-24,-73-milestoneTier*3,48,78,auraColors[1]);
         c.globalAlpha=1;
         dot(c,-27,-54-milestoneTier*2,auraColors[0],1+milestoneTier);
         dot(c,24,-61-milestoneTier*2,auraColors[0],1+milestoneTier);
+      }
+      // Secret class back adornments: wings, tendrils, or a starry mantle.
+      if(secretClass==='godmushroom'){
+        c.globalAlpha=.95;box(c,-25,-43,10,8,'#fff3ce');box(c,-31,-49,13,8,'#ffe5a0');box(c,-28,-56,9,8,'#fff8e3');box(c,15,-43,10,8,'#fff3ce');box(c,18,-49,13,8,'#ffe5a0');box(c,19,-56,9,8,'#fff8e3');
+        c.globalAlpha=.55;box(c,-35,-37,9,5,'#ffe9b5');box(c,26,-37,9,5,'#ffe9b5');c.globalAlpha=1;
+      }else if(secretClass==='demonicmushroom'){
+        box(c,-25,-42,10,6,'#5a1e25');box(c,-32,-49,12,7,'#7a2630');box(c,-34,-38,14,5,'#3a161c');box(c,15,-42,10,6,'#5a1e25');box(c,20,-49,12,7,'#7a2630');box(c,20,-38,14,5,'#3a161c');
+        box(c,-29,-35,8,10,'#34151b');box(c,21,-35,8,10,'#34151b');
+      }else if(secretClass==='voidmushroom'){
+        c.globalAlpha=.8;box(c,-21,-38,5,20,'#1b1730');box(c,-26,-22,6,12,'#2c2148');box(c,-29,-11,5,9,'#46356b');box(c,16,-38,5,20,'#1b1730');box(c,20,-22,6,12,'#2c2148');box(c,24,-11,5,9,'#46356b');c.globalAlpha=1;
+      }else if(secretClass==='cosmicmushroom'){
+        c.globalAlpha=.82;box(c,-20,-46,40,36,'#1c2652');box(c,-16,-42,32,34,'#2d3d7a');c.globalAlpha=1;
+        for(let i=0;i<8;i++){const sx=-15+((i*13)%31),sy=-40+((i*17)%27);dot(c,sx,sy,i%3===0?'#9fe4ff':'#f5e6a6',1+(i%2))}
       }
       // cast shadow
       box(c,-20,1,39,4,'#10180f99');
@@ -594,10 +649,41 @@
         box(c,-11,-101,4,10,auraColors[0]);box(c,7,-101,4,10,auraColors[0]);box(c,-2,-105,4,11,auraColors[0]);
         dot(c,-3,-72,auraColors[0],2);dot(c,7,-69,auraColors[0],2);
       }
+      // Secret mushroom forms: each replaces the ordinary Wayfarer silhouette with a distinct calling.
+      if(secretClass==='godmushroom'){
+        const pulse=.75+.25*Math.sin(t*4);
+        c.save();c.globalAlpha=.16*pulse;c.fillStyle='#ffe28a';c.beginPath();c.arc(0,-82,15,0,Math.PI*2);c.fill();c.restore();
+        box(c,-15,-82,30,3,'#ffe28a');box(c,-11,-85,22,3,'#fff7d6');box(c,-18,-79,5,2,'#ffd66e');box(c,13,-79,5,2,'#ffd66e');
+        box(c,-1,-92,2,5,'#fff7d6');box(c,-8,-89,2,3,'#ffe28a');box(c,6,-89,2,3,'#ffe28a');
+        box(c,-2,-66,5,2,'#fff9e6');box(c,0,-69,2,7,'#fff9e6');
+        box(c,-5,-48,3,3,'#fffae0');box(c,4,-48,3,3,'#fffae0');dot(c,-4,-47,'#b58a3c',2);dot(c,5,-47,'#b58a3c',2);
+        dot(c,-27,-51,'#fff7d6',2);dot(c,25,-51,'#fff7d6',2);
+      }else if(secretClass==='demonicmushroom'){
+        box(c,-17,-69,5,11,'#2a1419');box(c,-21,-77,5,9,'#3a1c20');box(c,-24,-82,4,7,'#241116');
+        box(c,12,-69,5,11,'#2a1419');box(c,16,-77,5,9,'#3a1c20');box(c,20,-82,4,7,'#241116');
+        dot(c,-10,-65,'#ff8a5c',2);dot(c,9,-64,'#ff8a5c',2);box(c,-2,-68,4,2,'#ff6c54');
+        c.globalAlpha=.28;box(c,-8,-51,9,9,'#ff5a3c');box(c,1,-51,9,9,'#ff5a3c');c.globalAlpha=1;
+        box(c,-5,-48,3,3,'#ff8a5c');box(c,4,-48,3,3,'#ff8a5c');dot(c,-4,-47,'#ffe0a0',1);dot(c,5,-47,'#ffe0a0',1);
+        box(c,-3,-43,2,3,'#f5e2c0');box(c,2,-43,2,3,'#f5e2c0');box(c,-13,-58,2,4,'#ff6c54');box(c,12,-60,2,3,'#ff9a5c');
+      }else if(secretClass==='voidmushroom'){
+        c.save();c.globalAlpha=.2+.05*Math.sin(t*4);c.fillStyle='#b98cff';c.beginPath();c.arc(0,-72,12,0,Math.PI*2);c.fill();c.restore();
+        box(c,-11,-78,22,2,'#6b4aa0');box(c,-7,-82,14,2,'#3d2b66');box(c,10,-76,3,3,'#a58ce0');
+        c.globalAlpha=.26;box(c,-8,-51,9,9,'#a578ff');box(c,1,-51,9,9,'#a578ff');c.globalAlpha=1;
+        box(c,-5,-48,3,3,'#c7a8ff');box(c,4,-48,3,3,'#c7a8ff');dot(c,-4,-47,'#ffffff',1);dot(c,5,-47,'#ffffff',1);
+        for(let i=0;i<5;i++){const ang=t*1.25+i*1.257,px=Math.cos(ang)*24,py=-39+Math.sin(ang)*29;dot(c,px-2,py-2,i%2?'#a78ce0':'#5d4794',4);dot(c,px-1,py-1,'#e2d2ff',1)}
+        box(c,-2,-43,5,2,'#2b2140');
+      }else if(secretClass==='cosmicmushroom'){
+        paintStar(c,0,-84,8,2.6,4,-Math.PI/2+Math.sin(t*1.5)*.15,'#fff1a8');
+        c.save();c.strokeStyle='#9fe4ff';c.lineWidth=1.2;c.globalAlpha=.8;c.beginPath();c.arc(0,-70,17,Math.PI*.12,Math.PI*.88);c.stroke();c.restore();
+        dot(c,-8,-65,'#fff7d6',2);dot(c,8,-63,'#fff7d6',2);dot(c,0,-69,'#9fe4ff',2);
+        c.save();c.globalAlpha=.55;c.strokeStyle='#bcd8ff';c.lineWidth=.7;c.beginPath();c.moveTo(-8,-65);c.lineTo(0,-69);c.lineTo(8,-63);c.stroke();c.restore();
+        box(c,-5,-48,3,3,'#c9f1ff');box(c,4,-48,3,3,'#c9f1ff');dot(c,-4,-47,'#ffffff',1);dot(c,5,-47,'#ffffff',1);
+        for(let i=0;i<4;i++){const ang=t*1.1+i*Math.PI/2,px=Math.cos(ang)*27,py=-52+Math.sin(ang)*25;paintStar(c,px,py,2.8,1,4,-Math.PI/2+ang,i%2?'#fff1a8':'#9fd9ff')}
+      }
       // Class-specific held weapon, tinted by the equipped weapon rarity
       const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c', gem=weapon?.trim||costume.trim;
       const weaponClass=classes[state.class]?.root||state.class;
-      const rangedClass=['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass);
+      const rangedClass=secretClass==='cosmicmushroom'||['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass);
       const paintArrow=(x,y)=>{box(c,x,y,14,2,blade);box(c,x+14,y-2,4,5,gem);box(c,x-3,y-2,4,3,grip);box(c,x-3,y+1,4,3,grip)};
       if(rangedClass){
         // Bow held at elbow height, with one hand gripping it and the other drawing and releasing the string.
@@ -616,11 +702,11 @@
       }else{
         c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
         box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
-        if(['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
+        if(secretClass==='godmushroom'||['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
           // focused staff
           box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
           box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
-        }else if(['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
+        }else if(secretClass==='voidmushroom'||['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
           // paired daggers, one in each hand
           c.save();c.translate(-36,-1);c.rotate(.12);
           box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
