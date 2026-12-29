@@ -801,6 +801,9 @@
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
       if(enemy.doom)sty={body:'#862d32',dark:'#260d18',accent:'#ff593d'};
       const enemyGear=gear||enemy.gear||{};
+      const enemyStrike=swing>0?1-swing:0;
+      const strikeSide=kind===2||kind===3?-1:1;
+      const strikeReach=enemyStrike>0?Math.sin(enemyStrike*Math.PI)*18:0;
       const variant=enemy.variant||((state.wave-1)%100)+1;
       const cycle=Math.floor((state.wave-1)/100);
       const powerTier=Math.min(4,Math.floor((state.wave-1)/100));
@@ -863,6 +866,19 @@
       if(variant%7===0){box(c,-13,-67,26,5,armor);box(c,-8,-73,16,7,trim)}
       if(variant%11===0){box(c,-5,-82,10,10,trim);box(c,-9,-85,18,4,trim)}
       if(powerTier>=1){box(c,-22,-43,7,13,armor);box(c,15,-43,7,13,armor);box(c,-21,-46,9,4,trim);box(c,12,-46,9,4,trim)}
+      // Kind-specific fight pose: weapon slash, punching, or claw/swipe strike.
+      if(enemyStrike>0){
+        if(kind===2||kind===4){
+          c.save();c.translate(strikeSide*(13+strikeReach),-31);c.rotate(strikeSide*(-.95+Math.sin(enemyStrike*Math.PI)*1.8));
+          box(c,-2,-4,5,30,trim);box(c,-6,-10,12,7,armor);c.restore();
+        }else if(kind===0||kind===1){
+          c.save();c.translate(strikeSide*(10+strikeReach),-27);c.rotate(strikeSide*(-.55+Math.sin(enemyStrike*Math.PI)*1.2));
+          box(c,-5,-4,10,22,sty.body);box(c,-8,-8,16,8,trim);c.restore();
+        }else{
+          c.save();c.translate(strikeSide*(12+strikeReach),-28);c.rotate(strikeSide*(-.7+Math.sin(enemyStrike*Math.PI)*1.5));
+          box(c,-4,-3,8,18,sty.body);box(c,-7,-8,14,7,sty.accent);c.restore();
+        }
+      }
       // variant weapon: cleaver, staff, spear, claws or paired blades
       if(enemyGear.Hands){box(c,-20,-16,8,7,enemyGear.Hands.armor);box(c,12,-16,8,7,enemyGear.Hands.armor);box(c,-20,-17,8,2,enemyGear.Hands.trim);box(c,12,-17,8,2,enemyGear.Hands.trim)}
       if(enemyGear.Boots){box(c,-13,-3,10,4,enemyGear.Boots.armor);box(c,3,-3,10,4,enemyGear.Boots.armor);box(c,-12,-5,8,2,enemyGear.Boots.trim);box(c,4,-5,8,2,enemyGear.Boots.trim)}
