@@ -177,7 +177,7 @@
     eclipseascendant:{name:'Eclipse Ascendant',title:'The Death of All Suns',root:'assassin',hp:3.15,damage:4.02,speed:1.9,defense:30,description:'An eclipse given ambition, weapon, and will.',passive:'Absolute Eclipse',passiveDesc:'+38% damage against elites and bosses.'},
     temperknight:{name:'Temper Knight',title:'Forgemaster of the Vanguard',root:'warrior',hp:2.1,damage:2.62,speed:1.03,defense:26,description:'A battle-forged knight whose armor drinks the heat of every blow.',passive:'Forge Heart',passiveDesc:'+18% damage and +8% defense.',bonus:{damage:1.18,defense:8}},
     runeseer:{name:'Runeseer',title:'Whisper of the Written Sky',root:'mage',hp:1.78,damage:2.82,speed:1.22,defense:16,description:'A scholar who reads the future in the scars of fallen runes.',passive:'Living Runes',passiveDesc:'+22% damage and +10% critical damage.',bonus:{damage:1.22,critDamage:10}},
-    windranger:{name:'Windranger',title:'Whisper of the Open Sky',root:'archer',hp:1.92,damage:2.58,speed:1.52,defense:18,description:'A drifting marksman carried by every favorable gust.',passive:'Tailwind',passiveDesc:'+18% attack pace and +10% critical chance.',passive2:'Twin Gale',passiveDesc2:'Every basic attack strikes twice.',passive3:'Gale Rhythm',passiveDesc3:'Each attack against an enemy grants +15% attack pace, +8% critical damage, and +5% damage until it dies. Every fourth attack also fires a huge wind arrow for 160% damage with a guaranteed critical hit.',bonus:{speed:1.18,critRate:10}},
+    windranger:{name:'Windranger',title:'Whisper of the Open Sky',root:'archer',hp:1.92,damage:2.58,speed:1.52,defense:18,description:'A drifting marksman carried by every favorable gust.',passive:'Tailwind',passiveDesc:'+18% attack pace and +10% critical chance.',passive2:'Twin Gale',passiveDesc2:'Every basic attack strikes twice.',passive3:'Gale Rhythm',passiveDesc3:'Each attack against an enemy grants +12% attack pace, +6% critical damage, and +6% damage until it dies, capped at 20 stacks. Every fourth attack fires a wind arrow for 125% damage with a guaranteed critical hit.',bonus:{speed:1.18,critRate:10}},
     veilweaver:{name:'Veilweaver',title:'Needle of the Silent Weave',root:'assassin',hp:1.64,damage:2.72,speed:1.56,defense:14,description:'A seamstress of shadows who stitches silence into every strike.',passive:'Silent Weave',passiveDesc:'+15% attack pace and +15% critical damage.',bonus:{speed:1.15,critDamage:15}},
     dreadvanguard:{name:'Dread Vanguard',title:'The Iron Tide',root:'warrior',hp:2.42,damage:3.02,speed:1.06,defense:30,description:'The first rank of an unstoppable host that never breaks formation.',passive:'Tidal Bulwark',passiveDesc:'+15% maximum vitality and +14% defense.',bonus:{hp:1.15,defense:14}},
     runeforged:{name:'Runeforged',title:'Hammer of the Old Oath',root:'warrior',hp:2.28,damage:3.32,speed:1.08,defense:25,description:'An oathbound champion whose hammer bears the weight of ancient runes.',passive:'Oathbound Edge',passiveDesc:'+25% damage and +10% critical chance.',bonus:{damage:1.25,critRate:10}},
@@ -1203,7 +1203,7 @@
   }
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function clearWindrangerProgress(){windrangerStacks=0;windArrowAnim=0}
-  function combatPace(stats){const astralHaste=1+(stats.astralStacks||0)*.05;const windHaste=classHasPassive('Gale Rhythm')?1+windrangerStacks*.15:1;return Math.min(1.35,stats.speed/astralHaste)*astralHaste*windHaste}
+  function combatPace(stats){const astralHaste=1+(stats.astralStacks||0)*.05;const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.12:1;return Math.min(1.35,stats.speed/astralHaste)*astralHaste*windHaste}
   function sceneStep(dt){
     dt=Math.max(0,Math.min(.05,dt||0));
     let remaining=dt*Math.max(1,Math.min(20,Number(state.speedMode)||1));
@@ -1252,9 +1252,9 @@
         if((cls.passive==='Veilstrike'||cls.passive==='Event Horizon'||cls.passive==='Final Eclipse')&&(enemy.elite||enemy.boss)){conditionalDamage=cls.passive==='Veilstrike'?1.12:cls.passive==='Event Horizon'?1.18:1.20}
         const passiveNames=classPassiveList(cls).map(p=>p.name);
         const windrangerAttack=passiveNames.includes('Gale Rhythm');
-        if(windrangerAttack)windrangerStacks++;
-        const windDamage=windrangerAttack?1+windrangerStacks*.05:1;
-        const windCritDamage=windrangerAttack?windrangerStacks*8:0;
+        if(windrangerAttack)windrangerStacks=Math.min(20,windrangerStacks+1);
+        const windDamage=windrangerAttack?1+windrangerStacks*.06:1;
+        const windCritDamage=windrangerAttack?windrangerStacks*6:0;
         const windArrowTriggered=windrangerAttack&&windrangerStacks%4===0;
         const doubleChance=passiveNames.includes('Twin Gale')?1:passiveNames.includes('Dawn Volley')?.70:passiveNames.includes('Double Volley')?.25:passiveNames.includes('Double Shot')?.15:0;
         const doublePassive=doubleChance?(passiveNames.find(n=>n==='Twin Gale'||n==='Dawn Volley'||n==='Double Volley'||n==='Double Shot')):'';
@@ -1276,7 +1276,7 @@
         let windArrowHit=0;
         if(windArrowTriggered){
           windArrowAnim=.48;
-          const arrowDamage=stats.damage*1.6*(1+attackCritDamage/100);
+          const arrowDamage=stats.damage*1.25*(1+attackCritDamage/100);
           windArrowHit=mitigateEnemyDamage(enemy,arrowDamage);
         }
         enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
