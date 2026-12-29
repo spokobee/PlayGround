@@ -349,7 +349,7 @@
   let astralStacks=0, astralStarAnim=0;
   let godEntropyMarks=0, godEchoCounter=0, godBloomHits=0, godBloomReady=false;
   let godTempoTimer=0, godTitheCounter=0, godVeilCounter=0, godVeilActive=false;
-  let godEnemyWindupDelay=0, godPillarAnim=0, godEchoAnim=0, godVeilAnim=0;
+  let godEnemyWindupDelay=0, godPillarAnim=0, godEchoAnim=0, godVeilAnim=0, godTitheAnim=0;
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -1143,6 +1143,81 @@
     }
     c.restore();
   }
+  function drawGodMushroomEffects(c,heroX,enemyX){
+    if(!classHasPassive('Absolute Decay'))return;
+    const heroAura=godTempoTimer>0?'#fff1a1':'#ffe7a2';
+    c.save();
+
+    // Radiant passive aura around the God Mushroom.
+    c.globalAlpha=godTempoTimer>0?.36:.18+Math.min(.12,godEntropyMarks*.004);
+    c.fillStyle=heroAura;
+    c.beginPath();c.ellipse(heroX-1,142,18+Math.min(8,godEntropyMarks*.15),38+Math.min(10,godEntropyMarks*.18),0,0,Math.PI*2);c.fill();
+
+    // Entropy: permanent marks visibly gather on the enemy.
+    if(godEntropyMarks>0&&enemy.alive){
+      const marks=Math.min(12,godEntropyMarks);
+      for(let i=0;i<marks;i++){
+        const ang=(i*2.399+sceneTick*.45)% (Math.PI*2);
+        const rad=10+(i%4)*4;
+        const px=enemyX+Math.cos(ang)*rad,py=145+Math.sin(ang)*17;
+        c.globalAlpha=.38+(.62*(i%3)/2);c.fillStyle=i%2?'#b9dd78':'#e4ffad';c.fillRect(Math.round(px)-1,Math.round(py)-1,3,3);
+      }
+    }
+
+    // Echo: a pale afterimage strikes in overlapping echoes.
+    if(godEchoAnim>0){
+      const p=Math.max(0,1-godEchoAnim/.55);
+      c.globalAlpha=(1-p)*.72;
+      c.strokeStyle='#caffd8';c.lineWidth=2;
+      for(let i=0;i<3;i++){
+        const ex=heroX+(enemyX-heroX)*(p+i*.04), ey=145-Math.sin(Math.PI*Math.min(1,p+i*.04))*22;
+        c.beginPath();c.moveTo(ex-30,ey+i*3);c.lineTo(ex+15,ey-i*2);c.stroke();
+      }
+    }
+
+    // Bloom: a divine pillar rises through the enemy.
+    if(godPillarAnim>0){
+      const p=Math.max(0,1-godPillarAnim/.7);
+      c.globalAlpha=(1-p)*.62;
+      c.fillStyle='#fff7b7';c.fillRect(enemyX-10,56,20,121);
+      c.globalAlpha=(1-p)*.90;c.fillStyle='#fffdf0';c.fillRect(enemyX-4,48,8,129);
+      c.fillStyle='#f1c85f';
+      for(let i=0;i<8;i++)dot(c,enemyX-17+(i*5%34),69+(i*19)%92,'#ffe98a',2);
+    }
+
+    // Ascendant Tempo: fast orbiting spores and a gold speed ring.
+    if(godTempoTimer>0){
+      c.globalAlpha=.72;c.strokeStyle='#ffe38a';c.lineWidth=1;
+      c.beginPath();c.ellipse(heroX,137,24,43,0,0,Math.PI*2);c.stroke();
+      for(let i=0;i<6;i++){
+        const a=sceneTick*4+i*Math.PI/3;
+        dot(c,heroX+Math.cos(a)*24,137+Math.sin(a)*38,i%2?'#fff7ba':'#dff6ad',2);
+      }
+    }
+
+    // Sovereign Tithe: a healing fan of spores on every fifth hit.
+    if(godTitheAnim>0){
+      const p=Math.max(0,1-godTitheAnim/.55);
+      c.globalAlpha=(1-p)*.85;c.fillStyle='#c8f0bc';
+      for(let i=0;i<7;i++){
+        const ang=-1.15+i*.38,pulse=p*34;
+        dot(c,heroX+Math.cos(ang)*pulse,137+Math.sin(ang)*pulse,'#c9f2bc',2+(i%2));
+      }
+    }
+
+    // Immortal Veil: a rotating shield while armed and a reflection burst on consumption.
+    if(godVeilActive){
+      c.globalAlpha=.30+.18*Math.sin(sceneTick*8);c.strokeStyle='#effff0';c.lineWidth=3;
+      c.beginPath();c.ellipse(heroX,137,27,43,0,0,Math.PI*2);c.stroke();
+      c.globalAlpha=.18;c.fillStyle='#d9ffd7';c.beginPath();c.ellipse(heroX,137,24,40,0,0,Math.PI*2);c.fill();
+    }
+    if(godVeilAnim>0){
+      const p=Math.max(0,1-godVeilAnim/.8);
+      c.globalAlpha=(1-p)*.75;c.strokeStyle='#eaffec';c.lineWidth=2;
+      c.beginPath();c.ellipse(heroX,137,10+p*28,17+p*42,0,0,Math.PI*2);c.stroke();
+    }
+    c.restore();
+  }
   function drawWindArrow(c,heroX,enemyX){
     if(windArrowAnim<=0)return;
     const duration=.48,progress=Math.max(0,Math.min(1,1-windArrowAnim/duration));
@@ -1163,6 +1238,7 @@
     let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
     groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0,heroDoubleShot>0&&heroAttackAnim>0);
+    drawGodMushroomEffects(ctx,heroX,enemyX);
     drawWindArrow(ctx,heroX,enemyX);
     if(fireballAnim>0){
       const duration=.55, progress=Math.max(0,Math.min(1,1-fireballAnim/duration));
@@ -1211,7 +1287,7 @@
   }
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function clearWindrangerProgress(){windrangerStacks=0;windArrowAnim=0}
-  function clearGodMushroomProgress(){godEntropyMarks=0;godEchoCounter=0;godBloomHits=0;godBloomReady=false;godTempoTimer=0;godTitheCounter=0;godVeilCounter=0;godVeilActive=false;godEnemyWindupDelay=0;godPillarAnim=0;godEchoAnim=0;godVeilAnim=0}
+  function clearGodMushroomProgress(){godEntropyMarks=0;godEchoCounter=0;godBloomHits=0;godBloomReady=false;godTempoTimer=0;godTitheCounter=0;godVeilCounter=0;godVeilActive=false;godEnemyWindupDelay=0;godPillarAnim=0;godEchoAnim=0;godVeilAnim=0;godTitheAnim=0}
   function combatPace(stats){const astralHaste=1+(stats.astralStacks||0)*.05;const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.02:1;const godTempo=classHasPassive('Ascendant Tempo')&&godTempoTimer>0?1.65:1;return Math.min(2.25,stats.speed/astralHaste)*astralHaste*windHaste*godTempo}
   function sceneStep(dt){
     dt=Math.max(0,Math.min(.05,dt||0));
@@ -1230,7 +1306,7 @@
     combatClock+=dt*combatPace(stats)*(tempestHaste>0?1.50:1);
     particleClock+=dt;
     heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);windArrowAnim=Math.max(0,windArrowAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);fatalGazeAnim=Math.max(0,fatalGazeAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);astralStarAnim=Math.max(0,astralStarAnim-dt);
-    godTempoTimer=Math.max(0,godTempoTimer-dt);godEnemyWindupDelay=Math.max(0,godEnemyWindupDelay-dt);godPillarAnim=Math.max(0,godPillarAnim-dt);godEchoAnim=Math.max(0,godEchoAnim-dt);godVeilAnim=Math.max(0,godVeilAnim-dt);
+    godTempoTimer=Math.max(0,godTempoTimer-dt);godEnemyWindupDelay=Math.max(0,godEnemyWindupDelay-dt);godPillarAnim=Math.max(0,godPillarAnim-dt);godEchoAnim=Math.max(0,godEchoAnim-dt);godVeilAnim=Math.max(0,godVeilAnim-dt);godTitheAnim=Math.max(0,godTitheAnim-dt);
     if(!classHasPassive('Arcane Resonance')&&!classHasPassive('Omniscient Strike')){arcaneStacks=0;arcaneTimer=0}
     if(arcaneStacks>0){arcaneTimer-=dt;if(arcaneTimer<=0){arcaneStacks=0;arcaneTimer=0}}
     if(!classHasPassive('Omniscient Strike')){trueSightTimer=0;trueSightHits=0}
@@ -1320,7 +1396,7 @@
             floatText(`Genesis Bloom · Divine Pillar -${pillarHit}`,292,38,'#fff1a1');
           }
           if(titheTriggered){
-            godTitheCounter=0;
+            godTitheCounter=0;godTitheAnim=.55;
             const bossStrength=enemy.boss?1.75:enemy.elite?1.25:1;
             const tithe=Math.round((stats.maxHp*.025+(enemy.attack||0)*.18)*bossStrength);
             state.hp=Math.min(stats.maxHp,state.hp+tithe);updateUI();
@@ -1394,7 +1470,7 @@
           const incoming=doomBossCrit?enemy.attack*(1+enemy.critDamage/100):enemy.attack;
           let damage=Math.max(1,Math.round(incoming*(1-stats.defense/100)));
           if(classHasPassive('Immortal Veil')&&godVeilActive){
-            godVeilActive=false;
+            godVeilActive=false;godVeilAnim=.8;
             const reflected=mitigateEnemyDamage(enemy,stats.damage*.45,0,true);
             enemy.hp=Math.max(0,enemy.hp-reflected);updateEnemyHP();
             damage=Math.max(1,Math.round(damage*.20));
