@@ -801,13 +801,6 @@
       let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
       if(enemy.doom)sty={body:'#862d32',dark:'#260d18',accent:'#ff593d'};
       const enemyGear=gear||enemy.gear||{};
-      const enemyStrike=swing>0?1-swing:0;
-      const strikeSide=kind===2||kind===3?-1:1;
-      const strikeReach=enemyStrike>0?Math.sin(enemyStrike*Math.PI)*18:0;
-      if(enemyStrike>0){
-        c.save();c.globalAlpha=.38+Math.sin(enemyStrike*Math.PI)*.38;c.fillStyle=sty.accent;
-        box(c,strikeSide*(13+strikeReach),-31,5,5,sty.accent);c.restore();
-      }
       const variant=enemy.variant||((state.wave-1)%100)+1;
       const cycle=Math.floor((state.wave-1)/100);
       const powerTier=Math.min(4,Math.floor((state.wave-1)/100));
@@ -868,38 +861,12 @@
       // horns, antlers, helms and masks rotate with the variant
       if(variant%4===0){box(c,-17,-58,5,10,trim);box(c,12,-58,5,10,trim);box(c,-21,-62,7,4,trim);box(c,14,-62,7,4,trim)}
       if(variant%7===0){box(c,-13,-67,26,5,armor);box(c,-8,-73,16,7,trim)}
-      if(variant%11===0){box(c,-5,-82,10,10,trim);box(c,-9,-85,18,4,trim);dot(c,-2,-78,aura,2);dot(c,5,-78,aura,2)}
+      if(variant%11===0){box(c,-5,-82,10,10,trim);box(c,-9,-85,18,4,trim)}
       if(powerTier>=1){box(c,-22,-43,7,13,armor);box(c,15,-43,7,13,armor);box(c,-21,-46,9,4,trim);box(c,12,-46,9,4,trim)}
-      if(powerTier>=2){box(c,-26,-51,8,15,armor);box(c,18,-51,8,15,armor);dot(c,-27,-56,aura,3);dot(c,27,-56,aura,3)}
-      if(powerTier>=3){c.strokeStyle=aura;c.globalAlpha=.7;c.lineWidth=2;c.beginPath();c.moveTo(-20,-66);c.lineTo(-28,-79);c.lineTo(-31,-94);c.moveTo(20,-66);c.lineTo(28,-79);c.lineTo(31,-94);c.stroke();c.globalAlpha=1}
-      if(powerTier>=4){box(c,-10,-96,20,4,aura);box(c,-6,-103,12,8,aura);box(c,-11,-106,4,10,aura);box(c,7,-106,4,10,aura)}
-      if(enemy.doom){c.save();c.globalAlpha=.88;box(c,-23,-62,7,15,'#3a0c17');box(c,16,-62,7,15,'#3a0c17');box(c,-29,-77,13,4,'#ff593d');box(c,16,-77,13,4,'#ff593d');box(c,-20,-75,6,13,'#8f171f');box(c,14,-75,6,13,'#8f171f');dot(c,-6,-48,'#fff1c2',4);dot(c,7,-48,'#fff1c2',4);box(c,-3,-38,8,3,'#ff8a45');c.restore()}
-      // Kind-specific fight pose: weapon slash, punching, or claw/swipe strike.
-      if(enemyStrike>0){
-        if(kind===2||kind===4){
-          c.save();c.translate(strikeSide*(13+strikeReach),-31);c.rotate(strikeSide*(-.95+Math.sin(enemyStrike*Math.PI)*1.8));
-          box(c,-2,-4,5,30,trim);box(c,-6,-10,12,7,armor);c.restore();
-        }else if(kind===0||kind===1){
-          c.save();c.translate(strikeSide*(10+strikeReach),-27);c.rotate(strikeSide*(-.55+Math.sin(enemyStrike*Math.PI)*1.2));
-          box(c,-5,-4,10,22,sty.body);box(c,-8,-8,16,8,trim);c.restore();
-        }else{
-          c.save();c.translate(strikeSide*(12+strikeReach),-28);c.rotate(strikeSide*(-.7+Math.sin(enemyStrike*Math.PI)*1.5));
-          box(c,-4,-3,8,18,sty.body);box(c,-7,-8,14,7,sty.accent);c.restore();
-        }
-      }
       // variant weapon: cleaver, staff, spear, claws or paired blades
       if(enemyGear.Hands){box(c,-20,-16,8,7,enemyGear.Hands.armor);box(c,12,-16,8,7,enemyGear.Hands.armor);box(c,-20,-17,8,2,enemyGear.Hands.trim);box(c,12,-17,8,2,enemyGear.Hands.trim)}
       if(enemyGear.Boots){box(c,-13,-3,10,4,enemyGear.Boots.armor);box(c,3,-3,10,4,enemyGear.Boots.armor);box(c,-12,-5,8,2,enemyGear.Boots.trim);box(c,4,-5,8,2,enemyGear.Boots.trim)}
       if(enemyGear.Head){box(c,-12,-60,24,5,enemyGear.Head.armor);box(c,-8,-66,16,7,enemyGear.Head.trim);dot(c,-7,-58,enemyGear.Head.trim,2);dot(c,5,-58,enemyGear.Head.trim,2)}
-      if(elite||powerTier>=2){
-        const weaponKind=(variant+kind)%5;
-        const weaponBlade=enemyGear.Weapon?.blade||trim, weaponTrim=enemyGear.Weapon?.trim||armor;
-        if(weaponKind===0){box(c,14,-35,4,31,weaponTrim);box(c,11,-50,10,18,weaponBlade);box(c,9,-55,14,7,weaponTrim)}
-        else if(weaponKind===1){box(c,-18,-48,3,37,weaponTrim);box(c,-22,-58,11,12,weaponBlade);dot(c,-18,-64,aura,4)}
-        else if(weaponKind===2){box(c,17,-15,3,31,weaponTrim);box(c,13,-40,11,28,weaponBlade);box(c,15,-43,7,6,weaponTrim)}
-        else if(weaponKind===3){box(c,-20,-18,5,20,weaponTrim);box(c,14,-18,5,20,weaponTrim);box(c,-23,-25,10,7,weaponBlade);box(c,13,-25,10,7,weaponBlade)}
-        else{box(c,15,-47,3,39,weaponTrim);box(c,12,-56,9,12,weaponBlade)}
-      }
       if(elite){box(c,-14,-64,28,6,enemy.boss?'#cfaf66':'#ba8060');box(c,-10,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,5,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,-3,-77,6,12,'#d7b76c');if(enemy.boss){box(c,-25,-72,4,20,'#d6c37c');box(c,20,-72,4,20,'#d6c37c');}}
       
     }
@@ -1158,17 +1125,6 @@
     c.fillStyle=heroAura;
     c.beginPath();c.ellipse(heroX-1,142,18+Math.min(8,godEntropyMarks*.15),38+Math.min(10,godEntropyMarks*.18),0,0,Math.PI*2);c.fill();
 
-    // Entropy: permanent marks visibly gather on the enemy.
-    if(godEntropyMarks>0&&enemy.alive){
-      const marks=Math.min(12,godEntropyMarks);
-      for(let i=0;i<marks;i++){
-        const ang=(i*2.399+sceneTick*.45)% (Math.PI*2);
-        const rad=10+(i%4)*4;
-        const px=enemyX+Math.cos(ang)*rad,py=145+Math.sin(ang)*17;
-        c.globalAlpha=.38+(.62*(i%3)/2);c.fillStyle=i%2?'#b9dd78':'#e4ffad';c.fillRect(Math.round(px)-1,Math.round(py)-1,3,3);
-      }
-    }
-
     // Echo: a pale afterimage strikes in overlapping echoes.
     if(godEchoAnim>0){
       const p=Math.max(0,1-godEchoAnim/.55);
@@ -1178,16 +1134,6 @@
         const ex=heroX+(enemyX-heroX)*(p+i*.04), ey=145-Math.sin(Math.PI*Math.min(1,p+i*.04))*22;
         c.beginPath();c.moveTo(ex-30,ey+i*3);c.lineTo(ex+15,ey-i*2);c.stroke();
       }
-    }
-
-    // Bloom: a divine pillar rises through the enemy.
-    if(godPillarAnim>0){
-      const p=Math.max(0,1-godPillarAnim/.7);
-      c.globalAlpha=(1-p)*.62;
-      c.fillStyle='#fff7b7';c.fillRect(enemyX-10,56,20,121);
-      c.globalAlpha=(1-p)*.90;c.fillStyle='#fffdf0';c.fillRect(enemyX-4,48,8,129);
-      c.fillStyle='#f1c85f';
-      for(let i=0;i<8;i++)dot(c,enemyX-17+(i*5%34),69+(i*19)%92,'#ffe98a',2);
     }
 
     // Ascendant Tempo: fast orbiting spores and a gold speed ring.
@@ -1268,25 +1214,13 @@
     }
     if(enemy.alive){
       groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
-      drawBurnAura(ctx,enemyX);
-      drawWeatherEffect(ctx,enemyX);
-      drawAstralStars(ctx,enemyX);
-      drawTrueSightWeakPoint(ctx,enemyX);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
       const markY=barY-((enemy.elite||enemy.boss)?27:15);
       const showArcaneMarks=arcaneStacks>0&&!classHasPassive('Omniscient Strike');
       let nextMarkY=markY;
-      if(showArcaneMarks){drawArcaneMarks(ctx,enemyX,nextMarkY,arcaneStacks);nextMarkY-=23}
-      if(trueSightTimer>0){drawTrueSightMark(ctx,enemyX,nextMarkY,trueSightHits);nextMarkY-=23}
-      const showAstralMark=activeAstralStacks()>0;
-      if(showAstralMark){drawAstralMark(ctx,enemyX,nextMarkY,activeAstralStacks());nextMarkY-=23}
-      if(meteorBurn>0){drawBurnMark(ctx,enemyX,nextMarkY);nextMarkY-=23}
       if(tempestStun>0)drawStunMark(ctx,enemyX,nextMarkY);
     }
-    drawArcaneBurst(ctx,enemyX);
-    drawFatalGaze(ctx,enemyX);
-    drawAstralStarDrop(ctx,enemyX);
     if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
   }
