@@ -757,7 +757,24 @@
       }else{
         c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
         box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
-        if(secretClass==='godmushroom'||['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
+        if(secretClass==='godmushroom'){
+          // Radiant spore scepter: a divine mushroom crown encasing a living golden core.
+          c.save();
+          c.globalAlpha=.65;
+          c.strokeStyle='#ffe8a1';c.lineWidth=1;
+          c.beginPath();c.arc(5,-64,10,0,Math.PI*2);c.stroke();
+          c.globalAlpha=1;
+          box(c,3,-51,3,56,grip); // living spore staff
+          box(c,1,-48,7,4,'#fff1ad');box(c,0,-42,9,3,'#d9b85d');
+          box(c,-5,-62,20,5,'#fff7cf'); // mushroom cap rim
+          box(c,-8,-67,26,6,'#d8b75d');
+          box(c,-4,-73,18,8,'#fff0bd');box(c,-1,-78,12,7,'#fff9dc');
+          box(c,-10,-64,5,4,'#e9c96f');box(c,9,-64,5,4,'#e9c96f');
+          box(c,-6,-70,4,3,'#d7ad4e');box(c,7,-72,4,3,'#d7ad4e'); // golden spores
+          box(c,2,-70,6,13,'#f1cf70'); // scepter stem beneath the crown
+          dot(c,5,-63,'#fffbe7',3);dot(c,5,-69,'#ffe98b',2);
+          c.restore();
+        }else if(['mage','paladin','cleric','druid','shaman','warlock','magus','spellblade','druid','archmage'].includes(weaponClass)){
           // focused staff
           box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
           box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
