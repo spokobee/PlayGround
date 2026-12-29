@@ -747,7 +747,23 @@
       }else{
         c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
         box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
-        if(secretClass==='godmushroom'){
+        if(secretClass==='demonicmushroom'){
+          // Demonic hell trident: a three-pronged infernal weapon.
+          c.save();
+          c.globalAlpha=.42;c.strokeStyle='#ff4b32';c.lineWidth=2;c.beginPath();c.arc(5,-49,22,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+          box(c,3,-48,5,62,'#321016'); // black-iron shaft
+          box(c,2,-44,7,6,'#8f2523');box(c,1,-39,9,4,'#c43a28');
+          box(c,-6,-58,23,5,'#5f171b'); // trident crown
+          box(c,-8,-60,5,18,'#b52f26');box(c,-10,-74,7,16,'#e84a32');
+          box(c,13,-60,5,18,'#b52f26');box(c,12,-74,7,16,'#e84a32');
+          box(c,2,-64,6,24,'#c43a28');box(c,0,-84,10,18,'#ff5a38');
+          c.fillStyle='#ff8a4d';c.beginPath();c.moveTo(-10,-74);c.lineTo(-11,-86);c.lineTo(-6,-78);c.closePath();c.fill();
+          c.beginPath();c.moveTo(19,-74);c.lineTo(20,-86);c.lineTo(15,-78);c.closePath();c.fill();
+          c.beginPath();c.moveTo(0,-84);c.lineTo(5,-96);c.lineTo(10,-84);c.closePath();c.fill();
+          c.strokeStyle='#ffb06a';c.lineWidth=1;c.beginPath();c.moveTo(-7,-70);c.lineTo(-7,-62);c.moveTo(15,-70);c.lineTo(15,-62);c.moveTo(5,-82);c.lineTo(5,-68);c.stroke();
+          dot(c,5,-58,'#ffe0a0',2);dot(c,-7,-66,'#ff9a5c',1);dot(c,15,-66,'#ff9a5c',1);
+          c.restore();
+        }else if(secretClass==='godmushroom'){
           // Radiant spore scepter: a divine mushroom crown encasing a living golden core.
           c.save();
           c.globalAlpha=.65;
@@ -1230,12 +1246,21 @@
     }
     if(enemy.alive){
       groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
+      drawWeatherEffect(ctx,enemyX);
+      drawBurnAura(ctx,enemyX);
+      drawAstralStars(ctx,enemyX);
+      drawTrueSightWeakPoint(ctx,enemyX);
+      drawArcaneBurst(ctx,enemyX);
+      drawAstralStarDrop(ctx,enemyX);
+      drawFatalGaze(ctx,enemyX);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
-      const markY=barY-((enemy.elite||enemy.boss)?27:15);
-      const showArcaneMarks=arcaneStacks>0&&!classHasPassive('Omniscient Strike');
-      let nextMarkY=markY;
-      if(tempestStun>0)drawStunMark(ctx,enemyX,nextMarkY);
+      let nextMarkY=barY-3;
+      if(tempestStun>0){drawStunMark(ctx,enemyX,nextMarkY);nextMarkY-=12}
+      if(meteorBurn>0){drawBurnMark(ctx,enemyX,nextMarkY);nextMarkY-=12}
+      if(trueSightHits>0){drawTrueSightMark(ctx,enemyX,nextMarkY,trueSightHits);nextMarkY-=12}
+      if(astralStacks>0){drawAstralMark(ctx,enemyX,nextMarkY,activeAstralStacks());nextMarkY-=12}
+      if(arcaneStacks>0){drawArcaneMarks(ctx,enemyX,nextMarkY,arcaneStacks)}
     }
     if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
