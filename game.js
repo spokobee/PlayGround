@@ -175,6 +175,38 @@
     greenabsolute:{name:'Green Absolute',title:'The Forest Unbound',root:'archer',hp:4.12,damage:3.82,speed:1.62,defense:34,description:'The absolute dominion of root, leaf, and season.',passive:'Absolute Evergreen',passiveDesc:'+30% maximum vitality.'},
     blackcrown:{name:'Black Crown',title:'Sovereign of Absolute Night',root:'assassin',hp:2.82,damage:4.28,speed:2.02,defense:26,description:'A shadow throne elevated beyond history and mercy.',passive:'Crowned Silence',passiveDesc:'+28% attack pace.'},
     eclipseascendant:{name:'Eclipse Ascendant',title:'The Death of All Suns',root:'assassin',hp:3.15,damage:4.02,speed:1.9,defense:30,description:'An eclipse given ambition, weapon, and will.',passive:'Absolute Eclipse',passiveDesc:'+38% damage against elites and bosses.'},
+    temperknight:{name:'Temper Knight',title:'Forgemaster of the Vanguard',root:'warrior',hp:2.1,damage:2.62,speed:1.03,defense:26,description:'A battle-forged knight whose armor drinks the heat of every blow.',passive:'Forge Heart',passiveDesc:'+18% damage and +8% defense.',bonus:{damage:1.18,defense:8}},
+    runeseer:{name:'Runeseer',title:'Whisper of the Written Sky',root:'mage',hp:1.78,damage:2.82,speed:1.22,defense:16,description:'A scholar who reads the future in the scars of fallen runes.',passive:'Living Runes',passiveDesc:'+22% damage and +10% critical damage.',bonus:{damage:1.22,critDamage:10}},
+    windranger:{name:'Windranger',title:'Whisper of the Open Sky',root:'archer',hp:1.92,damage:2.58,speed:1.52,defense:18,description:'A drifting marksman carried by every favorable gust.',passive:'Tailwind',passiveDesc:'+18% attack pace and +10% critical chance.',bonus:{speed:1.18,critRate:10}},
+    veilweaver:{name:'Veilweaver',title:'Needle of the Silent Weave',root:'assassin',hp:1.64,damage:2.72,speed:1.56,defense:14,description:'A seamstress of shadows who stitches silence into every strike.',passive:'Silent Weave',passiveDesc:'+15% attack pace and +15% critical damage.',bonus:{speed:1.15,critDamage:15}},
+    dreadvanguard:{name:'Dread Vanguard',title:'The Iron Tide',root:'warrior',hp:2.42,damage:3.02,speed:1.06,defense:30,description:'The first rank of an unstoppable host that never breaks formation.',passive:'Tidal Bulwark',passiveDesc:'+15% maximum vitality and +14% defense.',bonus:{hp:1.15,defense:14}},
+    runeforged:{name:'Runeforged',title:'Hammer of the Old Oath',root:'warrior',hp:2.28,damage:3.32,speed:1.08,defense:25,description:'An oathbound champion whose hammer bears the weight of ancient runes.',passive:'Oathbound Edge',passiveDesc:'+25% damage and +10% critical chance.',bonus:{damage:1.25,critRate:10}},
+    astralsage:{name:'Astral Sage',title:'Keeper of Fallen Comets',root:'mage',hp:1.92,damage:3.34,speed:1.28,defense:18,description:'A sage who gathers the embers of comets into patient spells.',passive:'Comet Mind',passiveDesc:'+18% critical chance and +20% critical damage.',bonus:{critRate:18,critDamage:20}},
+    verdantwitch:{name:'Verdant Witch',title:'Hex of the Blooming Dark',root:'mage',hp:2.14,damage:3.14,speed:1.24,defense:21,description:'A witch whose curses flower in the dark and drink deeply from her foes.',passive:'Bloomhex',passiveDesc:'+16% maximum vitality and +4% lifesteal.',bonus:{hp:1.16,lifesteal:4}},
+    skyhunter:{name:'Skyhunter',title:'Spear of the High Canopy',root:'archer',hp:2.05,damage:2.96,speed:1.56,defense:21,description:'A hunter who strikes from above the highest leaves.',passive:'High Perch',passiveDesc:'+22% damage and +5% lifesteal.',bonus:{damage:1.22,lifesteal:5}},
+    moonstalker:{name:'Moonstalker',title:'Shadow Between Branches',root:'archer',hp:1.98,damage:3.04,speed:1.64,defense:19,description:'A silent tracker who moves only when the moon looks away.',passive:'Moonlit Aim',passiveDesc:'+16% critical chance and +20% critical damage.',bonus:{critRate:16,critDamage:20}},
+    phantomdancer:{name:'Phantom Dancer',title:'Steps Between Heartbeats',root:'assassin',hp:1.72,damage:3,speed:1.72,defense:16,description:'A killer who dances in the space between two pulses.',passive:'Heartbeat Step',passiveDesc:'+20% attack pace and +12% critical chance.',bonus:{speed:1.2,critRate:12}},
+    duskreaver:{name:'Duskreaver',title:'The Last Shadow Before Night',root:'assassin',hp:1.82,damage:3.14,speed:1.64,defense:18,description:'A reaver who arrives with the last light and leaves only silence.',passive:'Dusk Edge',passiveDesc:'+25% damage and +4% lifesteal.',bonus:{damage:1.25,lifesteal:4}},
+    sunbreaker:{name:'Sunbreaker',title:'The Shattered Dawn',root:'warrior',hp:2.66,damage:3.52,speed:1.08,defense:32,description:'A warrior whose blows fracture the dawn itself.',passive:'Daybreak Slam',passiveDesc:'+30% damage and +12% defense.',bonus:{damage:1.3,defense:12}},
+    earthwarden:{name:'Earthwarden',title:'Colossus of the Deep',root:'warrior',hp:2.94,damage:3.2,speed:1.04,defense:36,description:'A living rampart raised from the deepest roots of the world.',passive:'Rooted Colossus',passiveDesc:'+22% maximum vitality and +16% defense.',bonus:{hp:1.22,defense:16}},
+    chronomancer:{name:'Chronomancer',title:'Weaver of Borrowed Moments',root:'mage',hp:2.1,damage:3.62,speed:1.38,defense:20,description:'A spellcaster who steals seconds from her enemies and spends them twice.',passive:'Borrowed Time',passiveDesc:'+22% attack pace and +14% critical chance.',bonus:{speed:1.22,critRate:14}},
+    starweaver:{name:'Starweaver',title:'Loom of the Night Sky',root:'mage',hp:2.3,damage:3.88,speed:1.3,defense:22,description:'A weaver who pulls constellations into deadly patterns.',passive:'Woven Constellations',passiveDesc:'+18% damage and +32% critical damage.',bonus:{damage:1.18,critDamage:32}},
+    solarfletcher:{name:'Solar Fletcher',title:'Forger of Sunlit Arrows',root:'archer',hp:2.34,damage:3.4,speed:1.62,defense:23,description:'A bowyer who tempers every arrow in the heart of a star.',passive:'Sunforged Volley',passiveDesc:'+26% damage and +18% critical damage.',bonus:{damage:1.26,critDamage:18}},
+    thornweaver:{name:'Thornweaver',title:'The Living Bow',root:'archer',hp:2.56,damage:3.24,speed:1.7,defense:25,description:'A guardian whose bow grows from her own thorned roots.',passive:'Thorned Roots',passiveDesc:'+20% defense and +4% lifesteal.',bonus:{defense:20,lifesteal:4}},
+    wraithking:{name:'Wraith King',title:'Crown of Hollow Echoes',root:'assassin',hp:1.96,damage:3.44,speed:1.78,defense:20,description:'A sovereign of echoes who rules the space after a killing blow.',passive:'Hollow Echo',passiveDesc:'+30% critical damage and +8% lifesteal.',bonus:{critDamage:30,lifesteal:8}},
+    nightreaver:{name:'Nightreaver',title:'Fang of the Unlit Wood',root:'assassin',hp:2.06,damage:3.54,speed:1.86,defense:19,description:'A feral shadow that grows fiercer as the forest darkens.',passive:'Unlit Frenzy',passiveDesc:'+20% damage and +24% attack pace.',bonus:{damage:1.2,speed:1.24}},
+    titanwarden:{name:'Titan Warden',title:'The Stariron Colossus',root:'warrior',hp:3.62,damage:3.94,speed:1.1,defense:41,description:'A titan clad in stariron, standing watch over the last horizon.',passive:'Stariron Shell',passiveDesc:'+20% maximum vitality and +22% defense.',bonus:{hp:1.2,defense:22}},
+    eclipseweaver:{name:'Eclipse Weaver',title:'Weaver of the Unseen Sun',root:'mage',hp:2.9,damage:4.42,speed:1.34,defense:26,description:'A sorcerer who pulls power from the sun no eye can see.',passive:'Unseen Sun',passiveDesc:'+35% damage and +8% lifesteal.',bonus:{damage:1.35,lifesteal:8}},
+    celestialhuntress:{name:'Celestial Huntress',title:'Chaser of Dying Suns',root:'archer',hp:2.86,damage:4.14,speed:1.86,defense:28,description:'A huntress who follows the last light across the edge of night.',passive:'Starfall Chase',passiveDesc:'+28% attack pace and +26% critical damage.',bonus:{speed:1.28,critDamage:26}},
+    shadowemperor:{name:'Shadow Emperor',title:'Throne Behind the Stars',root:'assassin',hp:2.46,damage:4.12,speed:2.02,defense:25,description:'An emperor whose throne waits in the dark behind every star.',passive:'Imperial Dusk',passiveDesc:'+32% damage and +24% attack pace.',bonus:{damage:1.32,speed:1.24}},
+    eternalconqueror:{name:'Eternal Conqueror',title:'Crown Beyond Ages',root:'warrior',hp:4.1,damage:4.7,speed:1.16,defense:40,description:'A conqueror who has outlived every kingdom and every dawn.',passive:'Undying Conquest',passiveDesc:'+32% damage and +25% maximum vitality.',bonus:{damage:1.32,hp:1.25}},
+    ironcosmos:{name:'Iron Cosmos',title:'The Unbreakable Firmament',root:'warrior',hp:4.4,damage:4.34,speed:1.12,defense:46,description:'An iron universe given form, unbroken by time or titan.',passive:'Firmament Guard',passiveDesc:'+20% damage and +30% defense.',bonus:{damage:1.2,defense:30}},
+    archonofstars:{name:'Star Archon',title:'Sovereign of the Infinite Sky',root:'mage',hp:3.3,damage:5.08,speed:1.4,defense:30,description:'An archon who commands the light of every star at once.',passive:'Infinite Sky',passiveDesc:'+40% damage and +22% critical chance.',bonus:{damage:1.4,critRate:22}},
+    worldrootoracle:{name:'Worldroot Oracle',title:'Voice of the Living Cosmos',root:'mage',hp:3.6,damage:4.84,speed:1.32,defense:34,description:'An oracle in whom the worldroot and the cosmos speak as one.',passive:'Cosmic Root',passiveDesc:'+28% maximum vitality and +10% lifesteal.',bonus:{hp:1.28,lifesteal:10}},
+    voidsinger:{name:'Void Singer',title:'Voice of the Final Arrow',root:'archer',hp:3.24,damage:4.84,speed:1.95,defense:30,description:'A singer whose final note is an arrow that erases distance.',passive:'Final Refrain',passiveDesc:'+35% damage and +20% critical chance.',bonus:{damage:1.35,critRate:20}},
+    everbloomarcher:{name:'Everbloom Archer',title:'The Arrow That Never Withers',root:'archer',hp:3.54,damage:4.54,speed:1.9,defense:34,description:'An archer bound to an endless spring that heals as it fights.',passive:'Everbloom Vigor',passiveDesc:'+28% maximum vitality and +12% defense.',bonus:{hp:1.28,defense:12}},
+    nihilblade:{name:'Nihil Blade',title:'The End of All Roads',root:'assassin',hp:2.96,damage:4.9,speed:2.18,defense:28,description:'A blade that ends every road it crosses.',passive:'Absolute Nihil',passiveDesc:'+42% damage and +30% critical damage.',bonus:{damage:1.42,critDamage:30}},
+    eclipseempress:{name:'Eclipse Empress',title:'Empress of the Final Star',root:'assassin',hp:3.2,damage:4.64,speed:2.1,defense:31,description:'An empress crowned when the last star goes dark.',passive:'Sovereign Eclipse',passiveDesc:'+26% critical chance and +22% attack pace.',bonus:{critRate:26,speed:1.22}},
     godmushroom:{name:'God Mushroom',title:'The Radiant Spore',root:'secret',hp:3.05,damage:3.3,speed:1.32,defense:28,description:'A luminous mushroom blessed by dawn. Its halo shelters the weary and burns away corruption.',passive:'Radiant Mycelium',passiveDesc:'+20% maximum vitality and +18% defense.'},
     demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal.'},
     voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.'},
@@ -199,36 +231,38 @@
       druid:['archmage','stormcaller'],spellblade:['lichkeeper','godseye'],
       warden:['grandwarden','starwarden'],sharpshooter:['eclipsehunter','astralarcher'],
       nightblade:['shadowlord','voidblade'],ranger:['umbralking','nightsovereign']
-    },
+    }
+  };
+  const advancementPools={
     60:{
-      warmaster:['ironsovereign','eternalbulwark'],ironsovereign:['worldbreaker','primaltitan'],worldbreaker:['primaltitan','eternalbulwark'],primaltitan:['warmaster','worldbreaker'],eternalbulwark:['ironsovereign','primaltitan'],
-      archmage:['stormcaller','godseye'],stormcaller:['lichkeeper','rootlich'],lichkeeper:['archmage','rootlich'],godseye:['stormcaller','lichkeeper'],rootlich:['godseye','lichkeeper'],
-      grandwarden:['starwarden','astralarcher'],starwarden:['eclipsehunter','verdantsovereign'],eclipsehunter:['grandwarden','verdantsovereign'],astralarcher:['starwarden','grandwarden'],verdantsovereign:['astralarcher','eclipsehunter'],
-      shadowlord:['voidblade','nightsovereign'],voidblade:['umbralking','eclipselord'],umbralking:['shadowlord','eclipselord'],nightsovereign:['voidblade','shadowlord'],eclipselord:['nightsovereign','umbralking']
+      warrior:['eternalbulwark','temperknight'],
+      mage:['rootlich','runeseer'],
+      archer:['verdantsovereign','windranger'],
+      assassin:['eclipselord','veilweaver']
     },
     100:{
-      warmaster:['worldbreaker','primaltitan'],ironsovereign:['eternalbulwark','primaltitan'],worldbreaker:['eternalbulwark','primaltitan'],primaltitan:['worldbreaker','eternalbulwark'],eternalbulwark:['worldbreaker','primaltitan'],
-      archmage:['godseye','rootlich'],stormcaller:['rootlich','godseye'],lichkeeper:['godseye','rootlich'],godseye:['stormcaller','rootlich'],rootlich:['stormcaller','godseye'],
-      grandwarden:['astralarcher','verdantsovereign'],starwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','astralarcher'],astralarcher:['grandwarden','verdantsovereign'],verdantsovereign:['starwarden','astralarcher'],
-      shadowlord:['nightsovereign','eclipselord'],voidblade:['eclipselord','nightsovereign'],umbralking:['nightsovereign','eclipselord'],nightsovereign:['voidblade','eclipselord'],eclipselord:['umbralking','nightsovereign']
+      warrior:['dreadvanguard','runeforged'],
+      mage:['astralsage','verdantwitch'],
+      archer:['skyhunter','moonstalker'],
+      assassin:['phantomdancer','duskreaver']
     },
     200:{
-      eternalbulwark:['worldbreaker','primaltitan'],primaltitan:['eternalbulwark','worldbreaker'],worldbreaker:['eternalbulwark','primaltitan'],
-      godseye:['rootlich','stormcaller'],rootlich:['godseye','stormcaller'],stormcaller:['rootlich','godseye'],lichkeeper:['rootlich','godseye'],
-      astralarcher:['verdantsovereign','grandwarden'],verdantsovereign:['astralarcher','grandwarden'],grandwarden:['astralarcher','verdantsovereign'],eclipsehunter:['verdantsovereign','astralarcher'],
-      nightsovereign:['eclipselord','voidblade'],eclipselord:['nightsovereign','voidblade'],voidblade:['nightsovereign','eclipselord'],umbralking:['eclipselord','nightsovereign']
+      warrior:['sunbreaker','earthwarden'],
+      mage:['chronomancer','starweaver'],
+      archer:['solarfletcher','thornweaver'],
+      assassin:['wraithking','nightreaver']
     },
     500:{
-      eternalbulwark:['aetherwarden','mythicengine'],primaltitan:['worldeater','mythicengine'],worldbreaker:['aetherwarden','worldeater'],
-      godseye:['cosmicloom','voidoracle'],rootlich:['rootavatar','voidoracle'],stormcaller:['cosmicloom','rootavatar'],lichkeeper:['rootavatar','cosmicloom'],
-      astralarcher:['starscourge','greenabsolute'],verdantsovereign:['dawnsentinel','greenabsolute'],grandwarden:['dawnsentinel','starscourge'],eclipsehunter:['starscourge','dawnsentinel'],
-      nightsovereign:['blackcrown','eclipseascendant'],eclipselord:['eclipseascendant','blackcrown'],voidblade:['blackcrown','eclipseascendant'],umbralking:['eclipseascendant','blackcrown']
+      warrior:['aetherwarden','worldeater','mythicengine','titanwarden'],
+      mage:['rootavatar','voidoracle','cosmicloom','eclipseweaver'],
+      archer:['dawnsentinel','starscourge','greenabsolute','celestialhuntress'],
+      assassin:['blackcrown','eclipseascendant','shadowemperor']
     },
     1000:{
-      aetherwarden:['mythicengine','worldeater'],worldeater:['aetherwarden','mythicengine'],mythicengine:['aetherwarden','worldeater'],
-      rootavatar:['cosmicloom','voidoracle'],voidoracle:['rootavatar','cosmicloom'],cosmicloom:['rootavatar','voidoracle'],
-      dawnsentinel:['starscourge','greenabsolute'],starscourge:['dawnsentinel','greenabsolute'],greenabsolute:['dawnsentinel','starscourge'],
-      blackcrown:['eclipseascendant'],eclipseascendant:['blackcrown']
+      warrior:['eternalconqueror','ironcosmos'],
+      mage:['archonofstars','worldrootoracle'],
+      archer:['voidsinger','everbloomarcher'],
+      assassin:['nihilblade','eclipseempress']
     }
   };
 
@@ -243,6 +277,10 @@
   const advancementMilestones=[20,40,60,100,200,500,1000];
 
   function advancementChoices(level, previousKey){
+    if(level>=60){
+      const root=classes[previousKey]?.root;
+      return root?[...(advancementPools[level]?.[root]||[])]:[];
+    }
     const tier=advancementTree[level];
     if(!tier)return [];
     let ids=[];
@@ -389,6 +427,16 @@
     if(cls.passive==='Crimson Hunger'){passiveDamage*=1.25;passiveLifesteal+=5}
     if(cls.passive==='Abyssal Sight'){passiveCrit+=15;passiveCritDamage+=30}
     if(cls.passive==='Starroot Tempo'){passiveSpeed*=1.20;passiveCrit+=15}
+    if(cls.bonus){
+      const b=cls.bonus;
+      if(b.hp)passiveHp*=b.hp;
+      if(b.damage)passiveDamage*=b.damage;
+      if(b.speed)passiveSpeed*=b.speed;
+      if(b.defense)passiveDefense+=b.defense;
+      if(b.critRate)passiveCrit+=b.critRate;
+      if(b.critDamage)passiveCritDamage+=b.critDamage;
+      if(b.lifesteal)passiveLifesteal+=b.lifesteal;
+    }
     const astral=cls.passive3==='Starfall Constellation'?Math.min(10,astralStacks):0;
     let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
     const damage=(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*(1+astral*.05);
@@ -507,7 +555,7 @@
           ids=advancementChoices(milestone,previousKey);
         }
       }
-      const cards=ids.map(id=>{const cls=classes[id],isSecret=SECRET_CLASS_IDS.includes(id);return `<article class="class-card ${state.class===id?'chosen':''} ${isSecret?'secret-card '+id:''}"><div class="class-mark ${id}">${symbols[id]}</div><h4>${cls.name}</h4><strong>${cls.title}</strong><p>${cls.description}</p>${classPassiveList(cls).map(p=>`<div class="class-passive"><b>PASSIVE · ${p.name}</b><span>${p.desc}</span></div>`).join('')}<ul><li>VITALITY <b>×${cls.hp.toFixed(2)}</b></li><li>POWER <b>×${cls.damage.toFixed(2)}</b></li><li>PACE <b>×${cls.speed.toFixed(2)}</b></li><li>GUARD <b>+${cls.defense}%</b></li></ul><button data-class="${id}" ${milestone&&state.level<milestone?'disabled':''}>${state.class===id?'CURRENT CLASS':'CHOOSE CLASS'}</button></article>`}).join('');
+      const cards=ids.map(id=>{const cls=classes[id],isSecret=SECRET_CLASS_IDS.includes(id),mark=symbols[id]||{warrior:'⚔',mage:'✦',archer:'➶',assassin:'◈'}[cls.root]||'✦';return `<article class="class-card ${state.class===id?'chosen':''} ${isSecret?'secret-card '+id:''}"><div class="class-mark ${id}">${mark}</div><h4>${cls.name}</h4><strong>${cls.title}</strong><p>${cls.description}</p>${classPassiveList(cls).map(p=>`<div class="class-passive"><b>PASSIVE · ${p.name}</b><span>${p.desc}</span></div>`).join('')}<ul><li>VITALITY <b>×${cls.hp.toFixed(2)}</b></li><li>POWER <b>×${cls.damage.toFixed(2)}</b></li><li>PACE <b>×${cls.speed.toFixed(2)}</b></li><li>GUARD <b>+${cls.defense}%</b></li></ul><button data-class="${id}" ${milestone&&state.level<milestone?'disabled':''}>${state.class===id?'CURRENT CLASS':'CHOOSE CLASS'}</button></article>`}).join('');
       const locked=milestone&&state.level<milestone;
       const heading=secretChoice?'The hidden calling awakens':secretSelected?'Secret calling awakened':locked?'A calling awaits':milestone?'Choose your level '+milestone+' advancement':'Advancement complete';
       const description=secretChoice?'You reached level 150 without choosing a class. Four forbidden mushroom sovereigns answer your patience. Choose one secret class.':secretSelected?'Your hidden mushroom form is complete. No further advancements remain on this secret path.':locked?`Reach level ${milestone} to unlock this choice. You are level ${state.level}.`:'Choose one path. It permanently advances your initial class family.';
