@@ -207,7 +207,7 @@
     everbloomarcher:{name:'Everbloom Archer',title:'The Arrow That Never Withers',root:'archer',hp:3.54,damage:4.54,speed:1.9,defense:34,description:'An archer bound to an endless spring that heals as it fights.',passive:'Everbloom Vigor',passiveDesc:'+28% maximum vitality and +12% defense.',bonus:{hp:1.28,defense:12}},
     nihilblade:{name:'Nihil Blade',title:'The End of All Roads',root:'assassin',hp:2.96,damage:4.9,speed:2.18,defense:28,description:'A blade that ends every road it crosses.',passive:'Absolute Nihil',passiveDesc:'+42% damage and +30% critical damage.',bonus:{damage:1.42,critDamage:30}},
     eclipseempress:{name:'Eclipse Empress',title:'Empress of the Final Star',root:'assassin',hp:3.2,damage:4.64,speed:2.1,defense:31,description:'An empress crowned when the last star goes dark.',passive:'Sovereign Eclipse',passiveDesc:'+26% critical chance and +22% attack pace.',bonus:{critRate:26,speed:1.22}},
-    godmushroom:{name:'God Mushroom',title:'The Radiant Spore',root:'secret',hp:3.05,damage:3.3,speed:1.32,defense:28,description:'A luminous mushroom blessed by dawn. Its halo shelters the weary and burns away corruption.',passive:'Radiant Mycelium',passiveDesc:'+20% maximum vitality and +18% defense.'},
+    godmushroom:{name:'God Mushroom',title:'The Radiant Spore',root:'secret',hp:3.05,damage:3.3,speed:1.32,defense:28,description:'A luminous mushroom blessed by dawn. Its halo shelters the weary and burns away corruption.',passive:'Absolute Decay',passiveDesc:'Every hit adds a permanent Entropy mark for this enemy, increasing damage taken by 1–2% and lowering defense. Marks have no cap.',passive2:'Omnipresent Echo',passiveDesc2:'Every fourth basic attack repeats all other on-hit passives for 80% damage. Echo cannot repeat itself.',passive3:'Genesis Bloom',passiveDesc3:'Every six hits create a Bloom stack; the next auto-attack becomes a divine pillar with bonus true/execute damage and briefly delays the next enemy attack.',passives:[{name:'Sovereign Tithe',desc:'Every fifth basic attack restores vitality or grants a temporary shield; strength scales with boss strength.'},{name:'Ascendant Tempo',desc:'Genesis Bloom triggers grant 2.5 seconds of greatly increased attack pace and faster cooldown recovery toward Echo and Bloom.'},{name:'Immortal Veil',desc:'Every ninth auto-attack grants a one-hit ward that negates or reduces 80% of the next incoming attack and reflects spore damage.'}],bonus:{hp:1.2,defense:18}},
     demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal.'},
     voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.'},
     cosmicmushroom:{name:'Cosmic Mushroom',title:'The Starroot Wanderer',root:'secret',hp:3,damage:3.72,speed:1.7,defense:25,description:'A mushroom grown from a fallen constellation, moving with the rhythm of orbiting worlds.',passive:'Starroot Tempo',passiveDesc:'+20% attack pace and +15% critical chance.'}
@@ -347,6 +347,9 @@
   let windrangerStacks=0, windArrowAnim=0;
   let arcaneStacks=0, arcaneTimer=0, arcaneBurstAnim=0, trueSightTimer=0, trueSightHits=0, fatalGazeAnim=0;
   let astralStacks=0, astralStarAnim=0;
+  let godEntropyMarks=0, godEchoCounter=0, godBloomHits=0, godBloomReady=false;
+  let godTempoTimer=0, godTitheCounter=0, godVeilCounter=0, godVeilActive=false;
+  let godEnemyWindupDelay=0, godPillarAnim=0, godEchoAnim=0, godVeilAnim=0, godTitheAnim=0;
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -1140,6 +1143,81 @@
     }
     c.restore();
   }
+  function drawGodMushroomEffects(c,heroX,enemyX){
+    if(!classHasPassive('Absolute Decay'))return;
+    const heroAura=godTempoTimer>0?'#fff1a1':'#ffe7a2';
+    c.save();
+
+    // Radiant passive aura around the God Mushroom.
+    c.globalAlpha=godTempoTimer>0?.36:.18+Math.min(.12,godEntropyMarks*.004);
+    c.fillStyle=heroAura;
+    c.beginPath();c.ellipse(heroX-1,142,18+Math.min(8,godEntropyMarks*.15),38+Math.min(10,godEntropyMarks*.18),0,0,Math.PI*2);c.fill();
+
+    // Entropy: permanent marks visibly gather on the enemy.
+    if(godEntropyMarks>0&&enemy.alive){
+      const marks=Math.min(12,godEntropyMarks);
+      for(let i=0;i<marks;i++){
+        const ang=(i*2.399+sceneTick*.45)% (Math.PI*2);
+        const rad=10+(i%4)*4;
+        const px=enemyX+Math.cos(ang)*rad,py=145+Math.sin(ang)*17;
+        c.globalAlpha=.38+(.62*(i%3)/2);c.fillStyle=i%2?'#b9dd78':'#e4ffad';c.fillRect(Math.round(px)-1,Math.round(py)-1,3,3);
+      }
+    }
+
+    // Echo: a pale afterimage strikes in overlapping echoes.
+    if(godEchoAnim>0){
+      const p=Math.max(0,1-godEchoAnim/.55);
+      c.globalAlpha=(1-p)*.72;
+      c.strokeStyle='#caffd8';c.lineWidth=2;
+      for(let i=0;i<3;i++){
+        const ex=heroX+(enemyX-heroX)*(p+i*.04), ey=145-Math.sin(Math.PI*Math.min(1,p+i*.04))*22;
+        c.beginPath();c.moveTo(ex-30,ey+i*3);c.lineTo(ex+15,ey-i*2);c.stroke();
+      }
+    }
+
+    // Bloom: a divine pillar rises through the enemy.
+    if(godPillarAnim>0){
+      const p=Math.max(0,1-godPillarAnim/.7);
+      c.globalAlpha=(1-p)*.62;
+      c.fillStyle='#fff7b7';c.fillRect(enemyX-10,56,20,121);
+      c.globalAlpha=(1-p)*.90;c.fillStyle='#fffdf0';c.fillRect(enemyX-4,48,8,129);
+      c.fillStyle='#f1c85f';
+      for(let i=0;i<8;i++)dot(c,enemyX-17+(i*5%34),69+(i*19)%92,'#ffe98a',2);
+    }
+
+    // Ascendant Tempo: fast orbiting spores and a gold speed ring.
+    if(godTempoTimer>0){
+      c.globalAlpha=.72;c.strokeStyle='#ffe38a';c.lineWidth=1;
+      c.beginPath();c.ellipse(heroX,137,24,43,0,0,Math.PI*2);c.stroke();
+      for(let i=0;i<6;i++){
+        const a=sceneTick*4+i*Math.PI/3;
+        dot(c,heroX+Math.cos(a)*24,137+Math.sin(a)*38,i%2?'#fff7ba':'#dff6ad',2);
+      }
+    }
+
+    // Sovereign Tithe: a healing fan of spores on every fifth hit.
+    if(godTitheAnim>0){
+      const p=Math.max(0,1-godTitheAnim/.55);
+      c.globalAlpha=(1-p)*.85;c.fillStyle='#c8f0bc';
+      for(let i=0;i<7;i++){
+        const ang=-1.15+i*.38,pulse=p*34;
+        dot(c,heroX+Math.cos(ang)*pulse,137+Math.sin(ang)*pulse,'#c9f2bc',2+(i%2));
+      }
+    }
+
+    // Immortal Veil: a rotating shield while armed and a reflection burst on consumption.
+    if(godVeilActive){
+      c.globalAlpha=.30+.18*Math.sin(sceneTick*8);c.strokeStyle='#effff0';c.lineWidth=3;
+      c.beginPath();c.ellipse(heroX,137,27,43,0,0,Math.PI*2);c.stroke();
+      c.globalAlpha=.18;c.fillStyle='#d9ffd7';c.beginPath();c.ellipse(heroX,137,24,40,0,0,Math.PI*2);c.fill();
+    }
+    if(godVeilAnim>0){
+      const p=Math.max(0,1-godVeilAnim/.8);
+      c.globalAlpha=(1-p)*.75;c.strokeStyle='#eaffec';c.lineWidth=2;
+      c.beginPath();c.ellipse(heroX,137,10+p*28,17+p*42,0,0,Math.PI*2);c.stroke();
+    }
+    c.restore();
+  }
   function drawWindArrow(c,heroX,enemyX){
     if(windArrowAnim<=0)return;
     const duration=.48,progress=Math.max(0,Math.min(1,1-windArrowAnim/duration));
@@ -1160,6 +1238,7 @@
     let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
     groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0,heroDoubleShot>0&&heroAttackAnim>0);
+    drawGodMushroomEffects(ctx,heroX,enemyX);
     drawWindArrow(ctx,heroX,enemyX);
     if(fireballAnim>0){
       const duration=.55, progress=Math.max(0,Math.min(1,1-fireballAnim/duration));
@@ -1208,7 +1287,8 @@
   }
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function clearWindrangerProgress(){windrangerStacks=0;windArrowAnim=0}
-  function combatPace(stats){const astralHaste=1+(stats.astralStacks||0)*.05;const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.02:1;return Math.min(1.35,stats.speed/astralHaste)*astralHaste*windHaste}
+  function clearGodMushroomProgress(){godEntropyMarks=0;godEchoCounter=0;godBloomHits=0;godBloomReady=false;godTempoTimer=0;godTitheCounter=0;godVeilCounter=0;godVeilActive=false;godEnemyWindupDelay=0;godPillarAnim=0;godEchoAnim=0;godVeilAnim=0;godTitheAnim=0}
+  function combatPace(stats){const astralHaste=1+(stats.astralStacks||0)*.05;const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.02:1;const godTempo=classHasPassive('Ascendant Tempo')&&godTempoTimer>0?1.65:1;return Math.min(2.25,stats.speed/astralHaste)*astralHaste*windHaste*godTempo}
   function sceneStep(dt){
     dt=Math.max(0,Math.min(.05,dt||0));
     let remaining=dt*Math.max(1,Math.min(20,Number(state.speedMode)||1));
@@ -1226,6 +1306,7 @@
     combatClock+=dt*combatPace(stats)*(tempestHaste>0?1.50:1);
     particleClock+=dt;
     heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);windArrowAnim=Math.max(0,windArrowAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);fatalGazeAnim=Math.max(0,fatalGazeAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);astralStarAnim=Math.max(0,astralStarAnim-dt);
+    godTempoTimer=Math.max(0,godTempoTimer-dt);godEnemyWindupDelay=Math.max(0,godEnemyWindupDelay-dt);godPillarAnim=Math.max(0,godPillarAnim-dt);godEchoAnim=Math.max(0,godEchoAnim-dt);godVeilAnim=Math.max(0,godVeilAnim-dt);godTitheAnim=Math.max(0,godTitheAnim-dt);
     if(!classHasPassive('Arcane Resonance')&&!classHasPassive('Omniscient Strike')){arcaneStacks=0;arcaneTimer=0}
     if(arcaneStacks>0){arcaneTimer-=dt;if(arcaneTimer<=0){arcaneStacks=0;arcaneTimer=0}}
     if(!classHasPassive('Omniscient Strike')){trueSightTimer=0;trueSightHits=0}
@@ -1236,7 +1317,7 @@
       deadTimer-=dt;
       if(deadTimer<=0){
         const rewind=Math.max(1,Math.floor(state.highestWave*.8));
-        state.wave=rewind;clearWindrangerProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
+        state.wave=rewind;clearWindrangerProgress();clearGodMushroomProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
@@ -1285,6 +1366,47 @@
           windArrowHit=mitigateEnemyDamage(enemy,arrowDamage);
         }
         enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
+        const godMushroom=classHasPassive('Absolute Decay');
+        if(godMushroom&&enemy.alive){
+          godEntropyMarks++;
+          godEchoCounter++;godBloomHits++;
+          godVeilCounter++;
+          godTitheCounter++;
+
+          const entropyMultiplier=1+godEntropyMarks*(.01+Math.random()*.01);
+          const entropyHit=mitigateEnemyDamage(enemy,stats.damage*(entropyMultiplier-1),0,true);
+          enemy.hp=Math.max(0,enemy.hp-entropyHit);updateEnemyHP();
+
+          const echoTriggered=godEchoCounter>=4;
+          const bloomPillar=godBloomReady||godBloomHits>=6;
+          const titheTriggered=godTitheCounter>=5;
+
+          if(echoTriggered){
+            godEchoCounter=0;godEchoAnim=.55;
+            const echoHit=mitigateEnemyDamage(enemy,stats.damage*.80);
+            enemy.hp=Math.max(0,enemy.hp-echoHit);updateEnemyHP();
+            floatText(`Omnipresent Echo -${echoHit}`,292,44,'#baf5cb');
+          }
+          if(bloomPillar){
+            godBloomHits=0;godBloomReady=false;
+            godTempoTimer=2.5;godPillarAnim=.7;godEnemyWindupDelay=1.1;
+            const executeBonus=enemy.max>=stats.damage*8?stats.damage*.35:stats.damage*.15;
+            const pillarHit=mitigateEnemyDamage(enemy,stats.damage*1.35+executeBonus,0,true);
+            enemy.hp=Math.max(0,enemy.hp-pillarHit);updateEnemyHP();
+            floatText(`Genesis Bloom · Divine Pillar -${pillarHit}`,292,38,'#fff1a1');
+          }
+          if(titheTriggered){
+            godTitheCounter=0;godTitheAnim=.55;
+            const bossStrength=enemy.boss?1.75:enemy.elite?1.25:1;
+            const tithe=Math.round((stats.maxHp*.025+(enemy.attack||0)*.18)*bossStrength);
+            state.hp=Math.min(stats.maxHp,state.hp+tithe);updateUI();
+            floatText(`Sovereign Tithe +${tithe}`,109,78,'#bde0b5');
+          }
+          if(godVeilCounter>=9){
+            godVeilCounter=0;godVeilActive=true;godVeilAnim=.8;
+            floatText('Immortal Veil',109,68,'#d8ffe0');
+          }
+        }
         if(fatalGazeTriggered)fatalGazeAnim=.68;
         if(windArrowTriggered)floatText(`Gale Arrow · GUARANTEED CRIT -${windArrowHit}`,292,88,'#9ff8e7');
         const hitTags=[];
@@ -1346,7 +1468,16 @@
           enemyAttackClock=Math.max(0,enemyAttackClock-enemy.attackSpeed);
           const doomBossCrit=enemy.critRate>0&&Math.random()*100<enemy.critRate;
           const incoming=doomBossCrit?enemy.attack*(1+enemy.critDamage/100):enemy.attack;
-          let damage=Math.max(1,Math.round(incoming*(1-stats.defense/100)));state.hp=Math.max(0,state.hp-damage);enemyAttackAnim=.32;floatText(`${doomBossCrit?'CRIT ':''}-${damage}`,109,112,doomBossCrit?'#ff6a52':'#e68469');
+          let damage=Math.max(1,Math.round(incoming*(1-stats.defense/100)));
+          if(classHasPassive('Immortal Veil')&&godVeilActive){
+            godVeilActive=false;godVeilAnim=.8;
+            const reflected=mitigateEnemyDamage(enemy,stats.damage*.45,0,true);
+            enemy.hp=Math.max(0,enemy.hp-reflected);updateEnemyHP();
+            damage=Math.max(1,Math.round(damage*.20));
+            floatText(`Immortal Veil · Spore Reflection -${reflected}`,292,34,'#d8ffe0');
+          }
+          if(godEnemyWindupDelay>0&&enemyAttackClock>enemy.attackSpeed*.55)enemyAttackClock=Math.max(0,enemyAttackClock-enemy.attackSpeed*.25);
+          state.hp=Math.max(0,state.hp-damage);enemyAttackAnim=.32;floatText(`${doomBossCrit?'CRIT ':''}-${damage}`,109,112,doomBossCrit?'#ff6a52':'#e68469');
           if(state.hp<=0){state.hp=0;deadTimer=1.35;enemyAttackAnim=0;combatClock=0;victoryTimer=0;toast('Thimblecap falls — gathering strength…')}
           updateUI();save();
         }
@@ -1354,13 +1485,13 @@
     }else{
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
-        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);clearWindrangerProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
+        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);clearWindrangerProgress();clearGodMushroomProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
         $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
       }
     }
   }
   function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
-  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;clearWindrangerProgress();currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
+  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;clearWindrangerProgress();clearGodMushroomProgress();currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sellAll!==undefined)sellAllUnequipped();else if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
   $('#speedBtn').addEventListener('click',()=>{state.speedMode=state.speedMode>=20?1:state.speedMode+1;$('#speedBtn').textContent=`×${state.speedMode}`;save();toast(`Scene speed ×${state.speedMode}`)});
