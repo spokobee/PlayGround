@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a20"><title>Hearthwild — Island Civilization</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="game-shell">
+  <header class="topbar">
+    <div class="brand-mark">✦</div><div class="brand"><strong>HEARTHWILD</strong><small>ISLAND CHRONICLES</small></div>
+    <div class="top-divider"></div><div class="season"><span class="sun">☀</span><div><b id="seasonName">SPRING · YEAR 1</b><small id="dayLabel">DAY 01 · MORNING</small></div></div>
+    <div class="top-spacer"></div>
+    <button class="icon-btn" id="journalBtn" title="Chronicle">▤ <span>Chronicle</span></button>
+    <button class="icon-btn sound-btn" id="soundBtn" title="Toggle ambience">♫</button>
+    <div class="avatar">♔</div>
+  </header>
+  <main class="main-layout">
+    <section class="world-panel">
+      <div class="world-heading"><div><div class="eyebrow">YOUR FRONTIER</div><h1>Isle of <em>Emberfall</em></h1></div><div class="world-coords"><span class="pulse-dot"></span> SETTLEMENT THRIVING</div></div>
+      <div class="world-stage" id="stage">
+        <canvas id="world" aria-label="Interactive pixel art island map"></canvas>
+        <div class="map-label label-north">MISTWOOD<br><small>ANCIENT FOREST</small></div>
+        <div class="map-label label-south">THE SUNWARD COAST</div>
+        <div class="stage-top-left"><span class="live-dot"></span> LIVE WORLD <span class="stage-separator">•</span><span id="zoomReadout">ISLAND VIEW</span></div>
+        <div class="stage-top-right"><button class="round-map-btn" id="mapToggle" title="Toggle world map">⌖</button><button class="round-map-btn" id="centerBtn" title="Center on settlement">◎</button></div>
+        <div class="map-caption"><span>◈</span> EMBERFALL ISLAND <i>•</i> 4 BIOMES</div>
+        <div class="zoom-controls"><button id="zoomOut" aria-label="Zoom out">−</button><div class="zoom-track"><span id="zoomKnob"></span></div><button id="zoomIn" aria-label="Zoom in">+</button></div>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+      <div class="world-footer"><span><i class="legend-dot forest"></i>Forest <i class="legend-dot meadow"></i>Meadow <i class="legend-dot stone"></i>Highlands <i class="legend-dot water"></i>Coast</span><span class="hint">DRAG TO PAN <b>·</b> SCROLL TO ZOOM <b>·</b> TAP TO INSPECT</span></div>
+    </section>
+    <aside class="side-panel">
+      <section class="settlement-card">
+        <div class="card-head"><div><div class="eyebrow">YOUR SETTLEMENT</div><h2 id="settlementName">Little Hearth</h2></div><button class="more-btn" id="renameBtn">···</button></div>
+        <div class="level-line"><span class="level-badge">I</span><div><b id="civName">Wanderers' Camp</b><small id="civSub">A new beginning</small></div><div class="level-progress"><div id="levelBar"></div></div></div>
+        <div class="progress-copy"><span id="nextGoal">Next: Hamlet · 0 / 80 renown</span><span id="renownCount">0</span></div>
+      </section>
+      <section class="resources-card">
+        <div class="section-title">STORES <span id="storageCap">CAPACITY 250</span></div>
+        <div class="resource-grid">
+          <div class="resource"><span class="resource-icon food-icon">✿</span><div><small>FOOD</small><b id="foodVal">110</b></div><span class="resource-trend" id="foodTrend">+2</span></div>
+          <div class="resource"><span class="resource-icon wood-icon">♧</span><div><small>WOOD</small><b id="woodVal">65</b></div><span class="resource-trend">+1</span></div>
+          <div class="resource"><span class="resource-icon stone-icon">◆</span><div><small>STONE</small><b id="stoneVal">34</b></div><span class="resource-trend">+1</span></div>
+          <div class="resource"><span class="resource-icon gold-icon">✦</span><div><small>RENOWN</small><b id="renownVal">0</b></div><span class="resource-trend neutral">—</span></div>
+        </div>
+      </section>
+      <section class="people-card">
+        <div class="section-title">YOUR PEOPLE <button class="text-action" id="peopleDetails">VIEW ALL ↗</button></div>
+        <div class="population"><div class="people-count"><b id="popVal">8</b><span>souls</span></div><div class="pop-avatars" id="popAvatars"></div><span class="mood-pill" id="moodPill">☺ HAPPY</span></div>
+        <div class="role-row"><span>◉ Villagers</span><b id="villagerVal">7</b><span class="role-sep">·</span><span>⚔ Warriors</span><b id="warriorVal">1</b></div>
+        <div class="king-row" id="kingRow"><span class="crown">♛</span><span id="kingText">The council has no ruler</span><button id="appointKing">APPOINT</button></div>
+      </section>
+      <section class="threat-card"><div class="threat-head"><span class="threat-icon">⚑</span><div><div class="section-title">WILDERNESS WATCH</div><small id="threatText">The island is quiet... for now.</small></div><span class="watch-status">SAFE</span></div><div class="threat-meter"><span></span><span></span><span></span><span></span><span></span></div><div class="nearby-line"><span>NEARBY WILDLIFE</span><b id="wildlifeCount">3 spotted</b></div></section>
+      <section class="action-card"><div class="section-title">GUIDE YOUR PEOPLE <span class="action-hint">CHOOSE AN ACTION</span></div>
+        <div class="action-grid">
+          <button class="action-btn" data-action="house"><span class="action-icon house">⌂</span><b>Build</b><small>House · 20 wood</small></button>
+          <button class="action-btn" data-action="farm"><span class="action-icon farm">♧</span><b>Gather</b><small>Food · forage</small></button>
+          <button class="action-btn" data-action="train"><span class="action-icon train">⚔</span><b>Train</b><small>Warrior · 15 food</small></button>
+          <button class="action-btn" data-action="upgrade"><span class="action-icon upgrade">⬆</span><b>Advance</b><small id="upgradeCost">80 renown</small></button>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <footer class="bottom-bar"><div class="timeline"><span class="time-icon">◷</span><div class="timeline-copy"><b id="clockText">DAY 1</b><small>TIME FLOWS</small></div><button id="pauseBtn" class="pause-btn" title="Pause / resume">Ⅱ</button><button class="speed-btn active" data-speed="1">1×</button><button class="speed-btn" data-speed="2">2×</button><button class="speed-btn" data-speed="4">4×</button></div><div class="objective"><span class="objective-star">✧</span><span><b id="objectiveTitle">A home for the people</b><small id="objectiveCopy">Build your first home to begin the settlement.</small></span><button id="objectiveBtn">TRACK</button></div><div class="bottom-right"><span class="autosave"><i></i> WORLD SAVED</span><button class="help-btn" id="helpBtn">? <span>HOW TO PLAY</span></button></div></footer>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modal"><button class="modal-close" id="modalClose">×</button><div class="eyebrow" id="modalEyebrow">CHRONICLE</div><h2 id="modalTitle">The story so far</h2><div id="modalBody"></div></div></div>
+<script src="game.js"></script>
+</body></html>
