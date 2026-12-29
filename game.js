@@ -412,7 +412,7 @@
     let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());
     let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];if(doom)name=`Doom ${name}`;let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let doomHpScale=doom?6*Math.pow(1.012,Math.max(0,w-1000)):1;let doomAttackScale=doom?3*Math.pow(1.006,Math.max(0,w-1000)):1;let max=Math.max(1,Math.round(baseHp*waveScale*doomHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
   const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret','super ulra rare'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768'],'super ulra rare':['#3b0808','#ff2020','#ff7777']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
-  return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,map,chapter,local,catalogKind,gear,attack:Math.round(attackBase*waveScale*doomAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate:doom&&boss?10:0,critDamage:doom&&boss?150:0,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,attack:Math.round(attackBase*waveScale*doomAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function mitigateEnemyDamage(target,raw,ignore=0,trueDamage=false){
     if(trueDamage)return Math.max(1,Math.round(raw));
     const shred=target===enemy?activeAstralStacks()*.05:0;
@@ -1295,7 +1295,8 @@
         const hitTag=hitTags.length?`${hitTags.join(' · ')} `:'';
         floatText(`${hitTag}${crit?'CRIT ':''}${doubleTriggered?'×2 ':''}-${hit}`,292,105,crit?'#efcf73':'#f1d8ae');
         if(fatalGazeTriggered)floatText(`Fatal Gaze · True Damage -${fatalGazeHit}`,292,90,'#ffe6a3');
-        if(stats.lifesteal>0){let healed=Math.max(0,Math.ceil(hit*stats.lifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
+        const effectiveLifesteal=Math.max(0,stats.lifesteal-(enemy.doom&&enemy.boss?enemy.lifestealReduction:0));
+        if(effectiveLifesteal>0){let healed=Math.max(0,Math.ceil(hit*effectiveLifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
         if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
         if(enemy.alive&&passiveNames.includes('Starfall Constellation')&&astralStacks<10){
           astralStacks++;
@@ -1343,7 +1344,9 @@
         if(tempestStun<=0)enemyAttackClock+=dt;
         if(tempestStun<=0&&enemyAttackClock>=enemy.attackSpeed){
           enemyAttackClock=Math.max(0,enemyAttackClock-enemy.attackSpeed);
-          let damage=Math.max(1,Math.round(enemy.attack*(1-stats.defense/100)));state.hp=Math.max(0,state.hp-damage);enemyAttackAnim=.32;floatText(`-${damage}`,109,112,'#e68469');
+          const doomBossCrit=enemy.critRate>0&&Math.random()*100<enemy.critRate;
+          const incoming=doomBossCrit?enemy.attack*(1+enemy.critDamage/100):enemy.attack;
+          let damage=Math.max(1,Math.round(incoming*(1-stats.defense/100)));state.hp=Math.max(0,state.hp-damage);enemyAttackAnim=.32;floatText(`${doomBossCrit?'CRIT ':''}-${damage}`,109,112,doomBossCrit?'#ff6a52':'#e68469');
           if(state.hp<=0){state.hp=0;deadTimer=1.35;enemyAttackAnim=0;combatClock=0;victoryTimer=0;toast('Thimblecap falls — gathering strength…')}
           updateUI();save();
         }
