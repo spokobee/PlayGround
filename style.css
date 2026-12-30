@@ -93,6 +93,12 @@
 .rebirth-button-count{display:inline-block;min-width:18px;margin-left:4px;padding:1px 5px;border:1px solid #8d7447;border-radius:9px;background:#2c291c;color:#f0d48e;font:500 9px var(--mono);letter-spacing:0;text-align:center}
 @media(max-width:650px){.rebirth-button-count{margin-left:2px;padding:1px 4px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.class-card.secret-card.phoenix{box-shadow:inset 0 0 22px #ff7a2422}}
+/* Keep the main menu tabs on one horizontally scrollable row. */
+.menu-tabs{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#586649 #111913}
+.menu-tabs .tab{flex:0 0 auto;white-space:nowrap}
+.menu-tabs::-webkit-scrollbar{height:5px}
+.menu-tabs::-webkit-scrollbar-track{background:#111913;border-radius:4px}
+.menu-tabs::-webkit-scrollbar-thumb{background:#586649;border-radius:4px}
 
 .scene-wrap.cosmic-scene{border-color:#6655d9;box-shadow:0 0 24px #5b47d955,inset 0 0 30px #0a0624}
 .scene-wrap.cosmic-scene .scene-vignette{background:linear-gradient(90deg,#05031666,transparent 22%,transparent 78%,#05031666),linear-gradient(0deg,#05031699,transparent 40%,#05031622)}
