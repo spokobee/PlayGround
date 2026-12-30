@@ -208,7 +208,7 @@
     nihilblade:{name:'Nihil Blade',title:'The End of All Roads',root:'assassin',hp:2.96,damage:4.9,speed:2.18,defense:28,description:'A blade that ends every road it crosses.',passive:'Absolute Nihil',passiveDesc:'+42% damage and +30% critical damage.',bonus:{damage:1.42,critDamage:30}},
     eclipseempress:{name:'Eclipse Empress',title:'Empress of the Final Star',root:'assassin',hp:3.2,damage:4.64,speed:2.1,defense:31,description:'An empress crowned when the last star goes dark.',passive:'Sovereign Eclipse',passiveDesc:'+26% critical chance and +22% attack pace.',bonus:{critRate:26,speed:1.22}},
     godmushroom:{name:'God Mushroom',title:'The Radiant Spore',root:'secret',hp:3.05,damage:3.3,speed:1.32,defense:28,description:'A luminous mushroom blessed by dawn. Its halo shelters the weary and burns away corruption.',passive:'Absolute Decay',passiveDesc:'Every hit adds a permanent Entropy mark for this enemy, increasing damage taken by 1–2% and lowering defense. Marks have no cap.',passive2:'Omnipresent Echo',passiveDesc2:'Every fourth basic attack repeats all other on-hit passives for 80% damage. Echo cannot repeat itself.',passive3:'Genesis Bloom',passiveDesc3:'Every six hits create a Bloom stack; the next auto-attack becomes a divine pillar with bonus true/execute damage and briefly delays the next enemy attack.',passives:[{name:'Sovereign Tithe',desc:'Every fifth basic attack restores vitality or grants a temporary shield; strength scales with boss strength.'},{name:'Ascendant Tempo',desc:'Genesis Bloom triggers grant 2.5 seconds of greatly increased attack pace and faster cooldown recovery toward Echo and Bloom.'},{name:'Immortal Veil',desc:'Every ninth auto-attack grants a one-hit ward that negates or reduces 80% of the next incoming attack and reflects spore damage.'}],bonus:{hp:1.2,defense:18}},
-    demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal. After 10 basic attacks, become the God of Hell; each following hit grants +3% attack speed, and every fourth hit triggers a 150%-damage Demonic Slash that strikes at twice your pace until the enemy falls.',passive2:'Hellspore Frenzy',passiveDesc2:'Every basic attack applies a Scorch stack and a Curse stack to the enemy. Scorch burns over time and Curse lowers enemy defense. Each attack also grants a Frenzy stack whose attack speed grows stronger as your vitality falls.'},
+    demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal. After 10 basic attacks, transform into a black demonic form with horns, a tail, glowing red eyes, and a massive claw — weapon and gear are hidden. Each following hit grants +3% attack speed (capped at +100%), and every fourth hit triggers a 150%-damage Demonic Slash that strikes at twice your pace until the enemy falls.',passive2:'Hellspore Frenzy',passiveDesc2:'Every basic attack applies a Scorch stack and a Curse stack to the enemy. Scorch burns over time and Curse lowers enemy defense. Each attack also grants a Frenzy stack whose attack speed grows stronger as your vitality falls.'},
     voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.'},
     cosmicmushroom:{name:'Cosmic Mushroom',title:'The Starroot Wanderer',root:'secret',hp:3,damage:3.72,speed:1.7,defense:25,description:'A mushroom grown from a fallen constellation, moving with the rhythm of orbiting worlds.',passive:'Starroot Tempo',passiveDesc:'+20% attack pace and +15% critical chance.'}
   };
@@ -354,6 +354,17 @@
   let godEnemyWindupDelay=0, godPillarAnim=0, godEchoAnim=0, godVeilAnim=0, godTitheAnim=0;
   let demonBasicHits=0, demonHellForm=false, demonHellSpeedStacks=0, demonHellAttackCount=0, demonSlashActive=false, demonSlashClock=0, demonSlashAnim=0;
   let demonScorchStacks=0, demonCurseStacks=0, demonFrenzyStacks=0, demonScorchClock=0, demonTransformAnim=0;
+  let demonSlashMarks=[], demonSlashPartIndex=0;
+  const DEMON_SLASH_PARTS=[
+    {x:0,y:-54,len:28,angle:-.72},
+    {x:0,y:-38,len:30,angle:.62},
+    {x:-14,y:-35,len:23,angle:-.48},
+    {x:14,y:-35,len:23,angle:.54},
+    {x:-2,y:-26,len:26,angle:-.86},
+    {x:-7,y:-11,len:21,angle:.44},
+    {x:8,y:-11,len:21,angle:-.48},
+    {x:9,y:-46,len:24,angle:.78}
+  ];
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -380,7 +391,9 @@
     ['Veil Stalker','Veil Hunter','SPIRIT','Stalker'],['Hollow Witch','Hollow Hexer','ARCANE','Witch'],['Violet Shade','Violet Ghost','SPIRIT','Shade'],['Mycelium Horror','Mycelium Mass','PLANT','Horror'],['Eclipse Dryad','Eclipse Blossom','PLANT','Dryad'],
     ['Umbral Moth','Nightwing','BEAST','Moth'],['Moonlit Lynx','Pale Lynx','BEAST','Cat'],['Dream Wisp','Dreamlight','SPIRIT','Wisp'],['Hollow Knight','Veiled Sentinel','KNIGHT','Knight'],['Void Slime','Night Ooze','ELEMENTAL','Slime'],
     ['Drowned Marauder','Drowned Oar','UNDEAD','Marauder'],['Deepwood Serpent','Darkwood Coil','BEAST','Serpent'],['Reedbound Goblin','Reed Sneak','BEAST','Goblin'],['Silt Golem','Siltbound Stone','CONSTRUCT','Golem'],['Tidal Shaman','Tidecaller','ARCANE','Shaman'],
-    ['Barnacle Crab','Drowned Shell','BEAST','Crab'],['Sunken Elf','Tide Elf','ELF','Elf'],['Blackfin Shark','Darkfin','BEAST','Shark'],['Brine Witch','Brine Hexer','ARCANE','Witch'],['Coral Treant','Reefwood','PLANT','Treant']
+    ['Barnacle Crab','Drowned Shell','BEAST','Crab'],['Sunken Elf','Tide Elf','ELF','Elf'],['Blackfin Shark','Darkfin','BEAST','Shark'],['Brine Witch','Brine Hexer','ARCANE','Witch'],['Coral Treant','Reefwood','PLANT','Treant'],
+    ['Crucible Knight','Molten Sentinel','KNIGHT','Knight'],['Ash Daemon','Cinder Fiend','FIEND','Daemon'],['Molten Ogre','Slag Brute','GIANT','Ogre'],['Forge-Wraith','Slag Shade','SPIRIT','Wraith'],['Cinder Dwarf','Ember Anvil','DWARVEN','Dwarf'],
+    ['Obsidian Beast','Glass Hound','BEAST','Hound'],['Sulfur Imp','Cinder Imp','FIEND','Imp'],['Magma Wyrm','Lava Coil','DRAGON','Wyvern'],['Cinder Witch','Flame Hexer','ARCANE','Witch'],['Slag Golem','Iron Colossus','CONSTRUCT','Golem']
   ];
   const speciesStyle=[
     {body:'#d4c99d',dark:'#817a62',accent:'#ddd3ae'},
@@ -411,7 +424,7 @@
     // Catalog rows are organized by region: bog, ash, frost, void, and tide.
     // Normal enemies rotate deterministically through all 55 kinds; regional compatibility
     // remains available through row alternates and biome-specific kind ranges.
-    const regionalRanges=[[0,14],[15,24],[25,34],[35,44],[45,54]];
+    const regionalRanges=[[0,14],[15,24],[25,34],[35,44],[45,54],[55,64]];
     const range=regionalRanges[map]||regionalRanges[0];
     let kind=range[0]+((Math.floor((w-1)/2)+chapter*3+(Math.floor(w/30)%5)*2)%(range[1]-range[0]+1));
     const catalogKind=ENEMY_CATALOG[kind];
@@ -419,7 +432,7 @@
     let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());
     let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];if(doom)name=`Doom ${name}`;let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let doomHpScale=doom?6*Math.pow(1.012,Math.max(0,w-1000)):1;let doomAttackScale=doom?3*Math.pow(1.006,Math.max(0,w-1000)):1;let max=Math.max(1,Math.round(baseHp*waveScale*doomHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);if(doom&&boss){let doomBossDepth=Math.max(0,w-1000);attackSpeed=Math.max(.18,attackSpeed*(1-Math.min(.42,doomBossDepth*.002))*.62);}
   const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret','super ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768'],'super ultra secret':['#3b0808','#ff2020','#ff7777']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
-  let doomBossAttackScale=doom&&boss?1.65:1;let critRate=doom&&boss?28:0;let critDamage=doom&&boss?225:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate,critDamage,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,attack:Math.round(attackBase*waveScale*doomAttackScale*doomBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+  let doomBossAttackScale=doom&&boss?1.65:1;let critRate=doom&&boss?28:0;let critDamage=doom&&boss?225:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate,critDamage,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,spriteSet:Math.floor((Math.max(1,w)-1)/30),attack:Math.round(attackBase*waveScale*doomAttackScale*doomBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function mitigateEnemyDamage(target,raw,ignore=0,trueDamage=false){
     if(trueDamage)return Math.max(1,Math.round(raw));
     const curseShred=target===enemy&&classHasPassive('Hellspore Frenzy')?Math.min(.60,demonCurseStacks*.03):0;
@@ -586,7 +599,7 @@
     }else{
       const entries=[...palettes.map((p,i)=>[`BIOME ${String(i+1).padStart(2,'0')}`,p.name,`${p.sub} returns every six chapters; each chapter spans 30 waves.`]),['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Every 30th wave','A chapter-ending guardian awaits at the end of every chapter.'],['FIELDCRAFT','An endless march','Chapter numbers keep climbing while biomes and monsters cycle.']];
       const catalog=ENEMY_CATALOG.map(([name,alternate,category,archetype],i)=>{const palette=speciesStyle[i%speciesStyle.length];return `<div class="codex-entry"><i style="background:${palette.body};box-shadow:0 0 0 2px ${palette.dark} inset"></i><div><b>${name}</b><span>${alternate} · ${category} · ${archetype}</span></div><em>${String(i+1).padStart(2,'0')}</em></div>`}).join('');
-      host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead.</p></div><span class="subtle-label">55 ENEMY KINDS · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div><div class="section-heading codex-heading"><div><h3>Enemy catalog</h3><p>Regional kinds, alternate names, categories, and silhouettes.</p></div></div><div class="codex-grid">${catalog}</div>`;
+      host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead. Enemy sprite sets are generated anew every 30 waves.</p></div><span class="subtle-label">65 ENEMY KINDS · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div><div class="section-heading codex-heading"><div><h3>Enemy catalog</h3><p>Regional kinds, alternate names, categories, and pixel silhouettes.</p></div></div><div class="codex-grid">${catalog}</div>`;
     }
   }
   function rarityColor(r){return {common:'#a7b0a2',uncommon:'#8fc58c',rare:'#74b7cf',epic:'#c59ae0',legendary:'#f3cf73',mythic:'#ef9ad7',unique:'#d9e1df','ultra secret':'#c2b889','super ultra secret':'#ff2020'}[String(r).toLowerCase()]||'#a7b0a2'}
@@ -627,11 +640,579 @@
   function box(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
   function outline(c,x,y,w,h,color='#171c16'){c.strokeStyle=color;c.lineWidth=1;c.strokeRect(Math.round(x)+.5,Math.round(y)+.5,Math.round(w)-1,Math.round(h)-1)}
   function dot(c,x,y,color,size=2){box(c,x,y,size,size,color)}
+  // ── Pixel-art enemy sprites ────────────────────────────────────────────────
+  // Every 30-wave chapter generates a fresh sprite set: a new palette tint, eye
+  // colour, headgear, back adornment, weapon, and body proportion seeded from
+  // the chapter index. Inside a set each catalog kind keeps its own silhouette.
+  const SPRITE_W=18, SPRITE_H=22, SPRITE_CELL=3;
+  function spriteRows(rows){
+    const centered=rows.map(row=>{
+      const clean=String(row||'');
+      if(clean.length>=SPRITE_W)return clean.slice(0,SPRITE_W);
+      const pad=SPRITE_W-clean.length, left=Math.floor(pad/2);
+      return '.'.repeat(left)+clean+'.'.repeat(pad-left);
+    });
+    while(centered.length<SPRITE_H)centered.unshift('.'.repeat(SPRITE_W));
+    return centered.slice(-SPRITE_H);
+  }
+  const ENEMY_SPRITE_BASES={
+    devil:spriteRows([
+      '','','','',
+      'KKKKKKKK',
+      'KDBBBBBBDK',
+      'KDBBBBBBBBDK',
+      'KKDBBBBBBBBDKK',
+      'KDBKKBBBBKKBDK',
+      'KDBEEBBBBEEBDK',
+      'KDBBBBBBBBBBDK',
+      'KDBKWWWWKBDK',
+      'KDBBBBBBDK',
+      'KDBBBDK',
+      'KKDBAABBDKK',
+      'KDBBBAABBBBDK',
+      'KDBKBBBBBBKBDK',
+      'KDBKBBBBBBKBDK',
+      'KDDKBBBBBBKDDK',
+      'KKKDBBBBDKKK',
+      'KDBK..KBDK',
+      'KDDK..KDDK'
+    ]),
+    brute:spriteRows([
+      '','','','',
+      'KKKKKKKK',
+      'KDBBBBBBDK',
+      'KDBBBBBBDK',
+      'KDBKKBBKKBDK',
+      'KDBEEBBEEBDK',
+      'KDBWWWWBDK',
+      'KDBBWWWWBBDK',
+      'KKDBBBBBBDKK',
+      'KDBHBBBBBBHBDK',
+      'KDBBBABBBBAABBDK',
+      'KDBBBBBBBBBBBBDK',
+      'KDBKKBBBBBBKKBDK',
+      'KDBKBBBBBBBBKBDK',
+      'KDDKBBBBBBBBKDDK',
+      'KKDBBBBBBBBBDKK',
+      'KDBBK..KBBDK',
+      'KDBBK..KBBDK',
+      'KDDDK..KDDDK'
+    ]),
+    beast:spriteRows([
+      '','',
+      'KK........KK',
+      'KDBK......KBDK',
+      'KDBBKKKKKKBBDK',
+      'KDBBBBBBBBBBBBDK',
+      'KDBBBBBBBBBBBBDK',
+      'KDBKKBBBBBBKKBDK',
+      'KDBEEBBBBBBEEBDK',
+      'KDBBBBBBKKBBBBDK',
+      'KDBBBWWWWWWBBBDK',
+      'KDBBBKWWWWKBBBDK',
+      'KDBBKKKKKKBBDK',
+      'KDBBBBBBBBDK',
+      'KKDBHBBHBDKK',
+      'KDBBBABBAABBDK',
+      'KDBKBBBBBBKBDK',
+      'KDBKBBBBBBKBDK',
+      'KDDKBBBBBBKDDK',
+      'KKKDBBBBDKKK',
+      'KDBK..KBDK',
+      'KDDK..KDDK'
+    ]),
+    skeleton:spriteRows([
+      '','','','',
+      'KKKKKKKK',
+      'KDBWWWWBDK',
+      'KDBWWWWWWBDK',
+      'KDBKKWWKKBDK',
+      'KDBEEWWEEBDK',
+      'KDBWWKKWWBDK',
+      'KDBWWWWBDK',
+      'KDBWBDK',
+      'KKDBWWWWWWBDKK',
+      'KDBWWWWWWWWWWBDK',
+      'KDBWDWDWDWDWBBDK',
+      'KDBWWWWWWWWWWBDK',
+      'KDDKWWWWWWWWKDDK',
+      'KKDBWWWWWWBDKK',
+      'KDBWWWWBDK',
+      'KDBWKKWBDK',
+      'KDBK..KBDK',
+      'KDDK..KDDK'
+    ]),
+    knight:spriteRows([
+      '','','','',
+      'KKKKKKKK',
+      'KDBmmmmBDK',
+      'KDBmmmmmmBDK',
+      'KDBmKKKKmBDK',
+      'KDBmEEEEmBDK',
+      'KDBmmmmmmBDK',
+      'KDBmmKKmmBDK',
+      'KDBmmmmBDK',
+      'KKKDBBBBBBDKKK',
+      'KDBmHBBBBBBHmBDK',
+      'KDBmBBBAABBBmBDK',
+      'KDBmBBAAAAABmBDK',
+      'KDDmBBBBBBBBmDDK',
+      'KDBBBBBBBBBBBBDK',
+      'KDBKBBBBBBBBKBDK',
+      'KKDBBK..KBBDKK',
+      'KDBBK..KBBDK',
+      'KDDDK..KDDDK'
+    ]),
+    mage:spriteRows([
+      '','',
+      'KKKKKK',
+      'KDBBBBDK',
+      'KDBBBBBBDK',
+      'KDBBBBBBBBDK',
+      'KDBKKBBKKBDK',
+      'KDBEEBBEEBDK',
+      'KDBBBBBBBBDK',
+      'KDBBBBBBDK',
+      'KDBBBDK',
+      'KKDBBDKK',
+      'KDBBAAABBBDK',
+      'KDBBAAAAABBBBDK',
+      'KDBBBAAABBBBBDK',
+      'KDBBBBBBBBBBBBDK',
+      'KDBBBABBBABBBBDK',
+      'KDDKBBBBBBBBKDDK',
+      'KDBBBBBBBBBBBBDK',
+      'KKDBBBBBBBBBDKK',
+      'KDBBBBBBBBBBBDK',
+      'KKKKKKKKKKKKKKKK'
+    ]),
+    imp:spriteRows([
+      '','','','',
+      'KK..........KK',
+      'KDBK......KBDK',
+      'KDBBKKKKKKBBDK',
+      'KDBBBBBBBBBBDK',
+      'KDBKKBBBBKKBDK',
+      'KDBEEBBBBEEBDK',
+      'KDBBBBBBBBBBDK',
+      'KDBWWWWWWWWBDK',
+      'KDBKWWKKWWKBDK',
+      'KDBBBDK',
+      'KKDBBBBBBDKK',
+      'KDBBAABBBBDK',
+      'KDBKBBBBBBKBDK',
+      'KDBKBBBBBBKBDK',
+      'KDDKBBBBBBKDDK',
+      'KKDBBBBBBDKK',
+      'KDBK..KBDK',
+      'KDDK..KDDK'
+    ]),
+    wraith:spriteRows([
+      '','',
+      'KKKKKKKK',
+      'KDBBBBBBDK',
+      'KDBBBBBBBBDK',
+      'KDBKKBBKKBDK',
+      'KDBEEBBEEBDK',
+      'KDBBBBBBBBDK',
+      'KDBBBBBBDK',
+      'KKDBBBDKK',
+      'KDBBAAABBDK',
+      'KDBAAAAABBDK',
+      'KDBBAAABBBBDK',
+      'KDBBBBBBBBBBDK',
+      'KDBBBABBBABBDK',
+      'KDBBBBBBBBBBDK',
+      'KKDBBBBBBBBBDKK',
+      'KDBBBBBBBBBBBBDK',
+      'KKDBBBBBBBBBBBDKK',
+      'KDBBBK..KBBBBDK',
+      'KDBBK....KBBBDK',
+      'KKK.......KKK'
+    ]),
+    winged:spriteRows([
+      '','','','','',
+      'KK......KK',
+      'KDBK....KBDK',
+      'KDBBKKKKBBDK',
+      'KDBBBBBBBBDK',
+      'KDBKKBBKKBDK',
+      'KDBEEBBEEBDK',
+      'KDBBWWWWBBDK',
+      'KDBBBDK',
+      'KKDBBBBBBDKK',
+      'KDBBAABBBBDK',
+      'KDBKBBBBBBKBDK',
+      'KDBKBBBBBBKBDK',
+      'KDDKBBBBBBKDDK',
+      'KKDBBBBBBDKK',
+      'KDBBK..KBBDK',
+      'KDBBKKKKBBDK',
+      'KKKK....KKKK'
+    ]),
+    crawler:spriteRows([
+      '','','','','','','','',
+      'K..KK......KK..K',
+      'KDK.KK....KK.KDK',
+      'KDBK.KKKKKK.KBDK',
+      'KDBBKKBBBBKKBBBDK',
+      'KDBEEBBBBBBEEBDK',
+      'KDBBBBBBBBBBBBDK',
+      'KKDBBBBBBBBBBBKK',
+      'KDBKBBBBBBBBKBDK',
+      'KDBKBBBBBBBBKBDK',
+      'KDDKBBBBBBBBKDDK',
+      'KKDBBBBBBBBBBDKK',
+      'KDBK..KKKK..KBDK',
+      'KDDK........KDDK',
+      'KKK..........KKK'
+    ]),
+    slime:spriteRows([
+      '','','','','','','',
+      'KKKKKKKKKKKK',
+      'KDBBBBBBBBBBDK',
+      'KDBHHBBBBHHBDK',
+      'KDBHHBBBBBBBBBDK',
+      'KDBEEBBBBBBEEBDK',
+      'KDBBBBBKKBBBBBDK',
+      'KDBBBKKKKKKBBBDK',
+      'KDBBBBBBBBBBBBDK',
+      'KDBBBBAABBBBBBDK',
+      'KDBBAAAAABBBBBBDK',
+      'KDBBBAAABBBBBBBDK',
+      'KDDKBBBBBBBBBBKDDK',
+      'KKDBBBBBBBBBBBBDKK',
+      'KDBBBBBBBBBBBBBBDK',
+      'KKKKKKKKKKKKKKKKKK'
+    ]),
+    zombie:spriteRows([
+      '','','','',
+      'KKKKKKKK',
+      'KDBBBBBBDK',
+      'KDBBBBBBBBDK',
+      'KDBKKBBKKBDK',
+      'KDBEEBBEEBDK',
+      'KDBBBBBBBBDK',
+      'KDBWWKKWWBDK',
+      'KDBBBBBBDK',
+      'KDBBBDK',
+      'KKDBBBBBBDKK',
+      'KDBBAABBBBDK',
+      'KDBKBBBBBBKBDK',
+      'KDBKBBBBBBKBDK',
+      'KDDKBBBBBBKDDK',
+      'KKDBBBBBBDKK',
+      'KDBBK..KBBDK',
+      'KDBBK..KBBDK',
+      'KDDDK..KDDDK'
+    ])
+  };
+  const ENEMY_SPRITE_META={
+    devil:{top:4}, brute:{top:4}, beast:{top:2}, skeleton:{top:4}, knight:{top:4}, mage:{top:2},
+    imp:{top:5}, wraith:{top:2}, winged:{top:5}, crawler:{top:8}, slime:{top:7}, zombie:{top:4}
+  };
+  function enemyArchetypeFor(catalogInfo){
+    const a=String(catalogInfo?.[3]||'').toLowerCase();
+    if(a.includes('daemon')||a.includes('devil')||a.includes('demon'))return 'devil';
+    if(a.includes('imp')||a.includes('goblin'))return 'imp';
+    if(a.includes('skeleton')||a.includes('revenant'))return 'skeleton';
+    if(a.includes('zombie')||a.includes('ghoul')||a.includes('marauder'))return 'zombie';
+    if(a.includes('wraith')||a.includes('shade')||a.includes('spirit')||a.includes('wisp'))return 'wraith';
+    if(a.includes('bat')||a.includes('moth')||a.includes('wyvern')||a.includes('dragon'))return 'winged';
+    if(a.includes('spider')||a.includes('beetle')||a.includes('crab'))return 'crawler';
+    if(a.includes('slime')||a.includes('ooze')||a.includes('serpent')||a.includes('shark'))return 'slime';
+    if(a.includes('wolf')||a.includes('hound')||a.includes('cat')||a.includes('lynx')||a.includes('slasher'))return 'beast';
+    if(a.includes('treant')||a.includes('golem')||a.includes('horror')||a.includes('yeti')||a.includes('troll')||a.includes('ogre')||a.includes('brute')||a.includes('orc'))return 'brute';
+    if(a.includes('knight')||a.includes('dwarf')||a.includes('elf'))return 'knight';
+    if(a.includes('witch')||a.includes('mage')||a.includes('shaman')||a.includes('dryad')||a.includes('stalker'))return 'mage';
+    return 'devil';
+  }
+  const ENEMY_SET_HEADGEAR=['horns','crown','antlers','helmCrest','crescent','spikes','halo','hornCrown'];
+  const ENEMY_SET_BACKS=['cape','wings','spines','wisps','fins','flames','none'];
+  const ENEMY_SET_WEAPONS=['trident','club','staff','blade','axe','scythe','claws','none'];
+  const ENEMY_BIOME_SETS=[
+    {head:'antlers',back:'cape',weapon:'blade',eye:'#f3d66d',tint:'#7bb36a',tintAmt:.20},
+    {head:'crown',back:'flames',weapon:'axe',eye:'#ffb347',tint:'#d2693f',tintAmt:.24},
+    {head:'helmCrest',back:'fins',weapon:'scythe',eye:'#bfe9ff',tint:'#86b8d6',tintAmt:.22},
+    {head:'crescent',back:'wisps',weapon:'staff',eye:'#e3a4ff',tint:'#9a6bc4',tintAmt:.24},
+    {head:'spikes',back:'fins',weapon:'trident',eye:'#c9ffe2',tint:'#5fa89c',tintAmt:.22},
+    {head:'hornCrown',back:'spines',weapon:'trident',eye:'#ff8a5c',tint:'#b8432f',tintAmt:.26}
+  ];
+  function enemySetRng(seed){let t=(seed+0x6D2B79F5)>>>0;return function(){t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+  const enemySpriteSetCache=new Map();
+  function enemySpriteSet(chapter){
+    const key=Math.max(0,Math.floor(Number(chapter)||0));
+    if(enemySpriteSetCache.has(key))return enemySpriteSetCache.get(key);
+    const map=key%6, cycle=Math.floor(key/6), base=ENEMY_BIOME_SETS[map];
+    const rand=enemySetRng(key*131+map*17+9);
+    const pick=list=>list[Math.floor(rand()*list.length)];
+    const head=cycle===0?base.head:pick(ENEMY_SET_HEADGEAR);
+    const back=cycle===0?base.back:pick(ENEMY_SET_BACKS);
+    const weapon=cycle===0?base.weapon:pick(ENEMY_SET_WEAPONS);
+    const tint=cycle===0?base.tint:mixHex(pick(['#c94b36','#4f86c6','#8d5cc9','#5fa06b','#c99a3f','#3fa69c','#b0538c','#7c8fa8']),base.tint,rand());
+    const tintAmt=cycle===0?base.tintAmt:.22+rand()*.14;
+    const eye=cycle===0?base.eye:pick(['#ffcf4a','#ff5a3c','#7fe7ff','#b6ff7a','#ff8ce0','#fff2a8']);
+    const bulkX=cycle===0?1:0.95+rand()*.12, bulkY=cycle===0?1:0.97+rand()*.08;
+    const mark=Math.floor(rand()*4), shoulder=cycle===0?(map%2?'spikes':'plates'):pick(['plates','spikes','runes','none']);
+    const set={index:key,generation:key,map,cycle,head,back,weapon,tint,tintAmt,eye,bulkX,bulkY,mark,shoulder,seed:Math.floor(rand()*99999)};
+    if(enemySpriteSetCache.size>240)enemySpriteSetCache.clear();
+    enemySpriteSetCache.set(key,set);
+    return set;
+  }
+  function enemyPalette(sty,set,enemy){
+    const body=enemy.doom?'#9c3038':mixHex(sty.body,set.tint,set.tintAmt);
+    const shade=enemy.doom?'#3a1018':mixHex(sty.dark,set.tint,set.tintAmt*.55);
+    const accent=enemy.doom?'#ff593d':mixHex(sty.accent,set.tint,set.tintAmt*.45);
+    return {
+      outline:'#100c0d', deep:mixHex(shade,'#070607',.45), shade,
+      base:body, highlight:mixHex(body,'#fff4d8',.34),
+      accent, accentBright:mixHex(accent,'#fff8e0',.42),
+      trim:mixHex(accent,'#1a1114',.28), eye:set.eye, glow:mixHex(set.eye,'#ffffff',.35),
+      bone:'#f4ecd4', mouth:'#4b151a',
+      metalDark:enemy.doom?'#3c0d16':'#272130', metalMid:enemy.doom?'#701f29':'#4d475c',
+      steel:'#b9c4c8', steelLight:'#eef5f2', wood:'#5b3b28', gold:'#e2b45c', goldLight:'#ffe6a0'
+    };
+  }
+  function paintEnemyBack(pb,pal,set,meta,archetype){
+    const cx=9, pair=(off,y,w,h,col)=>{pb(cx-off-w,y,w,h,col);pb(cx+off,y,w,h,col)};
+    let kind=archetype==='winged'?'wings':set.back;
+    if(kind==='cape'){
+      pb(cx-6,11,12,11,pal.trim);pb(cx-7,13,14,7,pal.shade);pb(cx-6,19,12,3,pal.trim);
+      pb(cx-5,21,10,1,pal.deep);if(set.mark%2===0)pb(cx-4,14,8,1,pal.accent);
+    }else if(kind==='wings'){
+      pair(4,10,2,5,pal.shade);pair(6,8,3,3,pal.accent);pair(8,9,2,6,pal.trim);
+      pair(6,12,3,4,pal.shade);pair(5,9,2,6,pal.accent);pair(7,15,2,2,pal.accentBright);
+      pb(cx-1,9,2,8,pal.shade);
+    }else if(kind==='spines'){
+      for(let i=0;i<4;i++){const off=3+i*2,y=10-i;pair(off,y,2,3+i,pal.trim);pair(off+1,y-1,1,2,pal.accentBright)}
+    }else if(kind==='wisps'){
+      pair(6,9,2,2,pal.accentBright);pair(7,12,1,2,pal.accent);pair(5,15,2,1,pal.eye);
+      pair(6,7,1,2,pal.eye);pair(8,14,1,1,pal.glow);
+    }else if(kind==='fins'){
+      for(let i=0;i<3;i++){pair(5+i*2,9+i*2,2,3,pal.accent);pair(5+i*2,8+i*2,1,1,pal.accentBright)}
+    }else if(kind==='flames'){
+      pair(5,8,2,5,pal.accent);pair(6,6,1,4,pal.eye);pair(4,11,2,4,pal.accentBright);
+      pair(5,5,1,2,pal.glow);if(set.mark%2)pair(3,13,2,3,pal.trim);
+    }
+    if(archetype==='devil'||archetype==='beast'||archetype==='winged'){
+      pb(cx+5,17,2,3,pal.shade);pb(cx+7,16,2,2,pal.base);pb(cx+9,14,1,3,pal.accent);
+      pb(cx+10,12,2,2,pal.accentBright);
+    }
+  }
+  function paintEnemyHeadgear(pb,pal,set,meta,archetype,variant,elite,boss){
+    const cx=9, t=meta.top, h=set.head;
+    const onlyCap=archetype==='crawler'||archetype==='slime';
+    if(!onlyCap){
+      if(h==='horns'||h==='hornCrown'||h==='antlers'){
+        const height=(h==='antlers'?3:2)+(variant%2?1:0);
+        for(const dir of [-1,1]){
+          for(let i=0;i<=height;i++){
+            const x=cx+dir*(4+i)-1, y=t-i;
+            pb(x,y,2,1,i>=height?pal.goldLight:i===0?pal.gold:pal.accentBright);
+          }
+          if(h==='antlers'){pb(cx+dir*3-1,t-2,1,2,pal.gold);pb(cx+dir*(5+height)-1,t-height-2,2,1,pal.goldLight)}
+          else pb(cx+dir*(5+height)-1,t-height-1,1,1,pal.goldLight);
+        }
+      }
+      if(h==='crown'||h==='hornCrown'){
+        pb(cx-5,t-1,10,2,pal.gold);
+        pb(cx-5,t-2,2,1,pal.goldLight);pb(cx-1,t-3,2,2,pal.goldLight);pb(cx+3,t-2,2,1,pal.goldLight);
+        pb(cx-2,t-1,1,1,pal.eye);pb(cx+1,t-1,1,1,pal.eye);
+      }
+      if(h==='helmCrest'){
+        pb(cx-5,t-1,10,2,pal.metalMid);pb(cx-4,t-2,8,1,pal.steel);
+        pb(cx-1,t-4,2,3,pal.accent);pb(cx-1,t-5,2,1,pal.accentBright);
+      }
+      if(h==='crescent'){
+        pb(cx-4,t-2,8,1,pal.accentBright);pb(cx-5,t-1,2,2,pal.accentBright);pb(cx+3,t-1,2,2,pal.accentBright);
+        pb(cx-3,t-1,6,1,pal.eye);
+      }
+      if(h==='spikes'){
+        for(let i=-2;i<=2;i++)pb(cx+i*2-1,t-(Math.abs(i)%2?2:1),2,Math.abs(i)%2?2:1,i===0?pal.goldLight:pal.accent);
+        pb(cx-5,t-1,10,1,pal.metalMid);
+      }
+      if(h==='halo'){
+        pb(cx-3,t-3,6,1,pal.eye);pb(cx-4,t-2,1,1,pal.eye);pb(cx+3,t-2,1,1,pal.eye);
+      }
+    }else{
+      // Crawlers and oozes get a set crest instead of a humanoid crown.
+      pb(cx-3,t-1,6,1,pal.accent);pb(cx-1,t-2,2,1,pal.accentBright);
+    }
+    if(elite||boss){
+      const crownW=boss?12:8, ct=t-(boss?3:2);
+      pb(cx-crownW/2,ct,crownW,2,pal.gold);
+      for(let i=0;i<3;i++)pb(cx-crownW/2+1+i*(crownW-3)/2,ct-2,2,2,pal.goldLight);
+      pb(cx-1,ct,2,2,boss?pal.eye:pal.accentBright);
+    }
+  }
+  function paintEnemyArmor(pb,pal,set,meta,archetype,variant){
+    if(archetype==='crawler'||archetype==='slime'||archetype==='winged')return;
+    const cx=9, sy=meta.top+9;
+    if(set.shoulder==='plates'){
+      pb(cx-8,sy,3,3,pal.metalMid);pb(cx+5,sy,3,3,pal.metalMid);
+      pb(cx-8,sy,3,1,pal.trim);pb(cx+5,sy,3,1,pal.trim);
+    }else if(set.shoulder==='spikes'){
+      pb(cx-8,sy+1,3,2,pal.trim);pb(cx+5,sy+1,3,2,pal.trim);
+      pb(cx-9,sy-1,1,2,pal.accentBright);pb(cx+8,sy-1,1,2,pal.accentBright);
+    }else if(set.shoulder==='runes'){
+      pb(cx-6,sy+1,2,2,pal.accent);pb(cx+4,sy+1,2,2,pal.accent);
+    }
+    const mark=(set.mark+variant)%4;
+    if(mark===0){pb(cx-1,meta.top+4,2,2,pal.goldLight)}
+    else if(mark===1){pb(cx-3,meta.top+8,6,1,pal.accent)}
+    else if(mark===2){pb(cx-1,meta.top+8,2,3,pal.accentBright)}
+    else{pb(cx-4,meta.top+7,2,1,pal.eye);pb(cx+2,meta.top+7,2,1,pal.eye)}
+  }
+  function paintEnemyWeapon(c,ox,oy,cell,pal,set,meta,strike){
+    const kind=set.weapon; if(!kind||kind==='none')return;
+    const wx=ox+1*cell, wy=oy+Math.min(15,meta.top+10)*cell;
+    const swing=strike>0?Math.sin(strike*Math.PI):0;
+    c.save();c.translate(wx,wy);c.rotate(.18-swing*1.55);
+    const wb=(x,y,w,h,col)=>box(c,x*cell,y*cell,w*cell,h*cell,col);
+    if(kind==='trident'){
+      wb(-1,-13,2,21,pal.wood);wb(-1,-15,2,2,pal.gold);
+      wb(-4,-15,1,7,pal.steel);wb(-4,-17,1,2,pal.steelLight);
+      wb(3,-15,1,7,pal.steel);wb(3,-17,1,2,pal.steelLight);
+      wb(-1,-17,2,9,pal.steel);wb(-2,-19,4,3,pal.steelLight);
+      wb(-3,-10,7,1,pal.gold);
+    }else if(kind==='club'){
+      wb(-1,-9,2,17,pal.wood);
+      wb(-3,-15,6,7,pal.shade);wb(-4,-13,8,4,pal.accent);
+      wb(-4,-16,2,2,pal.steelLight);wb(2,-16,2,2,pal.steelLight);wb(-5,-12,1,2,pal.steelLight);wb(4,-12,1,2,pal.steelLight);
+    }else if(kind==='staff'){
+      wb(-1,-12,2,21,pal.wood);wb(-1,-15,2,3,pal.gold);
+      wb(-3,-18,6,4,pal.accent);wb(-2,-17,4,3,pal.eye);wb(-4,-16,1,2,pal.accentBright);wb(3,-16,1,2,pal.accentBright);
+    }else if(kind==='blade'){
+      wb(-1,-1,2,6,pal.wood);wb(-4,-1,8,1,pal.gold);
+      wb(-1,-14,2,13,pal.steel);wb(0,-14,1,11,pal.steelLight);wb(-1,-16,2,2,pal.steelLight);
+    }else if(kind==='axe'){
+      wb(-1,-10,2,18,pal.wood);
+      wb(-5,-12,5,7,pal.steel);wb(-6,-11,2,5,pal.steelLight);wb(1,-12,2,7,pal.accent);wb(-1,-13,2,9,pal.steelLight);
+    }else if(kind==='scythe'){
+      wb(-1,-10,2,19,pal.wood);
+      wb(-4,-14,5,2,pal.steel);wb(-6,-13,2,3,pal.steelLight);wb(-7,-10,2,4,pal.steel);wb(-8,-7,1,4,pal.steelLight);
+    }else if(kind==='claws'){
+      wb(-3,-2,1,6,pal.steel);wb(0,-3,1,7,pal.steel);wb(3,-2,1,6,pal.steel);
+      wb(-3,-4,1,2,pal.steelLight);wb(0,-5,1,2,pal.steelLight);wb(3,-4,1,2,pal.steelLight);
+    }
+    c.restore();
+  }
+  function drawEnemyPixelSprite(c,kind,gear,enemyRef,swing){
+    const enemyData=enemyRef||enemy;
+    const catalogInfo=enemyData.catalogKind||ENEMY_CATALOG[kind]||ENEMY_CATALOG[0];
+    const archetype=enemyArchetypeFor(catalogInfo);
+    const grid=ENEMY_SPRITE_BASES[archetype]||ENEMY_SPRITE_BASES.devil;
+    const meta=ENEMY_SPRITE_META[archetype]||ENEMY_SPRITE_META.devil;
+    const chapter=enemyData.spriteSet??Math.floor((Math.max(1,state.wave)-1)/30);
+    const set=enemySpriteSet(chapter);
+    let sty=speciesStyle[kind%speciesStyle.length]||speciesStyle[0];
+    if(enemyData.doom)sty={body:'#9c3038',dark:'#3a1018',accent:'#ff593d'};
+    const pal=enemyPalette(sty,set,enemyData);
+    const proto=enemyData.doom?{...set,eye:'#ffd04a',back:set.cycle>0?set.back:'flames',head:set.head==='halo'?'hornCrown':set.head}:set;
+    const strike=swing>0?1-swing:0;
+    const cx=9, cell=SPRITE_CELL, ox=-cx*cell, oy=-SPRITE_H*cell;
+    const pb=(gx,gy,gw,gh,col)=>box(c,ox+gx*cell,oy+gy*cell,gw*cell,gh*cell,col);
+    const variant=enemyData.variant||((state.wave-1)%100)+1;
+    const elite=enemyData.elite||enemyData.boss;
+    c.save();
+    c.scale(set.bulkX,set.bulkY);
+    c.rotate(-.035*Math.sin(strike*Math.PI));
+    // Generated set features behind the body.
+    paintEnemyBack(pb,pal,proto,meta,archetype);
+    // Base pixel grid.
+    for(let r=0;r<SPRITE_H;r++){
+      const row=grid[r];
+      for(let q=0;q<SPRITE_W;q++){
+        const ch=row[q]; if(ch==='.')continue;
+        let col=pal.base;
+        if(ch==='K')col=pal.outline; else if(ch==='D')col=pal.deep; else if(ch==='B')col=pal.base;
+        else if(ch==='H')col=pal.highlight; else if(ch==='A')col=pal.accentBright;
+        else if(ch==='E')col=pal.eye; else if(ch==='W')col=pal.bone;
+        else if(ch==='m')col=pal.metalMid; else if(ch==='S')col=pal.shade;
+        else if(ch==='a')col=pal.accent; else if(ch==='R')col=pal.mouth;
+        else if(ch==='C')col=pal.steelLight; else if(ch==='M')col=pal.steel;
+        else if(ch==='G')col=pal.gold;
+        box(c,ox+q*cell,oy+r*cell,cell,cell,col);
+      }
+    }
+    // A tiny bright spark in each glowing eye.
+    if(archetype==='devil'||archetype==='brute'||archetype==='skeleton'||archetype==='knight'||archetype==='mage'||archetype==='imp'||archetype==='wraith'||archetype==='zombie'){
+      const eyeRow=archetype==='brute'?8:archetype==='knight'?8:archetype==='zombie'?8:9;
+      const leftEye=(archetype==='knight'||archetype==='brute'||archetype==='skeleton'||archetype==='zombie')?6:5;
+      const rightEye=archetype==='knight'?11:(archetype==='brute'||archetype==='skeleton'||archetype==='zombie'?10:11);
+      box(c,ox+leftEye*cell,oy+eyeRow*cell,cell,1,pal.glow);
+      box(c,ox+rightEye*cell,oy+eyeRow*cell,cell,1,pal.glow);
+    }
+    paintEnemyArmor(pb,pal,proto,meta,archetype,variant);
+    paintEnemyHeadgear(pb,pal,proto,meta,archetype,variant,enemyData.elite,enemyData.boss);
+    paintEnemyWeapon(c,ox,oy,cell,pal,proto,meta,strike);
+    c.restore();
+  }
+  function paintDemonicHeroForm(c,t,swing,walking){
+    const ink='#080607', shade='#120b0d', dim='#a8231c', red='#ff3b24', hot='#ff7a52', ember='#ffd0a8';
+    const bob=Math.sin(t*4.6)*1.2, tailSway=Math.sin(t*5.4)*6;
+    box(c,-20,1,39,4,'#10180f99');
+    // Full-black silhouette with a smouldering crimson aura.
+    c.save();c.globalAlpha=.16+.05*Math.sin(t*5);c.fillStyle=red;
+    c.beginPath();c.ellipse(0,-42+bob,29,40,0,0,Math.PI*2);c.fill();c.restore();
+    // Sweeping demon tail with a glowing spade tip.
+    box(c,-10,-23+bob,9,7,ink);box(c,-18,-22+bob,9,7,ink);box(c,-25,-25+bob,8,7,ink);
+    box(c,-31,-31+bob,7,8,ink);box(c,-34+tailSway*.25,-38+bob,7,8,ink);
+    box(c,-38+tailSway*.45,-46+bob,6,9,ink);box(c,-42+tailSway*.6,-53+bob,5,8,ink);
+    box(c,-46+tailSway*.65,-58+bob,4,7,ink);box(c,-49+tailSway*.65,-56+bob,7,4,ink);
+    box(c,-51+tailSway*.65,-53+bob,3,4,red);box(c,-44+tailSway*.6,-48+bob,2,6,dim);
+    box(c,-35+tailSway*.25,-34+bob,2,5,red);
+    c.save();c.translate(0,bob*.35);
+    // Digitigrade legs with clawed, ember-tipped feet.
+    box(c,-13+walking,-24,11,14,ink);box(c,-14+walking,-12,12,10,shade);box(c,-16+walking,-5,15,5,ink);
+    box(c,-19+walking,-4,4,2,ink);box(c,-20+walking,-2,4,2,dim);
+    box(c,3-walking,-24,11,14,ink);box(c,3-walking,-12,12,10,shade);box(c,2-walking,-5,15,5,ink);
+    box(c,16-walking,-4,4,2,ink);box(c,16-walking,-2,4,2,dim);
+    box(c,-11+walking,-18,3,2,dim);box(c,7-walking,-15,3,2,dim);
+    // Armoured black torso split by glowing crimson seams.
+    box(c,-14,-47,28,27,ink);box(c,-11,-50,22,6,shade);box(c,-10,-41,20,15,shade);box(c,-13,-34,26,4,ink);
+    box(c,-2,-38,4,9,red);box(c,-1,-37,2,7,ember);
+    box(c,-8,-34,4,2,dim);box(c,4,-40,4,2,dim);
+    box(c,-16,-43,4,3,red);box(c,12,-42,4,3,red);
+    box(c,-15,-39,3,2,dim);box(c,13,-37,3,2,dim);
+    // Off-hand arm and small talons.
+    box(c,-21,-44,7,16,ink);box(c,-24,-33,7,7,shade);
+    box(c,-28,-32,4,3,ink);box(c,-29,-29,4,2,dim);
+    box(c,-26,-27,4,3,ink);box(c,-27,-24,3,2,red);
+    // Shadowed head, huge curved horns and burning red eyes.
+    box(c,-10,-64,20,16,ink);box(c,-8,-67,16,4,shade);box(c,-12,-59,4,8,ink);box(c,8,-59,4,8,ink);
+    box(c,-13,-66,6,6,ink);box(c,-17,-71,5,7,ink);box(c,-21,-78,5,8,ink);box(c,-22,-86,4,9,shade);
+    box(c,-23,-83,2,4,red);box(c,-20,-75,2,6,dim);
+    box(c,7,-66,6,6,ink);box(c,12,-71,5,7,ink);box(c,16,-78,5,8,ink);box(c,18,-86,4,9,shade);
+    box(c,21,-83,2,4,red);box(c,18,-75,2,6,dim);
+    c.save();c.globalAlpha=.35;box(c,-10,-60,9,8,red);box(c,2,-60,9,8,red);c.restore();
+    box(c,-8,-58,5,3,red);box(c,4,-58,5,3,red);
+    box(c,-7,-57,2,2,ember);box(c,5,-57,2,2,ember);
+    box(c,-5,-53,10,2,dim);box(c,-4,-52,8,1,red);box(c,-3,-51,2,2,ember);box(c,1,-51,2,2,ember);
+    box(c,-11,-49,4,2,red);box(c,7,-49,4,2,red);
+    c.restore();
+    // Massive front claw that swings during the hero's attack animation.
+    const clawRot=swing>0?(-.95+Math.sin((1-swing)*Math.PI)*1.75):(-.12+Math.sin(t*2.2)*.05);
+    c.save();c.translate(13,-48+bob);c.rotate(clawRot);
+    box(c,-2,-3,11,17,ink);box(c,1,8,14,14,shade);
+    box(c,3,18,20,12,ink);box(c,5,20,16,8,shade);
+    box(c,5,22,4,2,dim);box(c,11,21,4,2,dim);box(c,17,22,4,2,dim);
+    box(c,2,27,6,12,ink);box(c,9,29,6,13,ink);box(c,16,28,6,12,ink);box(c,22,24,5,12,ink);
+    box(c,2,37,6,3,red);box(c,9,40,6,3,red);box(c,16,38,6,3,red);box(c,22,34,5,3,red);
+    box(c,3,40,4,2,hot);box(c,10,43,4,2,hot);box(c,17,41,4,2,hot);box(c,23,37,3,2,hot);
+    c.restore();
+  }
   function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0,doubleShot=false){
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
     const walking=Math.sin(t*7)*1.5;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
     if(kind==='hero'){
       const secretClass=SECRET_CLASS_IDS.includes(state.class)?state.class:null;
+      if(secretClass==='demonicmushroom'&&demonHellForm){
+        // Awakened Crimson Hunger: pure demonic silhouette — no weapon or gear cosmetics.
+        paintDemonicHeroForm(c,t,swing,walking);
+        c.restore();
+        return;
+      }
       const weaponRoot=classes[state.class]?.root||state.class;
       const skinCostumes={classic:{cap:'#be674e',shade:'#75413a',body:'#d6c49a',bodyShade:'#7b765c',boot:'#554437',glove:'#ae8351',trim:'#d4bd79'},ember:{cap:'#c45f45',shade:'#71392f',body:'#6f4a45',bodyShade:'#403130',boot:'#3a2927',glove:'#b55c43',trim:'#e8a06c'},moss:{cap:'#66884c',shade:'#3e5a35',body:'#75864f',bodyShade:'#46533a',boot:'#3d4a32',glove:'#73834b',trim:'#b5c76b'},frost:{cap:'#6e91a5',shade:'#405e70',body:'#9ebec4',bodyShade:'#58717a',boot:'#455761',glove:'#91abb2',trim:'#d2edf0'},void:{cap:'#685179',shade:'#3e3151',body:'#51475d',bodyShade:'#302d39',boot:'#292832',glove:'#755d77',trim:'#c6a0d4'},royal:{cap:'#b79543',shade:'#67552f',body:'#7b7048',bodyShade:'#494633',boot:'#554437',glove:'#9d8141',trim:'#f0d789'}};
       const secretCostumes={godmushroom:{cap:'#fff0c4',shade:'#d7a94e',body:'#f2e7c5',bodyShade:'#b9a36b',boot:'#8a6d3e',glove:'#f7e8b0',trim:'#ffd66e'},demonicmushroom:{cap:'#8f2f2f',shade:'#421c22',body:'#5d2428',bodyShade:'#34151b',boot:'#231417',glove:'#b74438',trim:'#ff8c5a'},voidmushroom:{cap:'#2d2348',shade:'#171426',body:'#3f3459',bodyShade:'#241d35',boot:'#17131f',glove:'#6f5897',trim:'#b897ff'},cosmicmushroom:{cap:'#2f4f8f',shade:'#1e2a58',body:'#4d5fa0',bodyShade:'#2b3266',boot:'#1e2545',glove:'#7d8fe0',trim:'#9fe4ff'}};
@@ -827,93 +1408,9 @@
         }
       }
     } else {
-      let sty=speciesStyle[kind]||speciesStyle[0], elite=enemy.elite||enemy.boss;
-      if(enemy.doom)sty={body:'#862d32',dark:'#260d18',accent:'#ff593d'};
-      const enemyGear=gear||enemy.gear||{};
-      const enemyStrike=swing>0?1-swing:0;
-      const strikeSide=kind===2||kind===3?-1:1;
-      const strikeReach=enemyStrike>0?Math.sin(enemyStrike*Math.PI)*18:0;
-      const variant=enemy.variant||((state.wave-1)%100)+1;
-      const cycle=Math.floor((state.wave-1)/100);
-      const powerTier=Math.min(4,Math.floor((state.wave-1)/100));
-      const aura=enemy.doom?'#ff382f':elite?'#cfaa70':cycle>=2?'#b77b83':'#6f7d64';
-      const mark=(variant*13+kind*7)%5;
-      const armor=enemy.doom?'#45131c':enemyGear.Chest?.armor||((elite||cycle>=1) ? '#657066' : sty.dark);
-      const trim=enemy.doom?'#ff593d':enemyGear.Chest?.trim||(variant%10===0?'#f1d68c':variant%3===0?'#b6d1a0':sty.accent);
-      // Every wave has a deterministic variant identity, while high cycles add an escalating form.
+      // Ground shadow beneath the pixel sprite.
       box(c,-19,1,38,4,'#10180f99');
-      // Catalog silhouette families: kind determinism plus archetype-specific proportions.
-      const catalogInfo=enemy.catalogKind||ENEMY_CATALOG[kind]||ENEMY_CATALOG[0];
-      const visualKind=catalogInfo[0]+' '+catalogInfo[3];
-      const arche=String(catalogInfo[3]).toLowerCase();
-      const family=(kind%10);
-      if(arche.includes('skeleton')||arche.includes('revenant')||arche.includes('husk')){ // exposed bones
-        box(c,-10,-39,20,8,sty.dark);box(c,-8,-38,5,7,sty.body);box(c,3,-38,5,7,sty.body);box(c,-7,-31,14,9,sty.body);box(c,-12,-26,7,12,sty.dark);box(c,5,-26,7,12,sty.dark);box(c,-10,-15,7,14,sty.body);box(c,3,-15,7,14,sty.body);box(c,-13,-3,11,3,sty.dark);box(c,2,-3,11,3,sty.dark);box(c,-10,-51,20,14,sty.body);box(c,-12,-57,24,8,sty.dark);box(c,-8,-59,4,4,'#171c16');box(c,5,-59,4,4,'#171c16');box(c,-1,-54,5,3,'#583b33');
-      }else if(arche.includes('bat')||arche.includes('moth')||arche.includes('wisp')||arche.includes('wyvern')){
-        box(c,-18,-35,36,25,sty.dark);box(c,-13,-39,26,24,sty.body);box(c,-28,-43,12,18,sty.accent);box(c,16,-43,12,18,sty.accent);box(c,-9,-14,8,12,sty.dark);box(c,3,-14,8,12,sty.dark);box(c,-12,-51,24,12,sty.body);dot(c,-6,-47,'#f1df93',3);dot(c,6,-47,'#f1df93',3);
-      }else if(arche.includes('spider')||arche.includes('crab')||arche.includes('beetle')){
-        box(c,-15,-28,30,18,sty.dark);box(c,-11,-34,22,20,sty.body);box(c,-20,-40,40,8,sty.accent);box(c,-24,-25,10,4,sty.dark);box(c,14,-25,10,4,sty.dark);box(c,-21,-12,8,4,sty.dark);box(c,13,-12,8,4,sty.dark);box(c,-8,-47,16,14,sty.body);dot(c,-5,-43,'#f1df93',2);dot(c,5,-43,'#f1df93',2);
-      }else if(arche.includes('serpent')||arche.includes('shark')||arche.includes('slime')||arche.includes('ooze')){
-        box(c,-20,-24,40,17,sty.dark);box(c,-16,-29,32,18,sty.body);box(c,-27,-20,9,7,sty.accent);box(c,18,-20,9,7,sty.accent);box(c,-12,-40,24,18,sty.body);box(c,-8,-43,16,5,sty.dark);dot(c,-5,-36,'#efe09a',3);dot(c,5,-36,'#efe09a',3);
-      }else if(arche.includes('treant')||arche.includes('horror')||arche.includes('golem')||arche.includes('yeti')){
-        box(c,-18,-36,36,34,sty.dark);box(c,-15,-38,30,29,sty.body);box(c,-24,-37,10,22,sty.dark);box(c,14,-37,10,22,sty.body);box(c,-14,-10,12,9,sty.dark);box(c,2,-10,12,9,sty.dark);box(c,-15,-56,30,20,sty.body);box(c,-18,-61,36,7,sty.accent);dot(c,-7,-50,'#e8d99a',3);dot(c,7,-50,'#e8d99a',3);
-      }else if(arche.includes('wraith')||arche.includes('shade')||arche.includes('spirit')||arche.includes('wisp')){
-        box(c,-12,-41,24,38,sty.dark);box(c,-9,-43,18,32,sty.body);box(c,-16,-35,7,20,sty.accent);box(c,9,-35,7,20,sty.accent);box(c,-12,-57,24,17,sty.body);dot(c,-6,-51,'#f0dda2',3);dot(c,6,-51,'#f0dda2',3);box(c,-7,-8,14,5,sty.accent);
-      }else if(family===2||arche.includes('orc')||arche.includes('brute')){ // orc/brute shoulders and tusks
-        box(c,-12,-38,24,35,sty.dark);box(c,-9,-38,18,30,sty.body);box(c,-20,-40,10,17,sty.dark);box(c,10,-40,10,17,sty.body);box(c,-12,-17,9,15,sty.dark);box(c,4,-17,9,15,sty.dark);box(c,-14,-54,28,17,sty.body);box(c,-17,-59,34,8,sty.dark);box(c,-7,-51,5,3,'#efe0a0');box(c,5,-51,5,3,'#efe0a0');box(c,-5,-44,4,8,'#e2d4b3');box(c,2,-44,4,8,'#e2d4b3');
-      }else if(arche.includes('goblin')||arche.includes('imp')||arche.includes('moth')){ // small long-eared creature
-        box(c,-9,-31,18,27,sty.dark);box(c,-7,-30,14,24,sty.body);box(c,-15,-30,8,17,sty.dark);box(c,9,-30,8,17,sty.body);box(c,-7,-13,6,12,sty.dark);box(c,2,-13,6,12,sty.dark);box(c,-11,-49,22,18,sty.body);box(c,-20,-49,10,5,sty.accent);box(c,10,-49,10,5,sty.accent);box(c,-5,-44,4,3,'#edda8b');box(c,4,-44,4,3,'#edda8b');
-      }else if(arche.includes('dwarf')||arche.includes('knight')){ // armored dwarf/broad knight
-        box(c,-17,-33,34,29,sty.dark);box(c,-14,-33,28,25,sty.body);box(c,-20,-35,7,18,sty.dark);box(c,13,-35,7,18,sty.body);box(c,-13,-12,10,11,sty.dark);box(c,3,-12,10,11,sty.dark);box(c,-14,-51,28,16,sty.body);box(c,-17,-56,34,7,sty.dark);box(c,-7,-48,4,3,'#e4d086');box(c,5,-48,4,3,'#e4d086');
-      }else if(arche.includes('wolf')||arche.includes('hound')||arche.includes('cat')||arche.includes('lynx')){
-        box(c,-16,-31,32,26,sty.dark);box(c,-12,-34,24,24,sty.body);box(c,-20,-43,40,15,sty.body);box(c,-17,-49,8,10,sty.dark);box(c,9,-49,8,10,sty.dark);box(c,-11,-13,8,12,sty.dark);box(c,4,-13,8,12,sty.dark);dot(c,-7,-39,'#f2d98e',3);dot(c,7,-39,'#f2d98e',3);
-      }else{ // witch, mage, elf, dryad, shaman and generic humanoid
-        box(c,-11,-38,22,35,sty.dark);box(c,-8,-39,16,30,sty.body);box(c,-15,-33,7,18,sty.dark);box(c,8,-33,7,18,sty.body);box(c,-9,-12,7,11,sty.dark);box(c,3,-12,7,11,sty.dark);box(c,-12,-55,24,18,sty.body);box(c,-16,-59,32,6,sty.accent);dot(c,-6,-49,'#eadb91',3);dot(c,6,-49,'#eadb91',3);
-      }
-      void visualKind;
-      /* Legacy kind 0–4 branches are retained below only as compatibility fallbacks for special sprites. */
-      if(kind===0&&visualKind===''){ // exposed bones
-        box(c,-10,-39,20,8,sty.dark);box(c,-8,-38,5,7,sty.body);box(c,3,-38,5,7,sty.body);box(c,-7,-31,14,9,sty.body);box(c,-12,-26,7,12,sty.dark);box(c,5,-26,7,12,sty.dark);box(c,-10,-15,7,14,sty.body);box(c,3,-15,7,14,sty.body);box(c,-13,-3,11,3,sty.dark);box(c,2,-3,11,3,sty.dark);box(c,-10,-51,20,14,sty.body);box(c,-12,-57,24,8,sty.dark);box(c,-8,-59,4,4,'#171c16');box(c,5,-59,4,4,'#171c16');box(c,-1,-54,5,3,'#583b33');
-      }else if(kind===1){ // hunched moss zombie
-        box(c,-13,-35,26,32,sty.dark);box(c,-10,-36,20,28,sty.body);box(c,-17,-33,8,21,sty.dark);box(c,10,-32,9,22,sty.body);box(c,-10,-12,8,12,'#42392e');box(c,3,-12,8,12,'#42392e');box(c,-14,-52,28,18,sty.body);box(c,-11,-59,22,9,sty.dark);box(c,-6,-50,4,3,'#e5ca74');box(c,5,-49,4,3,'#e5ca74');box(c,2,-43,8,3,'#594e3a');dot(c,-16,-31,'#afbd7c',3);dot(c,14,-21,'#c28a55',3);
-      }else if(kind===2){ // orc shoulders tusks
-        box(c,-12,-38,24,35,sty.dark);box(c,-9,-38,18,30,sty.body);box(c,-20,-40,10,17,'#66412f');box(c,10,-40,10,17,'#66412f');box(c,-12,-17,9,15,'#44332a');box(c,4,-17,9,15,'#44332a');box(c,-14,-54,28,17,sty.body);box(c,-17,-59,34,8,sty.dark);box(c,-7,-51,5,3,'#efe0a0');box(c,5,-51,5,3,'#efe0a0');box(c,-5,-44,4,8,'#e2d4b3');box(c,2,-44,4,8,'#e2d4b3');box(c,-4,-57,10,3,'#d8a95c');
-      }else if(kind===3){ // small goblin long ears
-        box(c,-9,-31,18,27,sty.dark);box(c,-7,-30,14,24,sty.body);box(c,-15,-30,8,17,sty.dark);box(c,9,-30,8,17,sty.body);box(c,-7,-13,6,12,'#4e4934');box(c,2,-13,6,12,'#4e4934');box(c,-11,-49,22,18,sty.body);box(c,-20,-49,10,5,sty.accent);box(c,10,-49,10,5,sty.accent);box(c,-5,-44,4,3,'#edda8b');box(c,4,-44,4,3,'#edda8b');box(c,-2,-38,7,2,'#4b392f');box(c,-9,-55,18,6,'#536047');
-      }else{ // armored dwarf broad and squat
-        box(c,-17,-33,34,29,sty.dark);box(c,-14,-33,28,25,sty.body);box(c,-20,-35,7,18,'#8e624c');box(c,13,-35,7,18,'#8e624c');box(c,-13,-12,10,11,'#443a32');box(c,3,-12,10,11,'#443a32');box(c,-14,-51,28,16,sty.body);box(c,-17,-56,34,7,'#78553c');box(c,-7,-48,4,3,'#e4d086');box(c,5,-48,4,3,'#e4d086');box(c,-9,-39,18,5,'#b86d43');box(c,-7,-36,15,4,'#8d5039');box(c,-17,-33,34,4,'#d2a452');
-      }
-      // variant armor plates and markings
-      box(c,-16,-36,32,5,armor);box(c,-13,-31,26,4,trim);
-      if(mark===0){dot(c,-7,-47,trim,3);dot(c,5,-47,trim,3)}
-      if(mark===1){box(c,-2,-62,4,9,trim);box(c,-8,-57,16,3,trim)}
-      if(mark===2){box(c,-16,-44,5,12,trim);box(c,11,-44,5,12,trim)}
-      if(mark===3){box(c,-4,-54,8,3,'#ece0af');dot(c,-8,-39,trim,2);dot(c,8,-39,trim,2)}
-      if(mark===4){box(c,-10,-64,20,3,armor);box(c,-6,-69,12,4,trim)}
-      // horns, antlers, helms and masks rotate with the variant
-      if(variant%4===0){box(c,-17,-58,5,10,trim);box(c,12,-58,5,10,trim);box(c,-21,-62,7,4,trim);box(c,14,-62,7,4,trim)}
-      if(variant%7===0){box(c,-13,-67,26,5,armor);box(c,-8,-73,16,7,trim)}
-      if(variant%11===0){box(c,-5,-82,10,10,trim);box(c,-9,-85,18,4,trim)}
-      if(powerTier>=1){box(c,-22,-43,7,13,armor);box(c,15,-43,7,13,armor);box(c,-21,-46,9,4,trim);box(c,12,-46,9,4,trim)}
-      // Kind-specific fight pose: weapon slash, punching, or claw/swipe strike.
-      if(enemyStrike>0){
-        if(kind===2||kind===4){
-          c.save();c.translate(strikeSide*(13+strikeReach),-31);c.rotate(strikeSide*(-.95+Math.sin(enemyStrike*Math.PI)*1.8));
-          box(c,-2,-4,5,30,trim);box(c,-6,-10,12,7,armor);c.restore();
-        }else if(kind===0||kind===1){
-          c.save();c.translate(strikeSide*(10+strikeReach),-27);c.rotate(strikeSide*(-.55+Math.sin(enemyStrike*Math.PI)*1.2));
-          box(c,-5,-4,10,22,sty.body);box(c,-8,-8,16,8,trim);c.restore();
-        }else{
-          c.save();c.translate(strikeSide*(12+strikeReach),-28);c.rotate(strikeSide*(-.7+Math.sin(enemyStrike*Math.PI)*1.5));
-          box(c,-4,-3,8,18,sty.body);box(c,-7,-8,14,7,sty.accent);c.restore();
-        }
-      }
-      // variant weapon: cleaver, staff, spear, claws or paired blades
-      if(enemyGear.Hands){box(c,-20,-16,8,7,enemyGear.Hands.armor);box(c,12,-16,8,7,enemyGear.Hands.armor);box(c,-20,-17,8,2,enemyGear.Hands.trim);box(c,12,-17,8,2,enemyGear.Hands.trim)}
-      if(enemyGear.Boots){box(c,-13,-3,10,4,enemyGear.Boots.armor);box(c,3,-3,10,4,enemyGear.Boots.armor);box(c,-12,-5,8,2,enemyGear.Boots.trim);box(c,4,-5,8,2,enemyGear.Boots.trim)}
-      if(enemyGear.Head){box(c,-12,-60,24,5,enemyGear.Head.armor);box(c,-8,-66,16,7,enemyGear.Head.trim);dot(c,-7,-58,enemyGear.Head.trim,2);dot(c,5,-58,enemyGear.Head.trim,2)}
-      if(elite){box(c,-14,-64,28,6,enemy.boss?'#cfaf66':'#ba8060');box(c,-10,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,5,-71,5,8,enemy.boss?'#d9d4ad':'#c4986b');box(c,-3,-77,6,12,'#d7b76c');if(enemy.boss){box(c,-25,-72,4,20,'#d6c37c');box(c,20,-72,4,20,'#d6c37c');}}
-      
+      drawEnemyPixelSprite(c,kind,gear||enemy.gear,enemy,swing);
     }
     c.restore();
   }
@@ -1256,16 +1753,6 @@
       c.beginPath();c.arc(heroX,132,12+p*48,0,Math.PI*2);c.stroke();
       c.globalAlpha=(1-p)*.4;c.fillStyle='#ff4b32';c.beginPath();c.arc(heroX,132,10+p*30,0,Math.PI*2);c.fill();
     }
-    // Demonic Slash: three-pronged crimson arc tearing toward the enemy.
-    if(demonSlashAnim>0){
-      const duration=.42,progress=Math.max(0,Math.min(1,1-demonSlashAnim/duration)),fade=Math.sin(progress*Math.PI);
-      const sx=heroX+20,ex=enemyX-10,x=sx+(ex-sx)*progress,y=145-Math.sin(progress*Math.PI)*24;
-      c.globalAlpha=fade*.95;c.strokeStyle='#ff4b32';c.lineWidth=4;
-      c.beginPath();c.moveTo(x-20,y-18);c.quadraticCurveTo(x+12,y-6,x+26,y+14);c.stroke();
-      c.strokeStyle='#ffd0a0';c.lineWidth=1.4;
-      c.beginPath();c.moveTo(x-17,y-15);c.quadraticCurveTo(x+9,y-7,x+21,y+9);c.stroke();
-      for(let i=0;i<3;i++)dot(c,x-10+i*10,y-10+i*7,'#ff8a5c',2);
-    }
     // Readiness and trigger feedback on the arena canvas.
     c.globalAlpha=1;c.textAlign='center';c.font='bold 6px monospace';
     if(!demonHellForm){
@@ -1275,7 +1762,8 @@
         box(c,px,78,3,2,i<demonBasicHits?'#ff5a38':'#3a1c20');
       }
     }else{
-      c.fillStyle='#ffb06a';c.fillText(`GOD OF HELL +${demonHellSpeedStacks*3}% AS`,heroX,72);
+      const hellBonus=Math.round(demonHellHasteBonus()*100);
+      c.fillStyle='#ffb06a';c.fillText(`GOD OF HELL +${hellBonus}% AS${hellBonus>=100?' MAX':''}`,heroX,72);
       if(demonSlashActive){
         c.fillStyle='#ffd0a0';c.fillText('DEMONIC SLASH ACTIVE',heroX,80);
         for(let i=0;i<4;i++)dot(c,heroX-9+i*5,84,i<3?'#ff5a38':'#ffb066',2);
@@ -1288,9 +1776,55 @@
       }
     }
     if(classHasPassive('Hellspore Frenzy')){
-      const bonus=Math.round(demonFrenzyStacks*(.8+missingHp*3.2));
+      const bonus=Math.round(demonFrenzyHasteBonus()*100);
       c.fillStyle=missingHp>.5?'#ffcf8a':'#d9a990';
-      c.fillText(`FRENZY ${demonFrenzyStacks} · +${bonus}% AS`,heroX,92);
+      c.fillText(`FRENZY ${demonFrenzyStacks} · +${bonus}% AS${bonus>=100?' MAX':''}`,heroX,92);
+    }
+    c.restore();
+  }
+  function drawDemonicSlashMarks(c,enemyX,enemyScale){
+    if(!demonSlashMarks.length)return;
+    c.save();
+    for(const mark of demonSlashMarks){
+      const t=1-Math.max(0,Math.min(1,mark.life/mark.duration));
+      const fade=Math.max(0,Math.min(1,mark.life/mark.duration));
+      const alpha=Math.min(1,t*14)*Math.min(1,fade*2.1);
+      if(alpha<=0)continue;
+      const cx=enemyX+mark.x*enemyScale, cy=177+mark.y*enemyScale;
+      c.save();
+      c.translate(cx,cy);c.rotate(mark.angle);c.scale(enemyScale,enemyScale);
+      const len=mark.len;
+      // Charred wound shadow beneath the cut.
+      c.globalAlpha=alpha*.5;c.strokeStyle='#24080b';c.lineWidth=4.2;c.lineCap='round';
+      c.beginPath();c.moveTo(-len*.5,0);c.quadraticCurveTo(0,-3,len*.5,0);c.stroke();
+      // Crimson slash tearing across the struck body part.
+      c.globalAlpha=alpha*.95;c.strokeStyle=mark.hot?'#ff2f1f':'#ff4729';c.lineWidth=2.5;
+      c.beginPath();c.moveTo(-len*.48,0);c.quadraticCurveTo(0,-2.5,len*.48,0);c.stroke();
+      // Molten inner edge.
+      c.globalAlpha=alpha;c.strokeStyle='#ffa56e';c.lineWidth=1.1;
+      c.beginPath();c.moveTo(-len*.38,-.2);c.quadraticCurveTo(0,-1.8,len*.38,-.2);c.stroke();
+      // White-hot center flash that recedes quickly.
+      if(t<.55){
+        c.globalAlpha=(1-t/.55)*alpha;c.strokeStyle='#fff1d6';c.lineWidth=.85;
+        c.beginPath();c.moveTo(-len*.3,-.4);c.quadraticCurveTo(0,-1.5,len*.3,-.4);c.stroke();
+      }
+      // Scattering embers and pixel blood flecks.
+      c.globalAlpha=alpha;
+      for(let i=0;i<5;i++){
+        const q=(i/4-.5)*len*.9;
+        const spread=Math.sin(mark.seed+i*2.4)*4;
+        const px=q+(t-.5)*spread*2.2, py=Math.cos(mark.seed+i*1.7)*3+t*spread;
+        box(c,px-1,py-1,2,2,i%2?'#ff7a52':'#ffd0a8');
+      }
+      c.restore();
+      // Impact shock ring centered on the struck body part.
+      if(t<.32){
+        const rp=t/.32;
+        c.globalAlpha=(1-rp)*.8;c.strokeStyle='#ff7a4d';c.lineWidth=1.4;
+        c.beginPath();c.arc(cx,cy,(5+rp*22)*enemyScale,0,Math.PI*2);c.stroke();
+        c.globalAlpha=(1-rp)*.35;c.fillStyle='#ff3b24';
+        c.beginPath();c.arc(cx,cy,(3+rp*10)*enemyScale,0,Math.PI*2);c.fill();
+      }
     }
     c.restore();
   }
@@ -1347,6 +1881,7 @@
       drawArcaneBurst(ctx,enemyX);
       drawAstralStarDrop(ctx,enemyX);
       drawFatalGaze(ctx,enemyX);
+      drawDemonicSlashMarks(ctx,enemyX,1.18*bossScale);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
       let nextMarkY=barY-3;
@@ -1363,22 +1898,46 @@
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function clearWindrangerProgress(){windrangerStacks=0;windArrowAnim=0}
   function clearGodMushroomProgress(){godEntropyMarks=0;godEchoCounter=0;godBloomHits=0;godBloomReady=false;godTempoTimer=0;godTitheCounter=0;godVeilCounter=0;godVeilActive=false;godEnemyWindupDelay=0;godPillarAnim=0;godEchoAnim=0;godVeilAnim=0;godTitheAnim=0}
-  function clearDemonicMushroomProgress(){demonBasicHits=0;demonHellForm=false;demonHellSpeedStacks=0;demonHellAttackCount=0;demonSlashActive=false;demonSlashClock=0;demonSlashAnim=0;demonScorchStacks=0;demonCurseStacks=0;demonFrenzyStacks=0;demonScorchClock=0;demonTransformAnim=0}
+  function clearDemonicMushroomProgress(){demonBasicHits=0;demonHellForm=false;demonHellSpeedStacks=0;demonHellAttackCount=0;demonSlashActive=false;demonSlashClock=0;demonSlashAnim=0;demonScorchStacks=0;demonCurseStacks=0;demonFrenzyStacks=0;demonScorchClock=0;demonTransformAnim=0;demonSlashMarks=[];demonSlashPartIndex=0}
+  function demonHellHasteBonus(){return Math.min(1,demonHellSpeedStacks*.03)}
+  function demonFrenzyHasteBonus(stats){if(!classHasPassive('Hellspore Frenzy'))return 0;const maxHp=stats?.maxHp??calc().maxHp;const missingHp=maxHp>0?Math.max(0,Math.min(1,1-state.hp/maxHp)):0;return Math.min(1,demonFrenzyStacks*(.008+missingHp*.032))}
+  function enemyRenderScale(){
+    let bossScale=enemy.boss?1.32:enemy.elite?1.08:1;
+    bossScale*=1+Math.min(.24,Math.floor((state.wave-1)/100)*.06);
+    return 1.18*bossScale;
+  }
+  function spawnDemonSlashMarks(part){
+    const duration=.52;
+    const cuts=[{dx:0,dy:0,len:1,angle:0,hot:true},{dx:(Math.random()-.5)*4,dy:(Math.random()-.5)*4,len:.58,angle:1.02,hot:false}];
+    for(const cut of cuts){
+      demonSlashMarks.push({
+        x:part.x+cut.dx,y:part.y+cut.dy,
+        len:part.len*cut.len*(.92+Math.random()*.18),
+        angle:part.angle+cut.angle+(Math.random()-.5)*.16,
+        life:duration,duration,hot:cut.hot,seed:Math.random()*Math.PI*2
+      });
+    }
+  }
   function triggerDemonSlash(stats){
     if(!enemy.alive||enemy.hp<=0)return 0;
     demonSlashAnim=.42;
+    const part=DEMON_SLASH_PARTS[demonSlashPartIndex%DEMON_SLASH_PARTS.length];
+    demonSlashPartIndex=(demonSlashPartIndex+1)%DEMON_SLASH_PARTS.length;
+    spawnDemonSlashMarks(part);
     const slashHit=mitigateEnemyDamage(enemy,stats.damage*1.50);
     enemy.hp=Math.max(0,enemy.hp-slashHit);updateEnemyHP();
-    floatText(`Demonic Slash -${slashHit}`,292,56,'#ff6b4a');
+    const scale=enemyRenderScale(),walkX=enemy.alive?Math.min(38,(1-enemy.hp/enemy.max)*22):18;
+    const fx=Math.max(32,Math.min(368,294-walkX*.5+part.x*scale));
+    const fy=Math.max(22,177+part.y*scale-4);
+    floatText(`Demonic Slash -${slashHit}`,fx,fy,'#ff6b4a');
     return slashHit;
   }
   function combatPace(stats){
     const astralHaste=1+(stats.astralStacks||0)*.05;
     const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.02:1;
     const godTempo=classHasPassive('Ascendant Tempo')&&godTempoTimer>0?1.65:1;
-    const hellFormHaste=classHasPassive('Crimson Hunger')&&demonHellForm?1+demonHellSpeedStacks*.03:1;
-    const missingHp=stats.maxHp>0?Math.max(0,Math.min(1,1-state.hp/stats.maxHp)):0;
-    const hellsporeHaste=classHasPassive('Hellspore Frenzy')?1+demonFrenzyStacks*(.008+missingHp*.032):1;
+    const hellFormHaste=classHasPassive('Crimson Hunger')&&demonHellForm?1+demonHellHasteBonus():1;
+    const hellsporeHaste=1+demonFrenzyHasteBonus(stats);
     return Math.min(2.25,stats.speed/astralHaste)*astralHaste*windHaste*godTempo*hellFormHaste*hellsporeHaste;
   }
   function sceneStep(dt){
@@ -1400,7 +1959,8 @@
     heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);windArrowAnim=Math.max(0,windArrowAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);fatalGazeAnim=Math.max(0,fatalGazeAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);astralStarAnim=Math.max(0,astralStarAnim-dt);
     godTempoTimer=Math.max(0,godTempoTimer-dt);godEnemyWindupDelay=Math.max(0,godEnemyWindupDelay-dt);godPillarAnim=Math.max(0,godPillarAnim-dt);godEchoAnim=Math.max(0,godEchoAnim-dt);godVeilAnim=Math.max(0,godVeilAnim-dt);godTitheAnim=Math.max(0,godTitheAnim-dt);
     demonSlashAnim=Math.max(0,demonSlashAnim-dt);demonTransformAnim=Math.max(0,demonTransformAnim-dt);
-    if(!classHasPassive('Crimson Hunger')&&(demonBasicHits||demonHellForm||demonHellSpeedStacks||demonHellAttackCount||demonSlashActive||demonSlashAnim||demonTransformAnim))clearDemonicMushroomProgress();
+    if(demonSlashMarks.length){for(const mark of demonSlashMarks)mark.life-=dt;demonSlashMarks=demonSlashMarks.filter(mark=>mark.life>0)}
+    if(!classHasPassive('Crimson Hunger')&&(demonBasicHits||demonHellForm||demonHellSpeedStacks||demonHellAttackCount||demonSlashActive||demonSlashAnim||demonTransformAnim||demonSlashMarks.length))clearDemonicMushroomProgress();
     if(!classHasPassive('Hellspore Frenzy')&&(demonScorchStacks||demonCurseStacks||demonFrenzyStacks||demonScorchClock)){demonScorchStacks=0;demonCurseStacks=0;demonFrenzyStacks=0;demonScorchClock=0}
     if(!classHasPassive('Arcane Resonance')&&!classHasPassive('Omniscient Strike')){arcaneStacks=0;arcaneTimer=0}
     if(arcaneStacks>0){arcaneTimer-=dt;if(arcaneTimer<=0){arcaneStacks=0;arcaneTimer=0}}
@@ -1484,7 +2044,7 @@
               floatText('GOD OF HELL',109,64,'#ff6a45');
             }
           }else{
-            demonHellSpeedStacks++;
+            demonHellSpeedStacks=Math.min(34,demonHellSpeedStacks+1);
             demonHellAttackCount++;
             if(demonHellAttackCount>=4){
               demonHellAttackCount=0;
