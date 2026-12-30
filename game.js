@@ -2528,7 +2528,7 @@
   }
   function drawThanos(c,heroX,enemyX){
     if(!hasInfinitySet())return;
-    const x=heroX-25,y=177;
+    const x=heroX-52,y=177;
     c.save();c.translate(Math.round(x),Math.round(y));
     c.globalAlpha=.38;c.fillStyle='#05071a';c.beginPath();c.ellipse(0,2,22,5,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
     c.fillStyle='#746c86';c.beginPath();c.ellipse(0,-25,15,25,0,0,Math.PI*2);c.fill();
@@ -2544,7 +2544,7 @@
   }
   function drawThanosLaser(c,heroX,enemyX){
     if(!hasInfinitySet()||thanosLaserAnim<=0)return;
-    const attack=1-thanosLaserAnim/.48,x=heroX-25,progress=attack,gloveX=x+(attack<.5?6:10),gloveY=169;
+    const attack=1-thanosLaserAnim/.48,x=heroX-52,progress=attack,gloveX=x+(attack<.5?6:10),gloveY=169;
     c.save();c.globalAlpha=Math.sin(progress*Math.PI)*.95;c.strokeStyle='#fff5a8';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-10,132);c.stroke();
     c.strokeStyle='#ffd43b';c.lineWidth=3;c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-8,132);c.stroke();
     c.fillStyle='#fff082';c.beginPath();c.arc(enemyX-8,132,5+Math.sin(progress*Math.PI*2)*3,0,Math.PI*2);c.fill();c.restore();
