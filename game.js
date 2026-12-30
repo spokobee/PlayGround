@@ -157,7 +157,7 @@
     voidblade:{name:'Voidblade',title:'Edge Beyond Silence',root:'assassin',hp:1.54,damage:2.52,speed:1.62,defense:14,description:'A vanished blade that strikes from beyond mortal sight.',passive:'Event Horizon',passiveDesc:'+18% damage against elites and bosses.'},
     umbralking:{name:'Umbral King',title:'Crown of the Endless Night',root:'assassin',hp:1.78,damage:2.3,speed:1.5,defense:19,description:'A sovereign of shadow with brutal reach and poise.',passive:'Night Court',passiveDesc:'+14% attack pace.'},
     eternalbulwark:{name:'Eternal Bulwark',title:'The Unbroken Mountain',root:'warrior',hp:2.95,damage:2.45,speed:1.02,defense:33,description:'A titanic defender who has outlasted empires.',passive:'Unbroken',passiveDesc:'+25% maximum vitality.'},
-    primaltitan:{name:'Primal Titan',title:'Heart of the Worldroot',root:'warrior',hp:2.32,damage:3.28,speed:0.98,defense:25,description:'Primordial force unleashed beneath iron and bark.',passive:'Worldroot',passiveDesc:'+25% damage.',passive2:'Titan Ascension',passiveDesc2:'Each hit adds 1 stack against the current enemy (max 10). At 10 stacks, transform into a towering armored titan.'},
+    primaltitan:{name:'Primal Titan',title:'Heart of the Worldroot',root:'warrior',hp:2.32,damage:3.28,speed:0.98,defense:25,description:'Primordial force unleashed beneath iron and bark.',passive:'Worldroot',passiveDesc:'+25% damage.',passive2:'Titan Ascension',passiveDesc2:'Each hit adds 1 stack against the current enemy (max 10). At 10 stacks, transform into a towering armored titan gaining +60% damage, 30% damage reduction, and a 180%-damage hard punch every fourth attack.'},
     godseye:{name:'Godseye',title:'The Infinite Constellation',root:'mage',hp:1.82,damage:3.35,speed:1.26,defense:19,description:'Arcane sight and power spanning every constellation.',passive:'Omniscience',passiveDesc:'+18% critical chance.',passive2:'Omniscient Strike',passiveDesc2:'Basic attacks mark targets with True Sight for 5s. Against True Sight, attacks ignore 25% Defense and trigger 1 Arcane Resonance stack. Every 3rd consecutive hit triggers Fatal Gaze: 150% Attack as bonus True Damage and a guaranteed critical strike.'},
     rootlich:{name:'Rootlich',title:'Undying Memory of the Forest',root:'mage',hp:2.18,damage:2.92,speed:1.16,defense:22,description:'The ancient forest given an immortal, terrible will.',passive:'Undying Memory',passiveDesc:'+6% lifesteal.'},
     astralarcher:{name:'Astral Archer',title:'Arrow at the Edge of Dawn',root:'archer',hp:2.24,damage:2.82,speed:1.6,defense:21,description:'A legendary marksman of stars, seasons, and fate.',passive:'Astral Focus',passiveDesc:'+30% critical damage.',passive2:'Dawn Volley',passiveDesc2:'70% chance for a double attack.',passive3:'Starfall Constellation',passiveDesc3:'Every basic attack surrounds the enemy with a star, stacking up to 10. Each stack reduces enemy defense by 5% and grants you +5% damage, +5% attack speed, +5% critical chance, and +25% critical damage until that enemy dies. Reaching 10 stacks drops a huge star that deals 120% damage.'},
@@ -374,9 +374,9 @@
   let warriorShieldStacks=0, warriorShieldHp=0;
   let berserkerShieldHp=0, berserkerTransformed=false, berserkerHitStacks=0;
   let berserkerShieldGranted=false;
-  let primalTitanStacks=0, primalTitanTransformed=false;
+  let primalTitanStacks=0, primalTitanTransformed=false, primalTitanAttackCount=0;
   function clearBerserkerProgress(){berserkerShieldHp=0;berserkerTransformed=false;berserkerHitStacks=0;berserkerShieldGranted=false}
-  function clearPrimalTitanProgress(){primalTitanStacks=0;primalTitanTransformed=false}
+  function clearPrimalTitanProgress(){primalTitanStacks=0;primalTitanTransformed=false;primalTitanAttackCount=0}
   function refreshBerserkerThresholds(){
     if(state.class!=='berserker')return;
     const stats=calc();
@@ -513,7 +513,7 @@
     const berserker=state.class==='berserker';
     const berserkerLowHp=berserker&&state.hp<=maxHp*.80;
     const berserkerHaste=berserker&&state.hp<=maxHp*.60?1.20:1;
-    const damage=((12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*warriorShieldDamage*(1+astral*.05))+(berserkerLowHp?20:0);
+    const damage=(((12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*warriorShieldDamage*(1+astral*.05))+(berserkerLowHp?20:0))*(state.class==='primaltitan'&&primalTitanTransformed?1.6:1);
     const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05)*berserkerHaste;
     const doomDefenseTier=Math.floor(Math.max(0,doomWave(state.wave)-1)/30);
     const doomDefenseShred=(enemy?.doom&&enemy.doomDefenseBroken)?Math.min(.60,(1+doomDefenseTier)*.04):0;
@@ -1517,10 +1517,10 @@
   }
   function paintPrimalTitanHeroForm(c,t,swing,walking){
     const bob=Math.sin(t*4)*1.1;
-    const shell='#a7b7a0',shellLight='#c9d3bd',shellShade='#788a75',bark='#5d4a36',moss='#627950',seam='#4e604a',bone='#d8d1ac';
+    const shell='#c58a68',shellLight='#e1a47f',shellShade='#986547',bark='#704b38',moss='#a86e4e',seam='#754e3c',bone='#f1c69c';
     c.save();c.scale(1.48,1.48);
     box(c,-24,1,48,5,'#10180f99');
-    // Armored Titan skin: broad segmented plates with seams, not exposed muscle tissue.
+    // Human-toned, naturally armored skin: broad muscular plates with warm flesh highlights.
     box(c,-17,-20+bob,34,23,shellShade);box(c,-14,-18+bob,28,19,shell);
     box(c,-12,-22+bob,8,16,shellLight);box(c,4,-22+bob,8,16,shellLight);
     box(c,-13,-20+bob,26,4,bark);box(c,-11,-16+bob,22,3,seam);
@@ -1541,6 +1541,10 @@
     box(c,-16,-24+bob,13,7,bark);box(c,3,-24+bob,13,7,bark);
     box(c,-15,-12+bob,11,15,shellShade);box(c,4,-12+bob,11,15,shellShade);
     box(c,-15,-10+bob,11,4,bark);box(c,4,-10+bob,11,4,bark);
+    // Keep the straight Titan stack counter visible over the transformed form.
+    c.strokeStyle='#8c5a40';c.globalAlpha=.72;c.lineWidth=1;
+    c.beginPath();c.moveTo(-18,-91);c.lineTo(18,-91);c.stroke();c.globalAlpha=1;
+    for(let i=0;i<10;i++)dot(c,-18+i*4,-91,i<primalTitanStacks?'#f0c298':'#694a3b',i<primalTitanStacks?2:1.25);
     c.restore();
   }
   function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0,doubleShot=false){
@@ -2494,7 +2498,11 @@
         const voidBackstab=voidKit&&voidSilenceHits<3;
         if(voidBackstab){voidSilenceHits++;passiveFloatText('void-silence','SILENT',286,86,'#aaa0dd')}
         const attackCritDamage=stats.critDamage+windCritDamage+(voidNullTimer>0?voidNullCritBonus:0);
-        const baseHitDamage=stats.damage*conditionalDamage*windDamage;
+        const titanTransformedAttack=state.class==='primaltitan'&&primalTitanTransformed;
+        const titanHardPunch=titanTransformedAttack&&(primalTitanAttackCount+1)%4===0;
+        if(titanTransformedAttack)primalTitanAttackCount++;
+        if(titanHardPunch)passiveFloatText('titan-punch','HARD PUNCH',286,76,'#d7e5b4');
+        const baseHitDamage=stats.damage*conditionalDamage*windDamage*(titanHardPunch?1.8:1);
         let crit=false,bothCrit=false,rawHit=0;
         if(voidKit){
           const crit1=voidBackstab||fatalGazeTriggered||Math.random()*100<stats.critRate;
@@ -2710,7 +2718,8 @@
             const poisonDamageReduction=classHasPassive('Venom Edge')?poisonStacks*.02:0;
             const incoming=doomBossCrit?enemy.attack*(1+enemy.critDamage/100):enemy.attack;
             const poisonAdjustedIncoming=incoming*(1-poisonDamageReduction);
-            let damage=Math.max(1,Math.round(poisonAdjustedIncoming*(1-guardMitigation(stats.defense)/100)));
+            const titanDamageReduction=state.class==='primaltitan'&&primalTitanTransformed?0.30:0;
+            let damage=Math.max(1,Math.round(poisonAdjustedIncoming*(1-guardMitigation(stats.defense)/100)*(1-titanDamageReduction)));
             if(classHasPassive('Immortal Veil')&&godVeilActive){
               godVeilActive=false;godVeilAnim=.8;
               passiveFloatText('god-veil','VEIL',108,91,'#b4d58c');
