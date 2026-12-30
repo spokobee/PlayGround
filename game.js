@@ -157,7 +157,7 @@
     voidblade:{name:'Voidblade',title:'Edge Beyond Silence',root:'assassin',hp:1.54,damage:2.52,speed:1.62,defense:14,description:'A vanished blade that strikes from beyond mortal sight.',passive:'Event Horizon',passiveDesc:'+18% damage against elites and bosses.'},
     umbralking:{name:'Umbral King',title:'Crown of the Endless Night',root:'assassin',hp:1.78,damage:2.3,speed:1.5,defense:19,description:'A sovereign of shadow with brutal reach and poise.',passive:'Night Court',passiveDesc:'+14% attack pace.'},
     eternalbulwark:{name:'Eternal Bulwark',title:'The Unbroken Mountain',root:'warrior',hp:2.95,damage:2.45,speed:1.02,defense:33,description:'A titanic defender who has outlasted empires.',passive:'Unbroken',passiveDesc:'+25% maximum vitality.'},
-    primaltitan:{name:'Primal Titan',title:'Heart of the Worldroot',root:'warrior',hp:2.32,damage:3.28,speed:0.98,defense:25,description:'Primordial force unleashed beneath iron and bark.',passive:'Worldroot',passiveDesc:'+25% damage.',passive2:'Titan Ascension',passiveDesc2:'Each hit adds 1 stack against the current enemy (max 20). At 20 stacks, transform into a towering titan.'},
+    primaltitan:{name:'Primal Titan',title:'Heart of the Worldroot',root:'warrior',hp:2.32,damage:3.28,speed:0.98,defense:25,description:'Primordial force unleashed beneath iron and bark.',passive:'Worldroot',passiveDesc:'+25% damage.',passive2:'Titan Ascension',passiveDesc2:'Each hit adds 1 stack against the current enemy (max 10). At 10 stacks, transform into a towering armored titan.'},
     godseye:{name:'Godseye',title:'The Infinite Constellation',root:'mage',hp:1.82,damage:3.35,speed:1.26,defense:19,description:'Arcane sight and power spanning every constellation.',passive:'Omniscience',passiveDesc:'+18% critical chance.',passive2:'Omniscient Strike',passiveDesc2:'Basic attacks mark targets with True Sight for 5s. Against True Sight, attacks ignore 25% Defense and trigger 1 Arcane Resonance stack. Every 3rd consecutive hit triggers Fatal Gaze: 150% Attack as bonus True Damage and a guaranteed critical strike.'},
     rootlich:{name:'Rootlich',title:'Undying Memory of the Forest',root:'mage',hp:2.18,damage:2.92,speed:1.16,defense:22,description:'The ancient forest given an immortal, terrible will.',passive:'Undying Memory',passiveDesc:'+6% lifesteal.'},
     astralarcher:{name:'Astral Archer',title:'Arrow at the Edge of Dawn',root:'archer',hp:2.24,damage:2.82,speed:1.6,defense:21,description:'A legendary marksman of stars, seasons, and fate.',passive:'Astral Focus',passiveDesc:'+30% critical damage.',passive2:'Dawn Volley',passiveDesc2:'70% chance for a double attack.',passive3:'Starfall Constellation',passiveDesc3:'Every basic attack surrounds the enemy with a star, stacking up to 10. Each stack reduces enemy defense by 5% and grants you +5% damage, +5% attack speed, +5% critical chance, and +25% critical damage until that enemy dies. Reaching 10 stacks drops a huge star that deals 120% damage.'},
@@ -1642,6 +1642,24 @@
         dot(c,-3,-72,auraColors[0],2);dot(c,7,-69,auraColors[0],2);
       }
       // Iron Resolve: a resolute shield crest at the very top of the Warrior's head.
+      if(!secretClass&&state.class==='primaltitan'&&primalTitanStacks>0){
+        const titanPulse=.5+.5*Math.sin(t*5);
+        c.save();
+        c.globalAlpha=primalTitanTransformed?.25+.18*titanPulse:.18+.12*titanPulse;
+        c.fillStyle=primalTitanTransformed?'#b8d09f':'#8fa477';
+        c.beginPath();c.arc(0,-106,15,0,Math.PI*2);c.fill();
+        c.restore();
+        c.strokeStyle=primalTitanTransformed?'#d1dfbd':'#aabd91';
+        c.lineWidth=1.2;c.globalAlpha=.85;
+        c.beginPath();c.arc(0,-106,17,-Math.PI*.82,-Math.PI*.18);c.stroke();
+        c.globalAlpha=1;
+        for(let i=0;i<10;i++){
+          const angle=-Math.PI*.78+i*(Math.PI*1.56/9);
+          const stackX=Math.cos(angle)*17;
+          const stackY=-106+Math.sin(angle)*10;
+          dot(c,stackX,stackY,i<primalTitanStacks?(primalTitanTransformed?'#dce9b6':'#b7ca93'):'#52644c',i<primalTitanStacks?1.8:1);
+        }
+      }
       if(!secretClass&&state.class==='warrior'&&warriorShieldStacks>0){
         const resolvePulse=.5+.5*Math.sin(t*5);
         c.save();
@@ -2515,8 +2533,8 @@
         enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit-voidBackstabHit-voidRiftHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
         if(state.class==='berserker'&&berserkerTransformed&&hit>0)berserkerHitStacks=Math.min(200,berserkerHitStacks+(doubleTriggered?2:1));
         if(state.class==='primaltitan'&&hit>0){
-          primalTitanStacks=Math.min(20,primalTitanStacks+(doubleTriggered?2:1));
-          if(primalTitanStacks>=20&&!primalTitanTransformed){
+          primalTitanStacks=Math.min(10,primalTitanStacks+(doubleTriggered?2:1));
+          if(primalTitanStacks>=10&&!primalTitanTransformed){
             primalTitanTransformed=true;
             passiveFloatText('titan-form','ASCEND',286,76,'#a4be9a');
           }
