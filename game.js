@@ -1645,19 +1645,15 @@
       if(!secretClass&&state.class==='primaltitan'&&primalTitanStacks>0){
         const titanPulse=.5+.5*Math.sin(t*5);
         c.save();
-        c.globalAlpha=primalTitanTransformed?.25+.18*titanPulse:.18+.12*titanPulse;
-        c.fillStyle=primalTitanTransformed?'#b8d09f':'#8fa477';
-        c.beginPath();c.arc(0,-106,15,0,Math.PI*2);c.fill();
-        c.restore();
+        c.globalAlpha=.25+.12*titanPulse;
         c.strokeStyle=primalTitanTransformed?'#d1dfbd':'#aabd91';
-        c.lineWidth=1.2;c.globalAlpha=.85;
-        c.beginPath();c.arc(0,-106,17,-Math.PI*.82,-Math.PI*.18);c.stroke();
-        c.globalAlpha=1;
+        c.lineWidth=1.2;
+        c.beginPath();c.moveTo(-18,-113);c.lineTo(18,-113);c.stroke();
+        c.restore();
         for(let i=0;i<10;i++){
-          const angle=-Math.PI*.78+i*(Math.PI*1.56/9);
-          const stackX=Math.cos(angle)*17;
-          const stackY=-106+Math.sin(angle)*10;
-          dot(c,stackX,stackY,i<primalTitanStacks?(primalTitanTransformed?'#dce9b6':'#b7ca93'):'#52644c',i<primalTitanStacks?1.8:1);
+          const stackX=-18+i*4;
+          const stackY=-113;
+          dot(c,stackX,stackY,i<primalTitanStacks?(primalTitanTransformed?'#dce9b6':'#b7ca93'):'#52644c',i<primalTitanStacks?2:1.25);
         }
       }
       if(!secretClass&&state.class==='warrior'&&warriorShieldStacks>0){
