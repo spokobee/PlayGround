@@ -386,6 +386,7 @@
   let druidBearAttackCount=0, druidBearAnim=0, druidBearClock=0;
   let thanosClock=0, thanosLaserAnim=0;
   function hasInfinitySet(){return slotNames.every(slot=>isInfinityRarity(state.gear?.[slot]?.rarity))}
+  const INFINITY_SET_PASSIVE={name:'Infinity Ascendance',desc:'Full Infinity set: +200% maximum HP and +300% Defense.'};
   function clearDruidBearProgress(){druidBearAttackCount=0;druidBearAnim=0;druidBearClock=0}
   function clearBerserkerProgress(){berserkerShieldHp=0;berserkerTransformed=false;berserkerHitStacks=0;berserkerShieldGranted=false}
   function clearPrimalTitanProgress(){primalTitanStacks=0;primalTitanTransformed=false;primalTitanAttackCount=0}
@@ -521,7 +522,8 @@
       if(b.lifesteal)passiveLifesteal+=b.lifesteal;
     }
     const astral=cls.passive3==='Starfall Constellation'?Math.min(10,astralStacks):0;
-    let maxHp=Math.round((100+upgradeStatBonus('hp',15)+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
+    const infinitySet=slotNames.every(slot=>isInfinityRarity(state.gear?.[slot]?.rarity));
+    let maxHp=Math.round((100+upgradeStatBonus('hp',15)+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp)*(infinitySet?3:1);
     const warriorShieldDamage=state.class==='warrior'&&warriorShieldStacks>=8?1.20:1;
     const berserker=state.class==='berserker';
     const berserkerLowHp=berserker&&state.hp<=maxHp*.80;
@@ -530,8 +532,7 @@
     const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05)*berserkerHaste;
     const doomDefenseTier=Math.floor(Math.max(0,doomWave(state.wave)-1)/30);
     const doomDefenseShred=(enemy?.doom&&enemy.doomDefenseBroken)?Math.min(.60,(1+doomDefenseTier)*.04):0;
-    const defense=Math.max(0,Math.round((upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense)*(1-doomDefenseShred)));
-    const infinitySet=slotNames.every(slot=>isInfinityRarity(state.gear?.[slot]?.rarity));
+    const defense=Math.max(0,Math.round((upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense)*(1-doomDefenseShred)))*(infinitySet?4:1);
     const infinityCritRate=infinitySet?100:Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit+gear.critRate)+astral*5));
     const infinityDamage=infinitySet?damage*5:damage;
     const infinitySpeed=infinitySet?speed*2:speed;
@@ -663,7 +664,7 @@
         const shieldText=$('#warriorShieldText');
         if(shieldText)shieldText.textContent=`${warriorShieldStacks} / 8 · ${Math.ceil(warriorShieldHp)} shield HP`;
       }
-    }const cls=classes[state.class];const passives=classPassiveList(cls);$('#passiveName').textContent=passives[0]?.name||'—';$('#passiveDesc').textContent=passives[0]?.desc||'Choose a class to awaken a passive.';$('#passiveExtraList').innerHTML=passives.slice(1).map((p,i)=>`<div class="passive-skill"><span>PASSIVE ${['II','III','IV','V','VI'][i]||i+2}</span><b>${p.name}</b><small>${p.desc}</small></div>`).join('');const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;if(rebirthData.count<=0&&currentTab==='rebirth'){currentTab='inventory';state.tab='inventory'}$('#goldText').textContent=state.gold;$('#gemText').textContent=state.gems;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);updateEnemyHP();$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;}
+    }const cls=classes[state.class];const passives=classPassiveList(cls);if(hasInfinitySet())passives.push({...INFINITY_SET_PASSIVE,tag:'INFINITY SET'});$('#passiveName').textContent=passives[0]?.name||'—';$('#passiveDesc').textContent=passives[0]?.desc||'Choose a class to awaken a passive.';$('#passiveExtraList').innerHTML=passives.slice(1).map((p,i)=>`<div class="passive-skill"><span>${p.tag||'PASSIVE '+(['II','III','IV','V','VI'][i]||i+2)}</span><b>${p.name}</b><small>${p.desc}</small></div>`).join('');const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;if(rebirthData.count<=0&&currentTab==='rebirth'){currentTab='inventory';state.tab='inventory'}$('#goldText').textContent=state.gold;$('#gemText').textContent=state.gems;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);updateEnemyHP();$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;}
   function renderTab(){const host=$('#contentPanel');if(currentTab==='rebirth'&&rebirthData.count<=0){currentTab='inventory';state.tab='inventory'}const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));if(currentTab==='inventory'){
       const slotHTML=slotNames.map(s=>{let it=state.gear[s],rarityClass=it?`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`:'';return `<div class="slot ${it?rarityClass:''}"><div class="slot-art">${it?`<div class="gear-sprite gear-${s.toLowerCase()}" role="img" aria-label="${it.name} gear sprite">${gearSprite(it)}</div>`:`<span style="color:#7c8979">${slotGlyph(s)}</span>`}</div><label>${s.toUpperCase()}</label><b title="${it?`${it.name} · ${it.rarity}`:'Empty slot'}">${it?it.name:'— empty —'}</b>${it?`<small class="equipped-rarity ${rarityClass}">${it.rarity}</small><small class="equipped-stats">${itemStats(it)}</small>`:''}</div>`}).join('');
       let filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):[...state.bag];
