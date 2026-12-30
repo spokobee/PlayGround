@@ -741,6 +741,45 @@
     const ch=(x,y)=>Math.round(x+(y-x)*t).toString(16).padStart(2,'0');
     return '#'+ch((ai>>16)&255,(bi>>16)&255)+ch((ai>>8)&255,(bi>>8)&255)+ch(ai&255,bi&255);
   }
+  const INFINITY_GEM_MAPS={
+    Head:[
+      '................','.....kkkkkk.....','...kkllhhllkk...','..kllhhllllhhk..',
+      '.kllhllmmmmllhk.','.klhllmmddmmllk.','kllhlmmddddmmlk.','kllhlmmddddmmlk.',
+      'kllhlmmddddmmlk.','kllhlmmddddmmlk.','.klhllmmddmmllk.','.kllhllmmmmllhk.',
+      '..kllhhllllhhk..','...kkllhhllkk...','.....kkkkkk.....','................'
+    ],
+    Chest:[
+      '................','.......kk.......','......khhk......','.....khllhk.....',
+      '....khllmmhk....','...khllmmmmhk...','..khllmmddmmhk..','..kllmmddddmmk..',
+      '..kllmmddddmmk..','..khllmmddmmhk..','...khllmmmmhk...','....khllmmhk....',
+      '.....khllhk.....','......khhk......','.......kk.......','................'
+    ],
+    Hands:[
+      '................','....kk....kk....','...khhk..khhk...','...khllkkllhk...',
+      '..kkhllmmllhkk..','..kllhmmmmhllk..','..kllmmddmmllk..','..kllmmddmmllk..',
+      '...kkllmmllkk...','....kllmmllk....','.....kllmlk.....','......klmk......',
+      '.......kk.......','................','................','................'
+    ],
+    Boots:[
+      '................','......kkkk......','.....khhhhk.....','....khllllhk....',
+      '...khllmmllhk...','...kllmmddmlk...','...klmmddddmk...','...klmmddddmk...',
+      '...kllmmddmlk...','....kllmmllk....','....kllmmllk....','.....kllmlk.....',
+      '......kllk......','......kllk......','.....kkkkkk.....','................'
+    ],
+    Weapon:[
+      '................','.......kk.......','......khhk......','......klmk......',
+      '.....khllmk.....','.....kllmmk.....','....khllmmdk....','....kllmmddk....',
+      '...khllmmddmk...','...kllmmddddk...','..khllmmddddmk..','..kllmmddddddk..',
+      '..kkllmmmmmmkk..','....kkkkkkkk....','................','................'
+    ]
+  };
+  const INFINITY_GEM_PALETTES={
+    Head:{k:'#02040c',d:'#0b1f6e',m:'#1d7fff',l:'#69b8ff',h:'#e3f4ff'},
+    Chest:{k:'#0a0802',d:'#8a6400',m:'#ffd92f',l:'#fff08a',h:'#fffbe0'},
+    Hands:{k:'#0c0303',d:'#8f1010',m:'#ff3434',l:'#ff7a6b',h:'#ffe0d9'},
+    Boots:{k:'#07030c',d:'#5b1ea6',m:'#b45cff',l:'#d69cff',h:'#f6e5ff'},
+    Weapon:{k:'#020a04',d:'#0b7520',m:'#35e34f',l:'#78ff8b',h:'#e3ffe7'}
+  };
   function gearSpriteKey(item){
     if(item.slot!=='Weapon')return GEAR_SPRITE_MAPS[item.slot]?item.slot:'Chest';
     const name=String(item.name||'').toLowerCase();
@@ -751,11 +790,13 @@
   const gearSpriteCache=new Map();
   function gearSprite(item){
     if(!item)return '';
-    const key=gearSpriteKey(item),fallback={common:['#775b47','#d4b674','#b9ad84'],uncommon:['#566b49','#c4d28a','#b3c58a'],rare:['#4d6270','#b7d6de','#9bc8d4'],epic:['#69516f','#e2b9e8','#d5abe3'],legendary:['#806b35','#f3cf73','#ffe39a'],mythic:['#704f76','#ef9ad7','#ffc1e8'],unique:['#4d5558','#d9e1df','#ffffff'],'ultra secret':['#090909','#c2b889','#e5dcc1'],'super ultra secret':['#3b0808','#ff2020','#ff7777']}[String(item.rarity).toLowerCase()]||['#775b47','#d4b674','#b9ad84'];
-    const cap=item.cap||fallback[0],trim=item.trim||fallback[1],blade=item.blade||fallback[2],cacheKey=`${key}|${cap}|${trim}|${blade}`;
+    const infinity=isInfinityRarity(item.rarity);
+    const infinitySlot=slotNames.includes(item.slot)?item.slot:'Head';
+    const key=infinity?infinitySlot:gearSpriteKey(item),fallback={common:['#775b47','#d4b674','#b9ad84'],uncommon:['#566b49','#c4d28a','#b3c58a'],rare:['#4d6270','#b7d6de','#9bc8d4'],epic:['#69516f','#e2b9e8','#d5abe3'],legendary:['#806b35','#f3cf73','#ffe39a'],mythic:['#704f76','#ef9ad7','#ffc1e8'],unique:['#4d5558','#d9e1df','#ffffff'],'ultra secret':['#090909','#c2b889','#e5dcc1'],'super ultra secret':['#3b0808','#ff2020','#ff7777']}[String(item.rarity).toLowerCase()]||['#775b47','#d4b674','#b9ad84'];
+    const cap=item.cap||fallback[0],trim=item.trim||fallback[1],blade=item.blade||fallback[2],cacheKey=infinity?`infinity-gem|${key}`:`${key}|${cap}|${trim}|${blade}`;
     if(gearSpriteCache.has(cacheKey))return gearSpriteCache.get(cacheKey);
-    const pal={k:'#15100c',d:mixHex(cap,'#080706',.48),m:cap,l:mixHex(cap,blade,.52),h:mixHex(blade,'#ffffff',.45),g:trim,G:mixHex(trim,'#ffffff',.48),b:mixHex(blade,trim,.22),B:mixHex(blade,'#ffffff',.62),s:mixHex(blade,cap,.48),w:'#3e2717',W:'#70462a',t:'#a16b3b'};
-    const map=GEAR_SPRITE_MAPS[key],rects=[];
+    const pal=infinity?INFINITY_GEM_PALETTES[key]:{k:'#15100c',d:mixHex(cap,'#080706',.48),m:cap,l:mixHex(cap,blade,.52),h:mixHex(blade,'#ffffff',.45),g:trim,G:mixHex(trim,'#ffffff',.48),b:mixHex(blade,trim,.22),B:mixHex(blade,'#ffffff',.62),s:mixHex(blade,cap,.48),w:'#3e2717',W:'#70462a',t:'#a16b3b'};
+    const map=infinity?INFINITY_GEM_MAPS[key]:GEAR_SPRITE_MAPS[key],rects=[];
     for(let y=0;y<16;y++){
       const row=map[y]||'';let x=0;
       while(x<16){
