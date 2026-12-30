@@ -1336,8 +1336,8 @@
       if(state.class==='assassin') paintNormalSharpDagger(c,blade,grip,gem);
       else paintVoidCurvedDagger(c,blade,grip,gem);
       c.restore();
-      // Violet crescent trail follows the dagger as it swings.
-      if(pulse>.04){
+      // Void Mushroom gets violet swing trails and hand-anchored impact bursts.
+      if(state.class==='voidmushroom'&&pulse>.04){
         c.save();
         c.globalAlpha=pulse*.78;c.strokeStyle='#6d43c7';c.lineWidth=3.2;c.lineCap='round';
         c.beginPath();c.arc(hx,hy,25+pulse*5,-1.2,.7);c.stroke();
@@ -1347,8 +1347,7 @@
         c.beginPath();c.arc(hx,hy,19+pulse*3,-1,.48);c.stroke();
         c.restore();
       }
-      // Hand-anchored impact burst fires on each hand as its dagger lands.
-      paintVoidHandHitBurst(c,hx,hy,pulse,isLeft);
+      if(state.class==='voidmushroom') paintVoidHandHitBurst(c,hx,hy,pulse,isLeft);
     };
     paintArm(true,leftPulse);
     paintArm(false,rightPulse);
@@ -1371,7 +1370,7 @@
     c.restore();
   }
   function drawVoidDaggerStrikes(c,heroX,enemyX,swing){
-    if(!['voidmushroom','assassin'].includes(state.class)||swing<=0)return;
+    if(state.class!=='voidmushroom'||swing<=0)return;
     const scale=enemyRenderScale();
     // Incoming crescent waves: left hand, then right hand.
     const travel=(start,end,t)=>{
