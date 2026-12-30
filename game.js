@@ -157,7 +157,7 @@
     voidblade:{name:'Voidblade',title:'Edge Beyond Silence',root:'assassin',hp:1.54,damage:2.52,speed:1.62,defense:14,description:'A vanished blade that strikes from beyond mortal sight.',passive:'Event Horizon',passiveDesc:'+18% damage against elites and bosses.'},
     umbralking:{name:'Umbral King',title:'Crown of the Endless Night',root:'assassin',hp:1.78,damage:2.3,speed:1.5,defense:19,description:'A sovereign of shadow with brutal reach and poise.',passive:'Night Court',passiveDesc:'+14% attack pace.'},
     eternalbulwark:{name:'Eternal Bulwark',title:'The Unbroken Mountain',root:'warrior',hp:2.95,damage:2.45,speed:1.02,defense:33,description:'A titanic defender who has outlasted empires.',passive:'Unbroken',passiveDesc:'+25% maximum vitality.'},
-    primaltitan:{name:'Primal Titan',title:'Heart of the Worldroot',root:'warrior',hp:2.32,damage:3.28,speed:0.98,defense:25,description:'Primordial force unleashed beneath iron and bark.',passive:'Worldroot',passiveDesc:'+25% damage.'},
+    primaltitan:{name:'Primal Titan',title:'Heart of the Worldroot',root:'warrior',hp:2.32,damage:3.28,speed:0.98,defense:25,description:'Primordial force unleashed beneath iron and bark.',passive:'Worldroot',passiveDesc:'+25% damage.',passive2:'Titan Ascension',passiveDesc2:'Each hit adds 1 stack against the current enemy (max 20). At 20 stacks, transform into a towering titan.'},
     godseye:{name:'Godseye',title:'The Infinite Constellation',root:'mage',hp:1.82,damage:3.35,speed:1.26,defense:19,description:'Arcane sight and power spanning every constellation.',passive:'Omniscience',passiveDesc:'+18% critical chance.',passive2:'Omniscient Strike',passiveDesc2:'Basic attacks mark targets with True Sight for 5s. Against True Sight, attacks ignore 25% Defense and trigger 1 Arcane Resonance stack. Every 3rd consecutive hit triggers Fatal Gaze: 150% Attack as bonus True Damage and a guaranteed critical strike.'},
     rootlich:{name:'Rootlich',title:'Undying Memory of the Forest',root:'mage',hp:2.18,damage:2.92,speed:1.16,defense:22,description:'The ancient forest given an immortal, terrible will.',passive:'Undying Memory',passiveDesc:'+6% lifesteal.'},
     astralarcher:{name:'Astral Archer',title:'Arrow at the Edge of Dawn',root:'archer',hp:2.24,damage:2.82,speed:1.6,defense:21,description:'A legendary marksman of stars, seasons, and fate.',passive:'Astral Focus',passiveDesc:'+30% critical damage.',passive2:'Dawn Volley',passiveDesc2:'70% chance for a double attack.',passive3:'Starfall Constellation',passiveDesc3:'Every basic attack surrounds the enemy with a star, stacking up to 10. Each stack reduces enemy defense by 5% and grants you +5% damage, +5% attack speed, +5% critical chance, and +25% critical damage until that enemy dies. Reaching 10 stacks drops a huge star that deals 120% damage.'},
@@ -374,7 +374,9 @@
   let warriorShieldStacks=0, warriorShieldHp=0;
   let berserkerShieldHp=0, berserkerTransformed=false, berserkerHitStacks=0;
   let berserkerShieldGranted=false;
+  let primalTitanStacks=0, primalTitanTransformed=false;
   function clearBerserkerProgress(){berserkerShieldHp=0;berserkerTransformed=false;berserkerHitStacks=0;berserkerShieldGranted=false}
+  function clearPrimalTitanProgress(){primalTitanStacks=0;primalTitanTransformed=false}
   function refreshBerserkerThresholds(){
     if(state.class!=='berserker')return;
     const stats=calc();
@@ -548,7 +550,7 @@
       state.advances[milestone]=key;state.class=key;
       state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
     }
-    astralStacks=0;astralStarAnim=0;warriorShieldStacks=0;warriorShieldHp=0;clearBerserkerProgress();clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();updateUI();renderTab();save();toast(secretChoice?`Secret class ${classes[key].name} awakened permanently.`:`${classes[key].name} class chosen permanently.`)
+    astralStacks=0;astralStarAnim=0;warriorShieldStacks=0;warriorShieldHp=0;clearBerserkerProgress();clearPrimalTitanProgress();clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();updateUI();renderTab();save();toast(secretChoice?`Secret class ${classes[key].name} awakened permanently.`:`${classes[key].name} class chosen permanently.`)
   }
   function xpGoal(){return Math.round(90*Math.pow(state.level,1.28)+20)}
   function fmt(n){return Number.isInteger(n)?n:n.toFixed(1)}
@@ -588,7 +590,7 @@
     state.bag.push(item);
   }
   function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');const secretUnlock=state.level===SECRET_CLASS_LEVEL&&!state.initialClass&&!state.class;const normalMilestone=[10,20,40,60,100,200,500,1000].includes(state.level)&&state.initialClass!=='secret';if(normalMilestone||secretUnlock){currentTab='class';state.tab='class';toast(secretUnlock?'Level 150 reached — a hidden calling awakens!':state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
-  function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearAssassinPoison();clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();let doomGoldMultiplier=enemy.doom?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*doomGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':defeatedEnemy.dragon?'Ancient Dragon defeated · gems claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!')}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
+  function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearAssassinPoison();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();let doomGoldMultiplier=enemy.doom?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*doomGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':defeatedEnemy.dragon?'Ancient Dragon defeated · gems claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!')}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
   function allocate(stat,count=1){count=Number(count)||1;if(state.points<1)return;count=Math.min(count,state.points);for(let i=0;i<count;i++){state.points--;state.stats[stat]++;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+10)}updateUI();renderTab();save();toast(`${stat.toUpperCase()} improved ×${count}.`)}
   function upgradePurchaseMultiplier(resultRank){return resultRank>=100?2.5:resultRank>=10?1.5:1}
   function upgradeNextMultiplier(stat){return upgradePurchaseMultiplier((Number(state.upgrade[stat])||0)+1)}
@@ -1513,6 +1515,29 @@
     const axe=(x,y,angle)=>{c.save();c.translate(x,y);c.rotate(angle);box(c,-1,-2,3,22,'#674b35');box(c,-5,-6,11,7,metal);box(c,2,-8,5,12,'#d6dddd');box(c,-5,-6,5,7,'#8e9b9e');c.restore()};
     axe(-23,-24+bob,-.38+Math.sin(swing*7)*.16);axe(22,-24+bob,.38-Math.sin(swing*7)*.16);
   }
+  function paintPrimalTitanHeroForm(c,t,swing,walking){
+    const bob=Math.sin(t*4)*1.2, skin='#c69c72',shade='#8f604b',bark='#6b4a32',moss='#5f7d4d',bone='#d8cc9a';
+    c.save();c.scale(1.48,1.48);
+    box(c,-24,1,48,5,'#10180f99');
+    // Towering chibi titan: oversized muscle-bound frame, bark armor, and a wild leaf mane.
+    box(c,-16,-19,32,22,shade);box(c,-13,-16,26,18,skin);
+    box(c,-23,-13+bob,12,11,bark);box(c,11,-13+bob,12,11,bark);
+    box(c,-29,-34+bob,16,25,shade);box(c,-27,-31+bob,13,20,skin);
+    box(c,13,-34+bob,16,25,skin);box(c,14,-31+bob,13,20,skin);
+    box(c,-30,-17+bob,16,8,bark);box(c,14,-17+bob,16,8,bark);
+    box(c,-10,-47+bob,20,24,skin);box(c,-13,-44+bob,26,8,bark);
+    box(c,-14,-64+bob,28,20,skin);box(c,-15,-69+bob,30,8,bark);
+    box(c,-18,-74+bob,36,9,moss);box(c,-14,-82+bob,28,11,moss);
+    box(c,-22,-61+bob,7,24,moss);box(c,15,-61+bob,7,24,moss);
+    box(c,-20,-40+bob,5,24,bark);box(c,15,-40+bob,5,24,bark);
+    box(c,-8,-57+bob,4,4,'#2c241d');box(c,4,-57+bob,4,4,'#2c241d');
+    box(c,-7,-50+bob,14,3,'#5f3a2d');box(c,-3,-49+bob,6,2,bone);
+    // Bark bracers and rooted shoulder plates complete the Colossal Titan silhouette.
+    box(c,-27,-28+bob,18,7,bark);box(c,9,-28+bob,18,7,bark);
+    box(c,-15,-23,12,6,bark);box(c,3,-23,12,6,bark);
+    box(c,-14,-12,10,13,bark);box(c,4,-12,10,13,bark);
+    c.restore();
+  }
   function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0,doubleShot=false){
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
     const walking=Math.sin(t*7)*1.5;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
@@ -1526,6 +1551,11 @@
       }
       if(state.class==='berserker'&&berserkerTransformed){
         paintBerserkerHeroForm(c,t,swing,walking);
+        c.restore();
+        return;
+      }
+      if(state.class==='primaltitan'&&primalTitanTransformed){
+        paintPrimalTitanHeroForm(c,t,swing,walking);
         c.restore();
         return;
       }
@@ -2367,6 +2397,7 @@
     if(arcaneStacks>0){arcaneTimer-=dt;if(arcaneTimer<=0){arcaneStacks=0;arcaneTimer=0}}
     if(!classHasPassive('Omniscient Strike')){trueSightTimer=0;trueSightHits=0}
     if(!classHasPassive('Venom Edge')&&poisonStacks>0)clearAssassinPoison();
+    if(state.class!=='primaltitan'&&(primalTitanStacks>0||primalTitanTransformed))clearPrimalTitanProgress();
     if(state.class!=='warrior'&&(warriorShieldStacks>0||warriorShieldHp>0)){warriorShieldStacks=0;warriorShieldHp=0}
     if(trueSightTimer>0){trueSightTimer-=dt;if(trueSightTimer<=0){trueSightTimer=0;trueSightHits=0}}
     if(!classHasPassive('Starfall Constellation')){astralStacks=0;astralStarAnim=0}
@@ -2375,7 +2406,7 @@
       deadTimer-=dt;
       if(deadTimer<=0){
         const rewind=Math.max(1,Math.floor(state.highestWave*.90));
-        state.wave=rewind;clearAssassinPoison();warriorShieldStacks=0;warriorShieldHp=0;clearBerserkerProgress();clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();enemy=makeEnemy(state.wave);enemyIdentity++;updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
+        state.wave=rewind;clearAssassinPoison();warriorShieldStacks=0;warriorShieldHp=0;clearBerserkerProgress();clearPrimalTitanProgress();clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();enemy=makeEnemy(state.wave);enemyIdentity++;updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
@@ -2478,6 +2509,13 @@
         }
         enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit-voidBackstabHit-voidRiftHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
         if(state.class==='berserker'&&berserkerTransformed&&hit>0)berserkerHitStacks=Math.min(200,berserkerHitStacks+(doubleTriggered?2:1));
+        if(state.class==='primaltitan'&&hit>0){
+          primalTitanStacks=Math.min(20,primalTitanStacks+(doubleTriggered?2:1));
+          if(primalTitanStacks>=20&&!primalTitanTransformed){
+            primalTitanTransformed=true;
+            passiveFloatText('titan-form','ASCEND',286,76,'#a4be9a');
+          }
+        }
         if(passiveNames.includes('Venom Edge')&&enemy.alive&&enemy.hp>0){
           poisonStacks=Math.min(5,poisonStacks+1);
         }
@@ -2687,13 +2725,13 @@
     }else{
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
-        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);clearAssassinPoison();clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();enemy=makeEnemy(state.wave);enemyIdentity++;updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
+        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);clearAssassinPoison();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();enemy=makeEnemy(state.wave);enemyIdentity++;updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
         $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
       }
     }
   }
   function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
-  function rebirth(){warriorShieldStacks=0;warriorShieldHp=0;if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;clearBerserkerProgress();rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;clearAssassinPoison();clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);enemyIdentity++;elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
+  function rebirth(){warriorShieldStacks=0;warriorShieldHp=0;if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;clearBerserkerProgress();clearPrimalTitanProgress();rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;clearAssassinPoison();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);enemyIdentity++;elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sellAll!==undefined)sellAllUnequipped();else if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
   function updateCombatSpeedLabel(){
