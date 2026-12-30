@@ -1525,9 +1525,6 @@
     box(c,-12,-22+bob,8,16,shellLight);box(c,4,-22+bob,8,16,shellLight);
     box(c,-13,-20+bob,26,4,bark);box(c,-11,-16+bob,22,3,seam);
     box(c,-25,-13+bob,12,12,shellShade);box(c,13,-13+bob,12,12,shellShade);
-    box(c,-29,-35+bob,15,26,shellShade);box(c,-27,-32+bob,12,21,shell);
-    box(c,14,-35+bob,15,26,shellShade);box(c,15,-32+bob,12,21,shell);
-    box(c,-30,-18+bob,17,9,shellLight);box(c,13,-18+bob,17,9,shellLight);
     box(c,-10,-48+bob,20,29,shellShade);box(c,-8,-46+bob,16,25,shell);
     box(c,-12,-43+bob,24,5,shellLight);box(c,-10,-37+bob,20,3,bark);
     box(c,-15,-64+bob,30,19,shell);box(c,-17,-68+bob,34,8,shellShade);
@@ -1539,6 +1536,32 @@
     // Thick bark/armored plates frame the shoulder, arms, and shins.
     box(c,-29,-30+bob,19,8,bark);box(c,10,-30+bob,19,8,bark);
     box(c,-16,-24+bob,13,7,bark);box(c,3,-24+bob,13,7,bark);
+
+    // Alternating armored punches. The attack count selects which arm leads;
+    // swing advances it from wind-up to a forward impact and back.
+    const leftPunch=(primalTitanAttackCount%2===1);
+    const rightPunch=!leftPunch;
+    const punch=Math.sin(Math.max(0,swing)*Math.PI);
+    const idleWalk=walking;
+    const leftReach=leftPunch?punch*20:0;
+    const rightReach=rightPunch?punch*20:0;
+    const leftLift=leftPunch?-punch*7:idleWalk*.35;
+    const rightLift=rightPunch?-punch*7:-idleWalk*.35;
+
+    c.save();
+    c.translate(-28,-22+bob);c.rotate((-18+leftLift)*Math.PI/180);
+    box(c,-10,-8,17,25,shellShade);box(c,-8,-6,13,18,shell);
+    box(c,-12-leftReach*.28,-1,17,9,shellLight);
+    box(c,-15-leftReach*.48,-3,9,12,shellLight);
+    c.restore();
+
+    c.save();
+    c.translate(28,-22+bob);c.rotate((18-rightLift)*Math.PI/180);
+    box(c,-7,-8,17,25,shellShade);box(c,-5,-6,13,18,shell);
+    box(c,-5+rightReach*.28,-1,17,9,shellLight);
+    box(c,6+rightReach*.48,-3,9,12,shellLight);
+    c.restore();
+
     box(c,-15,-12+bob,11,15,shellShade);box(c,4,-12+bob,11,15,shellShade);
     box(c,-15,-10+bob,11,4,bark);box(c,4,-10+bob,11,4,bark);
     // Keep the straight Titan stack counter visible over the transformed form.
