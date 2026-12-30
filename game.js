@@ -335,7 +335,7 @@
   try { state = Object.assign(structuredClone(base), JSON.parse(localStorage.getItem(STORE)||'{}')); } catch { state = structuredClone(base); }
   state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.highestWave=Math.max(1,Math.floor(Number(state.highestWave)||1),Math.floor(Number(state.wave)||1));state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));
   state.gems=Math.max(0,Math.floor(Number(state.gems)||0));
-  const COMBAT_SPEED_PRESETS=[1,30,40,50,100];
+  const COMBAT_SPEED_PRESETS=[1,2,5,10,20,30,40,50,100];
   const savedSpeed=Number(state.speedMode)||1;
   state.speedMode=COMBAT_SPEED_PRESETS.reduce((best,preset)=>Math.abs(preset-savedSpeed)<Math.abs(best-savedSpeed)?preset:best,COMBAT_SPEED_PRESETS[0]);
   const validSkins=['classic','ember','moss','frost','void','royal'];
@@ -450,10 +450,10 @@
       if(b.lifesteal)passiveLifesteal+=b.lifesteal;
     }
     const astral=cls.passive3==='Starfall Constellation'?Math.min(10,astralStacks):0;
-    let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
-    const damage=(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*(1+astral*.05);
-    const speed=(1+state.upgrade.speed*.08+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05);
-    const defense=state.upgrade.defense*2+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense+passiveDefense;
+    let maxHp=Math.round((100+upgradeStatBonus('hp',15)+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
+    const damage=(12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*(1+astral*.05);
+    const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05);
+    const defense=upgradeStatBonus('defense',2)+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense+passiveDefense;
     const critRate=Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+gear.critRate+passiveCrit)+astral*5));
     return{maxHp,damage,speed,defense,critRate,critDamage:r.critDamage*25+passiveCritDamage+astral*25,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal),astralStacks:astral}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
@@ -497,9 +497,18 @@
   function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');const secretUnlock=state.level===SECRET_CLASS_LEVEL&&!state.initialClass&&!state.class;const normalMilestone=[10,20,40,60,100,200,500,1000].includes(state.level)&&state.initialClass!=='secret';if(normalMilestone||secretUnlock){currentTab='class';state.tab='class';toast(secretUnlock?'Level 150 reached — a hidden calling awakens!':state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
   function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();let doomGoldMultiplier=enemy.doom?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*doomGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':defeatedEnemy.dragon?'Ancient Dragon defeated · gems claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!')}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
   function allocate(stat,count=1){count=Number(count)||1;if(state.points<1)return;count=Math.min(count,state.points);for(let i=0;i<count;i++){state.points--;state.stats[stat]++;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+10)}updateUI();renderTab();save();toast(`${stat.toUpperCase()} improved ×${count}.`)}
+  function upgradePurchaseMultiplier(resultRank){return resultRank>=100?2.5:resultRank>=10?1.5:1}
+  function upgradeNextMultiplier(stat){return upgradePurchaseMultiplier((Number(state.upgrade[stat])||0)+1)}
+  function upgradeStatBonus(stat,base){
+    const rank=Math.max(0,Math.floor(Number(state.upgrade[stat])||0));
+    const firstTier=Math.min(rank,9);
+    const secondTier=Math.min(Math.max(0,rank-9),90)*1.5;
+    const thirdTier=Math.max(0,rank-99)*2.5;
+    return base*(firstTier+secondTier+thirdTier);
+  }
   function upgradeCost(stat){let baseCost={hp:50,damage:55,speed:65,defense:60}[stat];return Math.round(baseCost*Math.pow(1.55,state.upgrade[stat]))}
   function affordableUpgradeCount(stat,limit){let total=0,purchased=0,rank=state.upgrade[stat];const baseCost={hp:50,damage:55,speed:65,defense:60}[stat];while(purchased<limit){const cost=Math.round(baseCost*Math.pow(1.55,rank+purchased));if(total+cost>state.gold)break;total+=cost;purchased++}return purchased}
-  function buyUpgrade(stat,count=1){count=Number(count)||1;count=affordableUpgradeCount(stat,count);if(count<1){toast('Not enough gold for that upgrade.');return}for(let i=0;i<count;i++){const cost=upgradeCost(stat);state.gold-=cost;state.upgrade[stat]++;if(stat==='hp')state.hp+=15}updateUI();renderTab();save();toast(`${stat.toUpperCase()} permanently improved ×${count}.`)}
+  function buyUpgrade(stat,count=1){count=Number(count)||1;count=affordableUpgradeCount(stat,count);if(count<1){toast('Not enough gold for that upgrade.');return}for(let i=0;i<count;i++){const cost=upgradeCost(stat);state.gold-=cost;state.upgrade[stat]++;if(stat==='hp')state.hp+=15*upgradePurchaseMultiplier(state.upgrade[stat])}updateUI();renderTab();save();toast(`${stat.toUpperCase()} permanently improved ×${count}.`)}
   function equipItem(id){let i=state.bag.findIndex(x=>x.id===id);if(i<0)return;let item=state.bag.splice(i,1)[0],old=state.gear[item.slot];state.gear[item.slot]=item;if(old)state.bag.unshift(old);state.hp=Math.min(calc().maxHp,state.hp);updateUI();renderTab();save();toast(`${item.name} equipped`)}
    function itemPower(it){return (it.damage||0)+(it.hp||0)+(it.defense||0)+(it.speed||0)*20+(it.critRate||0)*10}
    function weaponPower(it){return it.slot==='Weapon'?(it.damage||0):itemPower(it)}
@@ -525,8 +534,9 @@
       const definitions=[['hp','♥','Vitality','+10 maximum HP','MAX HP',calc().maxHp],['damage','⚔','Might','+2 attack power','DAMAGE',fmt(calc().damage)],['speed','⌁','Agility','+0.05 movement & attack pace','PACE',fmt(calc().speed)],['defense','⬟','Guard','+1.5% damage mitigation','MITIGATION',`${fmt(calc().defense)}%`]];
       host.innerHTML=`<div class="section-heading"><div><h3>Wayfarer attributes</h3><p>Spend earned points permanently. Each level grants three points.</p></div><span class="subtle-label">${state.points} POINT${state.points===1?'':'S'} AVAILABLE</span></div><div class="stat-grid">${definitions.map(([id,icon,title,desc,label,val])=>`<div class="stat-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><div class="upgrade-controls">${[1,5,50,100].map(count=>`<button data-allocate="${id}" data-allocate-count="${count}" ${state.points<count?'disabled':''}>×${count}</button>`).join('')}</div></div>`).join('')}</div>`;
     }else if(currentTab==='upgrades'){
-      const defs=[['hp','♥','Hardy cap','+15 maximum HP per rank','MAX HP',calc().maxHp],['damage','⚔','Keen edge','+2 attack damage per rank','DAMAGE',fmt(calc().damage)],['speed','⌁','Fleet foot','+0.08 combat & movement pace','PACE',fmt(calc().speed)],['defense','⬟','Ironbark','+2% damage mitigation','MITIGATION',`${fmt(calc().defense)}%`]];
-      host.innerHTML=`<div class="section-heading"><div><h3>Old-growth blessings</h3><p>Permanent improvements. Prices compound by ×1.55 with every purchase.</p></div><span class="subtle-label">● ${state.gold} GOLD</span></div><div class="upgrade-grid">${defs.map(([id,icon,title,desc,label,val])=>`<div class="upgrade-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><div class="upgrade-controls">${[1,5,50,100].map(count=>`<button data-upgrade="${id}" data-upgrade-count="${count}" ${state.gold<upgradeCost(id)||affordableUpgradeCount(id,count)<1?'disabled':''}>×${count}</button>`).join('')}</div></div>`).join('')}</div>`;
+      const upgradeDesc=(stat,base,text)=>{const mult=upgradeNextMultiplier(stat);return `+${fmt(base*mult)}${text} per rank · ×${fmt(mult)}`};
+      const defs=[['hp','♥','Hardy cap',upgradeDesc('hp',15,' maximum HP'),'MAX HP',calc().maxHp],['damage','⚔','Keen edge',upgradeDesc('damage',2,' attack damage'),'DAMAGE',fmt(calc().damage)],['speed','⌁','Fleet foot',upgradeDesc('speed',.08,' combat & movement pace'),'PACE',fmt(calc().speed)],['defense','⬟','Ironbark',upgradeDesc('defense',2,'% damage mitigation'),'MITIGATION',`${fmt(calc().defense)}%`]];
+      host.innerHTML=`<div class="section-heading"><div><h3>Old-growth blessings</h3><p>Permanent improvements. Prices compound by ×1.55 with every purchase. 10th purchase: ×1.5 · 100th purchase: ×2.5.</p></div><span class="subtle-label">● ${state.gold} GOLD</span></div><div class="upgrade-grid">${defs.map(([id,icon,title,desc,label,val])=>`<div class="upgrade-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><div class="upgrade-controls">${[1,5,50,100].map(count=>`<button data-upgrade="${id}" data-upgrade-count="${count}" ${state.gold<upgradeCost(id)||affordableUpgradeCount(id,count)<1?'disabled':''}>×${count}</button>`).join('')}</div></div>`).join('')}</div>`;
     }else if(currentTab==='rebirth'){
       const r=rebirthData.rewards;
       const defs=[
