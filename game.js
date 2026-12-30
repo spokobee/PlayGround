@@ -208,7 +208,7 @@
     nihilblade:{name:'Nihil Blade',title:'The End of All Roads',root:'assassin',hp:2.96,damage:4.9,speed:2.18,defense:28,description:'A blade that ends every road it crosses.',passive:'Absolute Nihil',passiveDesc:'+42% damage and +30% critical damage.',bonus:{damage:1.42,critDamage:30}},
     eclipseempress:{name:'Eclipse Empress',title:'Empress of the Final Star',root:'assassin',hp:3.2,damage:4.64,speed:2.1,defense:31,description:'An empress crowned when the last star goes dark.',passive:'Sovereign Eclipse',passiveDesc:'+26% critical chance and +22% attack pace.',bonus:{critRate:26,speed:1.22}},
     godmushroom:{name:'God Mushroom',title:'The Radiant Spore',root:'secret',hp:3.05,damage:3.3,speed:1.32,defense:28,description:'A luminous mushroom blessed by dawn. Its halo shelters the weary and burns away corruption.',passive:'Absolute Decay',passiveDesc:'Every hit adds a permanent Entropy mark for this enemy, increasing damage taken by 1–2% and lowering defense. Marks have no cap.',passive2:'Omnipresent Echo',passiveDesc2:'Every fourth basic attack repeats all other on-hit passives for 80% damage. Echo cannot repeat itself.',passive3:'Genesis Bloom',passiveDesc3:'Every six hits create a Bloom stack; the next auto-attack becomes a divine pillar with bonus true/execute damage and briefly delays the next enemy attack.',passives:[{name:'Sovereign Tithe',desc:'Every fifth basic attack restores vitality or grants a temporary shield; strength scales with boss strength.'},{name:'Ascendant Tempo',desc:'Genesis Bloom triggers grant 2.5 seconds of greatly increased attack pace and faster cooldown recovery toward Echo and Bloom.'},{name:'Immortal Veil',desc:'Every ninth auto-attack grants a one-hit ward that negates or reduces 80% of the next incoming attack and reflects spore damage.'}],bonus:{hp:1.2,defense:18}},
-    demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal. After 10 basic attacks, become the God of Hell; each following hit grants +3% attack speed, and the fourth hit awakens a 150%-damage Demonic Slash that strikes at twice your pace until the enemy falls.'},
+    demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal. After 10 basic attacks, become the God of Hell; each following hit grants +3% attack speed, and every fourth hit triggers a 150%-damage Demonic Slash that strikes at twice your pace until the enemy falls.',passive2:'Hellspore Frenzy',passiveDesc2:'Every basic attack applies a Scorch stack and a Curse stack to the enemy. Scorch burns over time and Curse lowers enemy defense. Each attack also grants a Frenzy stack whose attack speed grows stronger as your vitality falls.'},
     voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.'},
     cosmicmushroom:{name:'Cosmic Mushroom',title:'The Starroot Wanderer',root:'secret',hp:3,damage:3.72,speed:1.7,defense:25,description:'A mushroom grown from a fallen constellation, moving with the rhythm of orbiting worlds.',passive:'Starroot Tempo',passiveDesc:'+20% attack pace and +15% critical chance.'}
   };
@@ -353,6 +353,7 @@
   let godTempoTimer=0, godTitheCounter=0, godVeilCounter=0, godVeilActive=false;
   let godEnemyWindupDelay=0, godPillarAnim=0, godEchoAnim=0, godVeilAnim=0, godTitheAnim=0;
   let demonBasicHits=0, demonHellForm=false, demonHellSpeedStacks=0, demonHellAttackCount=0, demonSlashActive=false, demonSlashClock=0, demonSlashAnim=0;
+  let demonScorchStacks=0, demonCurseStacks=0, demonFrenzyStacks=0, demonScorchClock=0, demonTransformAnim=0;
   let weatherEffect=null;
   let particles=[]; let currentTab = state.tab || 'inventory';
   let inventoryFilter=null;
@@ -421,7 +422,8 @@
   let doomBossAttackScale=doom&&boss?1.65:1;let critRate=doom&&boss?28:0;let critDamage=doom&&boss?225:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate,critDamage,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,attack:Math.round(attackBase*waveScale*doomAttackScale*doomBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function mitigateEnemyDamage(target,raw,ignore=0,trueDamage=false){
     if(trueDamage)return Math.max(1,Math.round(raw));
-    const shred=target===enemy?activeAstralStacks()*.05:0;
+    const curseShred=target===enemy&&classHasPassive('Hellspore Frenzy')?Math.min(.60,demonCurseStacks*.03):0;
+    const shred=target===enemy?Math.min(.85,activeAstralStacks()*.05+curseShred):0;
     const defense=(Number(target?.defense)||0)*(1-shred);
     return Math.max(1,Math.round(raw*(1-defense*(1-ignore)/100)));
   }
@@ -451,7 +453,7 @@
     let maxHp=Math.round((100+state.upgrade.hp*15+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
     const damage=(12+state.upgrade.damage*2+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*(1+astral*.05);
     const speed=(1+state.upgrade.speed*.08+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05);
-    const defense=Math.min(90,state.upgrade.defense*2+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense+passiveDefense);
+    const defense=state.upgrade.defense*2+state.stats.defense*1.5+r.defense*3+gear.defense+cls.defense+passiveDefense;
     const critRate=Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+gear.critRate+passiveCrit)+astral*5));
     return{maxHp,damage,speed,defense,critRate,critDamage:r.critDamage*25+passiveCritDamage+astral*25,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal),astralStacks:astral}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
@@ -484,7 +486,7 @@
       state.advances[milestone]=key;state.class=key;
       state.hp=Math.max(1,Math.min(calc().maxHp,Math.round(healthRatio*calc().maxHp)));
     }
-    astralStacks=0;astralStarAnim=0;updateUI();renderTab();save();toast(secretChoice?`Secret class ${classes[key].name} awakened permanently.`:`${classes[key].name} class chosen permanently.`)
+    astralStacks=0;astralStarAnim=0;clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();updateUI();renderTab();save();toast(secretChoice?`Secret class ${classes[key].name} awakened permanently.`:`${classes[key].name} class chosen permanently.`)
   }
   function xpGoal(){return Math.round(90*Math.pow(state.level,1.28)+20)}
   function fmt(n){return Number.isInteger(n)?n:n.toFixed(1)}
@@ -493,7 +495,7 @@
   function itemName(slot,rarity){const names={Head:['Cap of the Deepwood','Cinder-Crown','Snowmelt Shroomcap'],Chest:['Barkweave Hauberk','Emberguard Vest','Frostbound Carapace'],Hands:['Mossgrip Mitts','Ash-knuckle Wraps','Rimeclasp Gloves'],Boots:['Fernstalker Boots','Cinderstep Greaves','Tundra Treads'],Weapon:['Thornwake Blade','Coalheart Cleaver','Winterspore Glaive']};const pool=names[slot]||names.Weapon;return pool[Math.floor(Math.random()*pool.length)]}
   function rollLoot(guaranteed=false){if(!guaranteed&&Math.random()>.27)return;let r=Math.random(),rarity=r<.50?0:r<.80?1:r<.94?2:r<.97?3:r<.98?4:r<.986?5:r<.998?6:7;if(enemy.secretBoss){rarity=7}else if(!enemy.boss){rarity=Math.min(rarity,5)}else if(enemy.dragon){rarity=r<.40?4:r<.65?5:r<.85?6:7}else{rarity=r<.55?4:r<.78?5:r<.93?6:7}let slot=slotNames[Math.floor(Math.random()*slotNames.length)];if(enemy.doom&&enemy.boss&&Math.random()<.001){rarity=8;toast('Super Ultra Secret gear dropped!')}let mult=rarityData[rarity][1],power=Math.max(1,Math.round((2+state.wave*.14)*mult)),rarityName=rarityData[rarity][0],palette={common:['#775b47','#d4b674','#b9ad84'],uncommon:['#566b49','#c4d28a','#b3c58a'],rare:['#4d6270','#b7d6de','#9bc8d4'],epic:['#69516f','#e2b9e8','#d5abe3'],legendary:['#806b35','#f3cf73','#ffe39a'],mythic:['#704f76','#ef9ad7','#ffc1e8'],unique:['#4d5558','#d9e1df','#ffffff'],'ultra secret':['#090909','#c2b889','#e5dcc1'],'super ultra secret':['#3b0808','#ff2020','#ff7777']}[rarityName];let statCount=rarity>=5?5:rarity>=3?3:rarity>=2?2:rarity===1?2:1;let item={id:Date.now()+Math.random(),name:itemName(slot,rarityName),slot,rarity:rarityName,damage:0,hp:0,speed:0,defense:0,critRate:0,cap:palette[0],trim:palette[1],armor:palette[0],blade:palette[2]};let preferred={Weapon:'damage',Chest:'hp',Head:'hp',Boots:'speed',Hands:'defense'}[slot];let allowed=['damage','hp','speed','defense','critRate'];let stats=[preferred,...allowed.filter(stat=>stat!==preferred).sort(()=>Math.random()-.5)].slice(0,statCount);const highRarityScale={legendary:{damage:.82,hp:2.25,speed:.016,defense:.68,crit:.062},mythic:{damage:.92,hp:2.40,speed:.017,defense:.72,crit:.068},unique:{damage:1.04,hp:2.55,speed:.018,defense:.76,crit:.075},'ultra secret':{damage:1.16,hp:2.70,speed:.019,defense:.82,crit:.082},'super ultra secret':{damage:1.32,hp:3.05,speed:.021,defense:.94,crit:.095}}[rarityName];for(const stat of stats){if(stat==='damage')item.damage=Math.max(1,Math.round(power*(highRarityScale?highRarityScale.damage:.75)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))));else if(stat==='hp')item.hp=Math.max(2,Math.round(power*(highRarityScale?highRarityScale.hp:2.5)*(highRarityScale?(.92+Math.random()*.16):(.85+Math.random()*.3))));else if(stat==='speed')item.speed=+(power*(highRarityScale?highRarityScale.speed:.018)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))).toFixed(2);else if(stat==='defense')item.defense=Math.max(1,Math.round(power*(highRarityScale?highRarityScale.defense:.62)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))));else item.critRate=+(power*(highRarityScale?highRarityScale.crit:.07)*(highRarityScale?(.9+Math.random()*.2):(.75+Math.random()*.35))).toFixed(1)}state.bag.unshift(item);let pageCount=Math.max(1,Math.ceil(state.bag.length/25));if(state.inventoryPage>pageCount-1)state.inventoryPage=pageCount-1;if(state.bag.length===25)toast('Satchel page 1 filled — page 2 can hold 25 more.');else toast(`${item.rarity.toUpperCase()} ${slot.toLowerCase()} found: ${item.name}`)}
   function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');const secretUnlock=state.level===SECRET_CLASS_LEVEL&&!state.initialClass&&!state.class;const normalMilestone=[10,20,40,60,100,200,500,1000].includes(state.level)&&state.initialClass!=='secret';if(normalMilestone||secretUnlock){currentTab='class';state.tab='class';toast(secretUnlock?'Level 150 reached — a hidden calling awakens!':state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
-  function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearWindrangerProgress();let doomGoldMultiplier=enemy.doom?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*doomGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':defeatedEnemy.dragon?'Ancient Dragon defeated · gems claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!')}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
+  function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();let doomGoldMultiplier=enemy.doom?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*doomGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':defeatedEnemy.dragon?'Ancient Dragon defeated · gems claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!')}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
   function allocate(stat,count=1){count=Number(count)||1;if(state.points<1)return;count=Math.min(count,state.points);for(let i=0;i<count;i++){state.points--;state.stats[stat]++;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+10)}updateUI();renderTab();save();toast(`${stat.toUpperCase()} improved ×${count}.`)}
   function upgradeCost(stat){let baseCost={hp:50,damage:55,speed:65,defense:60}[stat];return Math.round(baseCost*Math.pow(1.55,state.upgrade[stat]))}
   function affordableUpgradeCount(stat,limit){let total=0,purchased=0,rank=state.upgrade[stat];const baseCost={hp:50,damage:55,speed:65,defense:60}[stat];while(purchased<limit){const cost=Math.round(baseCost*Math.pow(1.55,rank+purchased));if(total+cost>state.gold)break;total+=cost;purchased++}return purchased}
@@ -520,10 +522,10 @@
       const sellAllTotal=state.bag.reduce((sum,it)=>sum+sellValue(it),0);
       host.innerHTML=`<div class="section-heading"><div><h3>Pack & panoply</h3><p>Found relics can be equipped or sold. Each piece changes your silhouette.</p></div><span class="subtle-label">${state.bag.length} ITEMS · ${Math.max(1,Math.ceil(state.bag.length/25))*25} STORAGE</span></div><div class="inventory-layout"><div><div class="subtle-label" style="margin-bottom:7px">EQUIPPED GEAR</div><div class="equip-grid">${slotHTML}</div></div><div><div class="inventory-filter-section"><div class="subtle-label">SORT BY SLOT · RAREST TO COMMON</div><div class="inventory-filters">${[['all','SHOW ALL'],['Head','HEAD'],['Chest','CHEST'],['Hands','HANDS'],['Boots','BOOTS'],['Weapon','WEAPON']].map(([value,label])=>`<button data-inventory-filter="${value}" class="${(inventoryFilter||'all')===value?'active':''}">${label}</button>`).join('')}</div><button class="sell-all-btn" data-sell-all ${state.bag.length?'':'disabled'}>SELL ALL UNEQUIPPED${state.bag.length?` (${state.bag.length}) · +${sellAllTotal} G`:''}</button></div><div class="satchel-heading"><div class="subtle-label">${satchelLabel}</div>${pageNav}</div><div class="item-grid">${slots}</div></div></div>`;
     }else if(currentTab==='stats'){
-      const definitions=[['hp','♥','Vitality','+10 maximum HP','MAX HP',calc().maxHp],['damage','⚔','Might','+2 attack power','DAMAGE',fmt(calc().damage)],['speed','⌁','Agility','+0.05 movement & attack pace','PACE',fmt(calc().speed)],['defense','⬟','Guard','+1.5% damage mitigation · capped at 90%','MITIGATION',`${fmt(calc().defense)}%`]];
+      const definitions=[['hp','♥','Vitality','+10 maximum HP','MAX HP',calc().maxHp],['damage','⚔','Might','+2 attack power','DAMAGE',fmt(calc().damage)],['speed','⌁','Agility','+0.05 movement & attack pace','PACE',fmt(calc().speed)],['defense','⬟','Guard','+1.5% damage mitigation','MITIGATION',`${fmt(calc().defense)}%`]];
       host.innerHTML=`<div class="section-heading"><div><h3>Wayfarer attributes</h3><p>Spend earned points permanently. Each level grants three points.</p></div><span class="subtle-label">${state.points} POINT${state.points===1?'':'S'} AVAILABLE</span></div><div class="stat-grid">${definitions.map(([id,icon,title,desc,label,val])=>`<div class="stat-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><div class="upgrade-controls">${[1,5,50,100].map(count=>`<button data-allocate="${id}" data-allocate-count="${count}" ${state.points<count?'disabled':''}>×${count}</button>`).join('')}</div></div>`).join('')}</div>`;
     }else if(currentTab==='upgrades'){
-      const defs=[['hp','♥','Hardy cap','+15 maximum HP per rank','MAX HP',calc().maxHp],['damage','⚔','Keen edge','+2 attack damage per rank','DAMAGE',fmt(calc().damage)],['speed','⌁','Fleet foot','+0.08 combat & movement pace','PACE',fmt(calc().speed)],['defense','⬟','Ironbark','+2% damage mitigation · capped at 90%','MITIGATION',`${fmt(calc().defense)}%`]];
+      const defs=[['hp','♥','Hardy cap','+15 maximum HP per rank','MAX HP',calc().maxHp],['damage','⚔','Keen edge','+2 attack damage per rank','DAMAGE',fmt(calc().damage)],['speed','⌁','Fleet foot','+0.08 combat & movement pace','PACE',fmt(calc().speed)],['defense','⬟','Ironbark','+2% damage mitigation','MITIGATION',`${fmt(calc().defense)}%`]];
       host.innerHTML=`<div class="section-heading"><div><h3>Old-growth blessings</h3><p>Permanent improvements. Prices compound by ×1.55 with every purchase.</p></div><span class="subtle-label">● ${state.gold} GOLD</span></div><div class="upgrade-grid">${defs.map(([id,icon,title,desc,label,val])=>`<div class="upgrade-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><div class="upgrade-controls">${[1,5,50,100].map(count=>`<button data-upgrade="${id}" data-upgrade-count="${count}" ${state.gold<upgradeCost(id)||affordableUpgradeCount(id,count)<1?'disabled':''}>×${count}</button>`).join('')}</div></div>`).join('')}</div>`;
     }else if(currentTab==='rebirth'){
       const r=rebirthData.rewards;
@@ -1202,6 +1204,86 @@
     }
     c.restore();
   }
+  function drawHellsporeMark(c,x,y){
+    if(demonScorchStacks<=0&&demonCurseStacks<=0)return;
+    c.save();
+    const pulse=.78+.22*Math.sin(sceneTick*8);
+    c.textAlign='center';c.font='bold 6px monospace';c.globalAlpha=pulse;
+    c.fillStyle='#ff9a5c';c.fillText(`SCORCH ${demonScorchStacks}`,x-25,y-11);
+    c.fillStyle='#c79aff';c.fillText(`CURSE ${demonCurseStacks}`,x+25,y-11);
+    if(demonScorchStacks>0){
+      c.globalAlpha=.22*pulse;c.fillStyle='#ff5a32';c.beginPath();c.arc(x-25,y,6,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      box(c,x-27,y-3,4,6,'#e84a32');box(c,x-26,y-5,2,7,'#ffb066');
+    }
+    if(demonCurseStacks>0){
+      c.globalAlpha=.24*pulse;c.fillStyle='#8f5bc7';c.beginPath();c.arc(x+25,y,6,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      c.strokeStyle='#d6b0ff';c.lineWidth=1;
+      c.beginPath();c.moveTo(x+25,y-4);c.lineTo(x+29,y);c.lineTo(x+25,y+4);c.lineTo(x+21,y);c.closePath();c.stroke();
+      box(c,x+24,y-1,2,2,'#f4e4ff');
+    }
+    c.restore();
+  }
+  function drawDemonicMushroomEffects(c,heroX,enemyX){
+    if(!classHasPassive('Crimson Hunger'))return;
+    const maxHp=calc().maxHp,missingHp=maxHp>0?Math.max(0,Math.min(1,1-state.hp/maxHp)):0;
+    c.save();
+    // Infernal aura grows sharper in God of Hell form and at low vitality.
+    c.globalAlpha=(demonHellForm?.26:.12)+missingHp*.10;
+    c.fillStyle=demonHellForm?'#ff4b32':'#8f2f2f';
+    c.beginPath();c.ellipse(heroX-1,142,18+Math.min(10,demonHellSpeedStacks*.15)+missingHp*4,38+Math.min(12,demonHellSpeedStacks*.18)+missingHp*5,0,0,Math.PI*2);c.fill();
+    if(demonHellForm){
+      c.globalAlpha=.78;c.strokeStyle='#ff7a4d';c.lineWidth=1.3;
+      c.beginPath();c.ellipse(heroX,137,24,43,0,0,Math.PI*2);c.stroke();
+      for(let i=0;i<5;i++){
+        const ang=sceneTick*2.6+i*Math.PI*2/5;
+        dot(c,heroX+Math.cos(ang)*22,137+Math.sin(ang)*39,i%2?'#ffb066':'#ff4b32',2);
+      }
+    }
+    // Transformation burst: God of Hell awakens.
+    if(demonTransformAnim>0){
+      const p=Math.max(0,1-demonTransformAnim/.8);
+      c.globalAlpha=(1-p)*.85;c.strokeStyle='#ff6a45';c.lineWidth=2;
+      c.beginPath();c.arc(heroX,132,12+p*48,0,Math.PI*2);c.stroke();
+      c.globalAlpha=(1-p)*.4;c.fillStyle='#ff4b32';c.beginPath();c.arc(heroX,132,10+p*30,0,Math.PI*2);c.fill();
+    }
+    // Demonic Slash: three-pronged crimson arc tearing toward the enemy.
+    if(demonSlashAnim>0){
+      const duration=.42,progress=Math.max(0,Math.min(1,1-demonSlashAnim/duration)),fade=Math.sin(progress*Math.PI);
+      const sx=heroX+20,ex=enemyX-10,x=sx+(ex-sx)*progress,y=145-Math.sin(progress*Math.PI)*24;
+      c.globalAlpha=fade*.95;c.strokeStyle='#ff4b32';c.lineWidth=4;
+      c.beginPath();c.moveTo(x-20,y-18);c.quadraticCurveTo(x+12,y-6,x+26,y+14);c.stroke();
+      c.strokeStyle='#ffd0a0';c.lineWidth=1.4;
+      c.beginPath();c.moveTo(x-17,y-15);c.quadraticCurveTo(x+9,y-7,x+21,y+9);c.stroke();
+      for(let i=0;i<3;i++)dot(c,x-10+i*10,y-10+i*7,'#ff8a5c',2);
+    }
+    // Readiness and trigger feedback on the arena canvas.
+    c.globalAlpha=1;c.textAlign='center';c.font='bold 6px monospace';
+    if(!demonHellForm){
+      c.fillStyle='#e7a08a';c.fillText(`GOD OF HELL ${demonBasicHits}/10`,heroX,73);
+      for(let i=0;i<10;i++){
+        const px=heroX-18+i*4;
+        box(c,px,78,3,2,i<demonBasicHits?'#ff5a38':'#3a1c20');
+      }
+    }else{
+      c.fillStyle='#ffb06a';c.fillText(`GOD OF HELL +${demonHellSpeedStacks*3}% AS`,heroX,72);
+      if(demonSlashActive){
+        c.fillStyle='#ffd0a0';c.fillText('DEMONIC SLASH ACTIVE',heroX,80);
+        for(let i=0;i<4;i++)dot(c,heroX-9+i*5,84,i<3?'#ff5a38':'#ffb066',2);
+      }else{
+        c.fillStyle='#ff9a7a';c.fillText(`SLASH ${demonHellAttackCount}/4`,heroX,80);
+        for(let i=0;i<4;i++){
+          const px=heroX-10+i*5;
+          box(c,px,84,3,3,i<demonHellAttackCount?'#ff8a5c':'#3a1c20');
+        }
+      }
+    }
+    if(classHasPassive('Hellspore Frenzy')){
+      const bonus=Math.round(demonFrenzyStacks*(.8+missingHp*3.2));
+      c.fillStyle=missingHp>.5?'#ffcf8a':'#d9a990';
+      c.fillText(`FRENZY ${demonFrenzyStacks} · +${bonus}% AS`,heroX,92);
+    }
+    c.restore();
+  }
   function drawWindArrow(c,heroX,enemyX){
     if(windArrowAnim<=0)return;
     const duration=.48,progress=Math.max(0,Math.min(1,1-windArrowAnim/duration));
@@ -1223,6 +1305,7 @@
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
     groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0,heroDoubleShot>0&&heroAttackAnim>0);
     drawGodMushroomEffects(ctx,heroX,enemyX);
+    drawDemonicMushroomEffects(ctx,heroX,enemyX);
     drawWindArrow(ctx,heroX,enemyX);
     if(fireballAnim>0){
       const duration=.55, progress=Math.max(0,Math.min(1,1-fireballAnim/duration));
@@ -1261,6 +1344,7 @@
       if(meteorBurn>0){drawBurnMark(ctx,enemyX,nextMarkY);nextMarkY-=12}
       if(trueSightHits>0){drawTrueSightMark(ctx,enemyX,nextMarkY,trueSightHits);nextMarkY-=12}
       if(astralStacks>0){drawAstralMark(ctx,enemyX,nextMarkY,activeAstralStacks());nextMarkY-=12}
+      if(demonScorchStacks>0||demonCurseStacks>0){drawHellsporeMark(ctx,enemyX,nextMarkY);nextMarkY-=12}
       if(arcaneStacks>0){drawArcaneMarks(ctx,enemyX,nextMarkY,arcaneStacks)}
     }
     if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
@@ -1269,7 +1353,24 @@
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
   function clearWindrangerProgress(){windrangerStacks=0;windArrowAnim=0}
   function clearGodMushroomProgress(){godEntropyMarks=0;godEchoCounter=0;godBloomHits=0;godBloomReady=false;godTempoTimer=0;godTitheCounter=0;godVeilCounter=0;godVeilActive=false;godEnemyWindupDelay=0;godPillarAnim=0;godEchoAnim=0;godVeilAnim=0;godTitheAnim=0}
-  function combatPace(stats){const astralHaste=1+(stats.astralStacks||0)*.05;const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.02:1;const godTempo=classHasPassive('Ascendant Tempo')&&godTempoTimer>0?1.65:1;return Math.min(2.25,stats.speed/astralHaste)*astralHaste*windHaste*godTempo}
+  function clearDemonicMushroomProgress(){demonBasicHits=0;demonHellForm=false;demonHellSpeedStacks=0;demonHellAttackCount=0;demonSlashActive=false;demonSlashClock=0;demonSlashAnim=0;demonScorchStacks=0;demonCurseStacks=0;demonFrenzyStacks=0;demonScorchClock=0;demonTransformAnim=0}
+  function triggerDemonSlash(stats){
+    if(!enemy.alive||enemy.hp<=0)return 0;
+    demonSlashAnim=.42;
+    const slashHit=mitigateEnemyDamage(enemy,stats.damage*1.50);
+    enemy.hp=Math.max(0,enemy.hp-slashHit);updateEnemyHP();
+    floatText(`Demonic Slash -${slashHit}`,292,56,'#ff6b4a');
+    return slashHit;
+  }
+  function combatPace(stats){
+    const astralHaste=1+(stats.astralStacks||0)*.05;
+    const windHaste=classHasPassive('Gale Rhythm')?1+Math.min(20,windrangerStacks)*.02:1;
+    const godTempo=classHasPassive('Ascendant Tempo')&&godTempoTimer>0?1.65:1;
+    const hellFormHaste=classHasPassive('Crimson Hunger')&&demonHellForm?1+demonHellSpeedStacks*.03:1;
+    const missingHp=stats.maxHp>0?Math.max(0,Math.min(1,1-state.hp/stats.maxHp)):0;
+    const hellsporeHaste=classHasPassive('Hellspore Frenzy')?1+demonFrenzyStacks*(.008+missingHp*.032):1;
+    return Math.min(2.25,stats.speed/astralHaste)*astralHaste*windHaste*godTempo*hellFormHaste*hellsporeHaste;
+  }
   function sceneStep(dt){
     dt=Math.max(0,Math.min(.05,dt||0));
     let remaining=dt*Math.max(1,Math.min(100,Number(state.speedMode)||1));
@@ -1288,6 +1389,9 @@
     particleClock+=dt;
     heroAttackAnim=Math.max(0,heroAttackAnim-dt);heroDoubleShot=Math.max(0,heroDoubleShot-dt);fireballAnim=Math.max(0,fireballAnim-dt);windArrowAnim=Math.max(0,windArrowAnim-dt);arcaneBurstAnim=Math.max(0,arcaneBurstAnim-dt);fatalGazeAnim=Math.max(0,fatalGazeAnim-dt);enemyAttackAnim=Math.max(0,enemyAttackAnim-dt);astralStarAnim=Math.max(0,astralStarAnim-dt);
     godTempoTimer=Math.max(0,godTempoTimer-dt);godEnemyWindupDelay=Math.max(0,godEnemyWindupDelay-dt);godPillarAnim=Math.max(0,godPillarAnim-dt);godEchoAnim=Math.max(0,godEchoAnim-dt);godVeilAnim=Math.max(0,godVeilAnim-dt);godTitheAnim=Math.max(0,godTitheAnim-dt);
+    demonSlashAnim=Math.max(0,demonSlashAnim-dt);demonTransformAnim=Math.max(0,demonTransformAnim-dt);
+    if(!classHasPassive('Crimson Hunger')&&(demonBasicHits||demonHellForm||demonHellSpeedStacks||demonHellAttackCount||demonSlashActive||demonSlashAnim||demonTransformAnim))clearDemonicMushroomProgress();
+    if(!classHasPassive('Hellspore Frenzy')&&(demonScorchStacks||demonCurseStacks||demonFrenzyStacks||demonScorchClock)){demonScorchStacks=0;demonCurseStacks=0;demonFrenzyStacks=0;demonScorchClock=0}
     if(!classHasPassive('Arcane Resonance')&&!classHasPassive('Omniscient Strike')){arcaneStacks=0;arcaneTimer=0}
     if(arcaneStacks>0){arcaneTimer-=dt;if(arcaneTimer<=0){arcaneStacks=0;arcaneTimer=0}}
     if(!classHasPassive('Omniscient Strike')){trueSightTimer=0;trueSightHits=0}
@@ -1298,7 +1402,7 @@
       deadTimer-=dt;
       if(deadTimer<=0){
         const rewind=state.highestWave>=1000?900:Math.max(1,Math.floor(state.highestWave*.8));
-        state.wave=rewind;clearWindrangerProgress();clearGodMushroomProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
+        state.wave=rewind;clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
@@ -1310,6 +1414,16 @@
       if(meteorBurnTick<=0&&meteorBurn>0&&enemy.alive){
         meteorBurnTick=1;const burnHit=mitigateEnemyDamage(enemy,stats.damage*.10);enemy.hp-=burnHit;updateEnemyHP();floatText(`Burn -${burnHit}`,292,48,'#d88a62');
         if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;awardKill();return}
+      }
+      if(enemy.alive&&enemy.hp>0&&classHasPassive('Hellspore Frenzy')&&demonScorchStacks>0){
+        demonScorchClock+=dt;
+        if(demonScorchClock>=1){
+          demonScorchClock=Math.max(0,demonScorchClock-1);
+          const scorchHit=mitigateEnemyDamage(enemy,stats.damage*.06*Math.min(30,demonScorchStacks));
+          enemy.hp=Math.max(0,enemy.hp-scorchHit);updateEnemyHP();
+          floatText(`Scorch -${scorchHit}`,292,48,'#ff9a5c');
+          if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();return}
+        }
       }
       const attackInterval=Math.max(.36,.95/Math.max(.65,combatPace(stats)*(tempestHaste>0?1.50:1)));
       if(combatClock>=attackInterval){
@@ -1347,6 +1461,35 @@
           windArrowHit=mitigateEnemyDamage(enemy,arrowDamage);
         }
         enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
+        const demonMushroom=classHasPassive('Crimson Hunger');
+        if(demonMushroom&&enemy.alive&&enemy.hp>0){
+          if(!demonHellForm){
+            demonBasicHits=Math.min(10,demonBasicHits+1);
+            if(demonBasicHits>=10){
+              demonHellForm=true;
+              demonHellAttackCount=0;
+              demonSlashActive=false;
+              demonSlashClock=0;
+              demonTransformAnim=.8;
+              floatText('GOD OF HELL',109,64,'#ff6a45');
+            }
+          }else{
+            demonHellSpeedStacks++;
+            demonHellAttackCount++;
+            if(demonHellAttackCount>=4){
+              demonHellAttackCount=0;
+              demonSlashActive=true;
+              demonSlashClock=0;
+              triggerDemonSlash(stats);
+            }
+          }
+          if(classHasPassive('Hellspore Frenzy')&&enemy.hp>0){
+            demonScorchStacks=Math.min(30,demonScorchStacks+1);
+            demonCurseStacks=Math.min(20,demonCurseStacks+1);
+            demonFrenzyStacks=Math.min(30,demonFrenzyStacks+1);
+            floatText(`Scorch ${demonScorchStacks} · Curse ${demonCurseStacks}`,292,72,'#ff9a78');
+          }
+        }
         const godMushroom=classHasPassive('Absolute Decay');
         if(godMushroom&&enemy.alive){
           godEntropyMarks++;
@@ -1443,6 +1586,16 @@
           }
         }
       }
+      if(enemy.alive&&enemy.hp>0&&classHasPassive('Crimson Hunger')&&demonHellForm&&demonSlashActive){
+        const slashPace=combatPace(stats)*(tempestHaste>0?1.50:1);
+        const slashInterval=Math.max(.18,Math.max(.36,.95/Math.max(.65,slashPace))*.5);
+        demonSlashClock+=dt;
+        if(demonSlashClock>=slashInterval){
+          demonSlashClock=Math.max(0,demonSlashClock-slashInterval);
+          triggerDemonSlash(stats);
+          if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
+        }
+      }
       if(enemy.alive){
         if(tempestStun<=0)enemyAttackClock+=dt;
         if(tempestStun<=0&&enemyAttackClock>=enemy.attackSpeed){
@@ -1466,13 +1619,13 @@
     }else{
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
-        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);clearWindrangerProgress();clearGodMushroomProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
+        victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
         $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
       }
     }
   }
   function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;sceneStep(dt);drawScene();requestAnimationFrame(loop)}
-  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;clearWindrangerProgress();clearGodMushroomProgress();currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
+  function rebirth(){if(state.highestWave<100){toast('Rebirth requires Wave 100 or higher.');return}const reward=rebirthPointsForWave(state.highestWave);if(!confirm(`REBIRTH: award ${reward} Rebirth Stats point${reward===1?'':'s'} for reaching wave ${state.highestWave} and reset this run? Rebirth Stats, gems, and skins persist.`))return;rebirthData.points+=reward;rebirthData.count++;const preservedGems=state.gems, preservedOwnedSkins=[...state.ownedSkins], preservedEquippedSkin=state.equippedSkin;localStorage.removeItem(STORE);state=structuredClone(base);state.gems=preservedGems;state.ownedSkins=preservedOwnedSkins;state.equippedSkin=preservedOwnedSkins.includes(preservedEquippedSkin)?preservedEquippedSkin:'classic';state.gold=Math.max(state.gold,120);state.hp=calc().maxHp;clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();currentTab='inventory';state.tab='inventory';inventoryFilter=null;enemy=makeEnemy(1);elapsed=0;combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;particleClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;deadTimer=0;sceneTick=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;particles=[];updateEnemyHP();updateUI();renderTab();save();toast(`Rebirth ${rebirthData.count} complete — +${reward} Rebirth Stat points. Gold gains increased.`)}
   document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.tab==='rebirth'&&rebirthData.count<=0)return;if(btn.dataset.tab==='class'&&state.level<10){toast('Reach level 10 to choose a class.');return}currentTab=btn.dataset.tab;state.tab=currentTab;renderTab();save()}));
   $('#contentPanel').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.skinAction){buyOrEquipSkin(b.dataset.skinAction);return}if(b.dataset.inventoryFilter){inventoryFilter=b.dataset.inventoryFilter==='all'?null:b.dataset.inventoryFilter;state.inventoryPage=0;renderTab();return}if(b.dataset.rebirthUpgrade){buyRebirthUpgrade(b.dataset.rebirthUpgrade,Number(b.dataset.rebirthCount||1));return}if(b.dataset.inventoryPage){const filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):state.bag;const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(pageCount-1,state.inventoryPage+(b.dataset.inventoryPage==='next'?1:-1)));renderTab();save();return}if(b.dataset.allocate)allocate(b.dataset.allocate,Number(b.dataset.allocateCount||1));if(b.dataset.upgrade)buyUpgrade(b.dataset.upgrade,Number(b.dataset.upgradeCount||1));if(b.dataset.equip)equipItem(Number(b.dataset.equip));if(b.dataset.sellAll!==undefined)sellAllUnequipped();else if(b.dataset.sell)sellItem(Number(b.dataset.sell));if(b.dataset.class)selectClass(b.dataset.class)});
   function updateCombatSpeedLabel(){
