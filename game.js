@@ -1556,10 +1556,23 @@
     c.restore();
 
     c.save();
-    c.translate(28,-22+bob);c.rotate((18-rightLift)*Math.PI/180);
-    box(c,-7,-8,17,25,shellShade);box(c,-5,-6,13,18,shell);
-    box(c,-5+rightReach*.28,-1,17,9,shellLight);
-    box(c,6+rightReach*.48,-3,9,12,shellLight);
+    c.translate(28,-22+bob);
+    c.rotate((-leftPunch?5:2)*Math.PI/180);
+    const rightBaseY=-rightLift;
+    box(c,-7,-8+rightBaseY,17,25,shellShade);
+    box(c,-5,-6+rightBaseY,13,18,shell);
+
+    // Right arm punches directly toward the enemy (positive X), using a
+    // shoulder reach, short upper arm, and a large forward fist.
+    if(rightPunch){
+      c.translate(rightReach*.18,-punch*2);
+      box(c,2,-1,17+rightReach*.45,10,shellLight);
+      box(c,13+rightReach*.45,-4,11,15,shellShade);
+      box(c,18+rightReach*.55,-6,14,13,shellLight);
+    }else{
+      box(c,2,-1,17,9,shellLight);
+      box(c,14,-3,10,12,shellShade);
+    }
     c.restore();
 
     box(c,-15,-12+bob,11,15,shellShade);box(c,4,-12+bob,11,15,shellShade);
