@@ -1353,7 +1353,7 @@
     c.restore();
   }
   function drawVoidDaggerStrikes(c,heroX,enemyX,swing){
-    if(state.class!=='voidmushroom'||swing<=0)return;
+    if(!['voidmushroom','assassin'].includes(state.class)||swing<=0)return;
     const scale=enemyRenderScale();
     // Incoming crescent waves: left hand, then right hand.
     const travel=(start,end,t)=>{
@@ -1529,7 +1529,7 @@
         box(c,25,-25,5,8,grip);
         box(c,24,-25,7,6,glove);
         box(c,handX,-24,6,6,glove);
-      }else if(secretClass==='voidmushroom'){
+      }else if(secretClass==='voidmushroom'||weaponClass==='assassin'){
         // Dual sharp curved daggers in both arms, swinging left hand then right hand.
         paintVoidMushroomArms(c,t,swing,body,bodyShade,glove,blade,grip,gem);
       }else{
