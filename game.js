@@ -565,8 +565,8 @@
   function slotForType(type){return slotNames.find(n=>n.toLowerCase()===type.toLowerCase())||'Weapon'}
   function itemName(slot,rarity){const names={Head:['Cap of the Deepwood','Cinder-Crown','Snowmelt Shroomcap'],Chest:['Barkweave Hauberk','Emberguard Vest','Frostbound Carapace'],Hands:['Mossgrip Mitts','Ash-knuckle Wraps','Rimeclasp Gloves'],Boots:['Fernstalker Boots','Cinderstep Greaves','Tundra Treads'],Weapon:['Thornwake Blade','Coalheart Cleaver','Winterspore Glaive']};const pool=names[slot]||names.Weapon;return pool[Math.floor(Math.random()*pool.length)]}
   function rollLoot(guaranteed=false){
-    // Independent 20% kill roll; it is not blocked by the ordinary 27% loot gate.
-    if(Math.random()<.20){
+    // Independent 0.01% kill roll; it is not blocked by the ordinary 27% loot gate.
+    if(Math.random()<.0001){
       const rarity=9,slot=slotNames[Math.floor(Math.random()*slotNames.length)],rarityName=rarityData[rarity][0];
       const mult=rarityData[rarity][1],power=Math.max(1,Math.round((2+state.wave*.14)*mult));
       const palette=['#05071a','#1d7fff','#69b8ff'];
