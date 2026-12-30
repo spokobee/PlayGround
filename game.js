@@ -2088,9 +2088,13 @@
       if(arcaneStacks>0){drawArcaneMarks(ctx,enemyX,nextMarkY,arcaneStacks)}
     }
     if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
-    for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/1.1);ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
+    for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/(p.duration||1.1));ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
   }
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
+  function passiveFloatText(key,text,x,y,color){
+    if(particles.some(p=>p.passive&&p.key===key))return;
+    particles.push({text,x,y,color,life:.62,duration:.62,size:7,passive:true,key});
+  }
   function clearWindrangerProgress(){windrangerStacks=0;windArrowAnim=0}
   function clearGodMushroomProgress(){godEntropyMarks=0;godEchoCounter=0;godBloomHits=0;godBloomReady=false;godTempoTimer=0;godTitheCounter=0;godVeilCounter=0;godVeilActive=false;godEnemyWindupDelay=0;godPillarAnim=0;godEchoAnim=0;godVeilAnim=0;godTitheAnim=0}
   function clearDemonicMushroomProgress(){demonBasicHits=0;demonHellForm=false;demonHellSpeedStacks=0;demonHellAttackCount=0;demonSlashActive=false;demonSlashClock=0;demonSlashAnim=0;demonScorchStacks=0;demonCurseStacks=0;demonFrenzyStacks=0;demonScorchClock=0;demonTransformAnim=0;demonSlashMarks=[];demonSlashPartIndex=0}
@@ -2192,7 +2196,7 @@
         if(readyEchoes.length)voidEchoQueue=voidEchoQueue.filter(echo=>echo.timer>0);
         for(const echo of readyEchoes){
           if(!enemy.alive||enemy.hp<=0||echo.enemyIdentity!==enemyIdentity)continue;
-          const echoHit=echo.damage;enemy.hp=Math.max(0,enemy.hp-echoHit);updateEnemyHP();voidEchoAnim=.4;
+          const echoHit=echo.damage;enemy.hp=Math.max(0,enemy.hp-echoHit);updateEnemyHP();voidEchoAnim=.4;passiveFloatText('void-echo','ECHO',286,86,'#aaa0dd');
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();return;}
         }
       }
@@ -2235,7 +2239,7 @@
         let voidAttackNumber=0;
         if(voidKit){voidAttackCount++;voidAttackNumber=voidAttackCount;}
         const voidBackstab=voidKit&&voidSilenceHits<3;
-        if(voidBackstab)voidSilenceHits++;
+        if(voidBackstab){voidSilenceHits++;passiveFloatText('void-silence','SILENT',286,86,'#aaa0dd')}
         const attackCritDamage=stats.critDamage+windCritDamage+(voidNullTimer>0?voidNullCritBonus:0);
         const baseHitDamage=stats.damage*conditionalDamage*windDamage;
         let crit=false,bothCrit=false,rawHit=0;
@@ -2266,6 +2270,7 @@
             voidRiftMarks=0;
             voidRiftHit=mitigateEnemyDamage(enemy,stats.damage*2.5,0,true);
             voidBlindNext=true;
+            passiveFloatText('void-rift','RIFT',286,76,'#b3a5e8');
           }
         }
         enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit-voidBackstabHit-voidRiftHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
@@ -2285,11 +2290,11 @@
             if(critSteal>0)enemy.critRate=Math.max(0,enemy.critRate-critSteal);
             voidNullAtkStolen+=actualAtkSteal;voidNullCritStolen+=critSteal;
             voidNullCritBonus+=10+critSteal*3;voidNullTimer=3;
-
+            passiveFloatText('void-null','SIPHON',286,76,'#b3a5e8');
           }
           if(voidPhaseCooldown<=0&&(bothCrit||voidAttackNumber%3===0)){
             voidPhaseTimer=.6;voidPhaseCooldown=2;voidPhaseDodgeNext=true;voidPhaseAnim=.6;voidShadowAnim=.6;
-
+            passiveFloatText('void-phase','PHASE',286,76,'#aaa0dd');
           }
         }
         const demonMushroom=classHasPassive('Crimson Hunger');
@@ -2302,7 +2307,7 @@
               demonSlashActive=false;
               demonSlashClock=0;
               demonTransformAnim=.8;
-
+              passiveFloatText('demon-form','HELLFORM',286,76,'#e58c58');
             }
           }else{
             demonHellSpeedStacks=Math.min(34,demonHellSpeedStacks+1);
@@ -2312,6 +2317,7 @@
               demonSlashActive=true;
               demonSlashClock=0;
               triggerDemonSlash(stats);
+              passiveFloatText('demon-slash','SLASH',286,86,'#e58c58');
             }
           }
           if(classHasPassive('Hellspore Frenzy')&&enemy.hp>0){
@@ -2339,12 +2345,13 @@
           if(echoTriggered){
             godEchoCounter=0;godEchoAnim=.55;
             const echoHit=mitigateEnemyDamage(enemy,stats.damage*.80);
-            enemy.hp=Math.max(0,enemy.hp-echoHit);updateEnemyHP();
+            enemy.hp=Math.max(0,enemy.hp-echoHit);updateEnemyHP();passiveFloatText('god-echo','ECHO',286,86,'#d9b8e4');
 
           }
           if(bloomPillar){
             godBloomHits=0;godBloomReady=false;
             godTempoTimer=2.5;godPillarAnim=.7;godEnemyWindupDelay=1.1;
+            passiveFloatText('god-bloom','BLOOM',286,76,'#d9b8e4');
             const executeBonus=enemy.max>=stats.damage*8?stats.damage*.35:stats.damage*.15;
             const pillarHit=mitigateEnemyDamage(enemy,stats.damage*1.35+executeBonus,0,true);
             enemy.hp=Math.max(0,enemy.hp-pillarHit);updateEnemyHP();
@@ -2352,6 +2359,7 @@
           }
           if(titheTriggered){
             godTitheCounter=0;godTitheAnim=.55;
+            passiveFloatText('god-tithe','TITHE',108,91,'#b4d58c');
             const bossStrength=enemy.boss?1.75:enemy.elite?1.25:1;
             const tithe=Math.round((stats.maxHp*.025+(enemy.attack||0)*.18)*bossStrength);
             state.hp=Math.min(stats.maxHp,state.hp+tithe);updateUI();
@@ -2362,7 +2370,8 @@
 
           }
         }
-        if(fatalGazeTriggered)fatalGazeAnim=.68;
+        if(fatalGazeTriggered){fatalGazeAnim=.68;passiveFloatText('fatal-gaze','GAZE',286,76,'#c9b8e4')}
+        if(windArrowTriggered)passiveFloatText('wind-arrow','GALE',286,86,'#a8cdd8');
 
         floatText(`${crit?'CRIT ':''}${doubleTriggered?'×2 ':''}-${hit}`,292,105,crit?'#efcf73':'#f1d8ae');
 
@@ -2372,7 +2381,7 @@
         if(enemy.alive&&passiveNames.includes('Starfall Constellation')&&astralStacks<10){
           astralStacks++;
           if(astralStacks===10){
-            astralStarAnim=.7;
+            astralStarAnim=.7;passiveFloatText('starfall','STARFALL',286,76,'#e3d58c');
             const starHit=mitigateEnemyDamage(enemy,calc().damage*1.2);
             enemy.hp=Math.max(0,enemy.hp-starHit);updateEnemyHP();
 
@@ -2383,6 +2392,7 @@
         if(enemy.alive&&(omniscientStrike||passiveNames.includes('Arcane Resonance'))){
           if(arcaneStacks>=5){
             arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=.65;
+            passiveFloatText('arcane-burst','BURST',286,76,'#b7a5dc');
             const magicPower=stats.damage;
             const severHit=mitigateEnemyDamage(enemy,stats.damage*1.2+magicPower*.8);
             enemy.hp=Math.max(0,enemy.hp-severHit);updateEnemyHP();
@@ -2394,7 +2404,7 @@
         }
         if(enemy.alive&&passiveNames.includes('Fireball')&&Math.random()<.15){
           const fireHit=mitigateEnemyDamage(enemy,stats.damage*.60);
-          enemy.hp=Math.max(0,enemy.hp-fireHit);updateEnemyHP();fireballAnim=.55;
+          enemy.hp=Math.max(0,enemy.hp-fireHit);updateEnemyHP();fireballAnim=.55;passiveFloatText('fireball','SPARK',286,86,'#e8a56e');
 
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
         }
@@ -2405,7 +2415,7 @@
             const weatherRoll=Math.floor(Math.random()*4),weather=[['Lightning',1.80,'#f4e38c'],['Heavy Rain',.20,'#9fc6d7'],['Sun Ray',1.00,'#f1b76b'],['Meteor Shower',.50,'#df7b5f']][weatherRoll];
             const weatherCrit=weatherRoll===0;
             const weatherHit=mitigateEnemyDamage(enemy,stats.damage*weather[1]);enemy.hp=Math.max(0,enemy.hp-weatherHit);updateEnemyHP();
-            weatherEffect={kind:weather[0],life:weather[0]==='Heavy Rain'?1.25:.9,duration:weather[0]==='Heavy Rain'?1.25:.9};
+            weatherEffect={kind:weather[0],life:weather[0]==='Heavy Rain'?1.25:.9,duration:weather[0]==='Heavy Rain'?1.25:.9};passiveFloatText('tempest','TEMPEST',286,76,'#b9d1dc');
             if(weatherRoll===0)tempestStun=3;if(weatherRoll===1)tempestHaste=8;if(weatherRoll===3){meteorBurn=30;meteorBurnTick=1}particleClock=.25;
             if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill()}
           }
@@ -2429,14 +2439,15 @@
           const blindMiss=classHasPassive('Phase Rend')&&voidBlindNext;
           enemyAttackAnim=.32;
           if(phaseDodge||blindMiss){
-            if(phaseDodge){voidPhaseDodgeNext=false;voidSilenceHits=0;voidShadowAnim=.6}
-            if(blindMiss)voidBlindNext=false;
+            if(phaseDodge){voidPhaseDodgeNext=false;voidSilenceHits=0;voidShadowAnim=.6;passiveFloatText('void-dodge','DODGE',108,91,'#aaa0dd')}
+            if(blindMiss){voidBlindNext=false;passiveFloatText('void-blind','BLIND',108,91,'#b3a5e8')}
           }else{
             const doomBossCrit=enemy.critRate>0&&Math.random()*100<enemy.critRate;
             const incoming=doomBossCrit?enemy.attack*(1+enemy.critDamage/100):enemy.attack;
             let damage=Math.max(1,Math.round(incoming*(1-guardMitigation(stats.defense)/100)));
             if(classHasPassive('Immortal Veil')&&godVeilActive){
               godVeilActive=false;godVeilAnim=.8;
+              passiveFloatText('god-veil','VEIL',108,91,'#b4d58c');
               const reflected=mitigateEnemyDamage(enemy,stats.damage*.45,0,true);
               enemy.hp=Math.max(0,enemy.hp-reflected);updateEnemyHP();
               damage=Math.max(1,Math.round(damage*.20));
