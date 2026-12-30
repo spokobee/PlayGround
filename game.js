@@ -430,7 +430,7 @@
     const catalogKind=ENEMY_CATALOG[kind];
     let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];
     let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());
-    let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];if(doom)name=`Doom ${name}`;let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let doomHpScale=doom?6*Math.pow(1.012,Math.max(0,w-1000)):1;let doomAttackScale=doom?3*Math.pow(1.006,Math.max(0,w-1000)):1;let max=Math.max(1,Math.round(baseHp*waveScale*doomHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);if(doom&&boss){let doomBossDepth=Math.max(0,w-1000);attackSpeed=Math.max(.18,attackSpeed*(1-Math.min(.42,doomBossDepth*.002))*.62);}
+    let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];if(doom)name=`Doom ${name}`;let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let doomHpScale=doom?6*Math.pow(1.012,Math.max(0,w-1000)):1;let doomAttackScale=doom?4.5*Math.pow(1.0065,Math.max(0,w-1000)):1;let max=Math.max(1,Math.round(baseHp*waveScale*doomHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);if(doom){let doomBossDepth=Math.max(0,w-1000);attackSpeed=Math.max(.16,attackSpeed*.76*(boss?(1-Math.min(.42,doomBossDepth*.002))*.62:1));}
   const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret','super ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768'],'super ultra secret':['#3b0808','#ff2020','#ff7777']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
   let doomBossAttackScale=doom&&boss?1.65:1;let critRate=doom&&boss?28:0;let critDamage=doom&&boss?225:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate,critDamage,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,spriteSet:Math.floor((Math.max(1,w)-1)/30),attack:Math.round(attackBase*waveScale*doomAttackScale*doomBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
   function mitigateEnemyDamage(target,raw,ignore=0,trueDamage=false){
@@ -1202,6 +1202,144 @@
     box(c,3,40,4,2,hot);box(c,10,43,4,2,hot);box(c,17,41,4,2,hot);box(c,23,37,3,2,hot);
     c.restore();
   }
+  function paintVoidCurvedDagger(c,blade,grip,gem){
+    // Wrapped grip and crescent guard.
+    box(c,-2,-4,6,10,grip);
+    box(c,-2,3,6,3,'#1b1328');
+    box(c,-5,-5,13,3,gem);
+    box(c,-7,-7,3,6,gem);
+    // Violet aura hugging the curved blade.
+    c.save();
+    c.globalAlpha=.3;c.strokeStyle='#b98cff';c.lineWidth=5.5;c.lineCap='round';
+    c.beginPath();c.moveTo(0,-5);c.quadraticCurveTo(-4,-25,16,-42);c.stroke();
+    c.restore();
+    // Sharp crescent blade: convex outer edge sweeps up into a hooked point.
+    c.beginPath();
+    c.moveTo(-2,-5);
+    c.quadraticCurveTo(-5,-25,15,-43);
+    c.quadraticCurveTo(1,-21,6,-5);
+    c.closePath();
+    c.fillStyle=blade;c.fill();
+    c.strokeStyle='#2a1c47';c.lineWidth=1.2;c.lineJoin='round';c.stroke();
+    // Honed inner cutting edge and white-hot point.
+    c.save();
+    c.beginPath();
+    c.moveTo(0,-6);
+    c.quadraticCurveTo(-2.5,-22,14,-41);
+    c.strokeStyle='#f6efff';c.lineWidth=1.1;c.lineCap='round';c.stroke();
+    c.beginPath();
+    c.moveTo(15,-43);
+    c.lineTo(12,-37);c.lineTo(10,-40);c.closePath();
+    c.fillStyle='#ffffff';c.fill();
+    c.restore();
+    // Dark inner bevel gives the blade its curved, double-edged read.
+    c.save();
+    c.beginPath();
+    c.moveTo(4,-8);c.quadraticCurveTo(1,-22,10,-35);
+    c.strokeStyle='#3a2860';c.lineWidth=1;c.stroke();
+    c.restore();
+    dot(c,1,-7,gem,1.5);
+  }
+  function paintVoidMushroomArms(c,t,swing,body,bodyShade,glove,blade,grip,gem){
+    // Left hand strikes first, then the right hand follows in the same attack.
+    const leftPhase=swing>0?Math.min(1,swing/.5):0;
+    const rightPhase=swing>.5?Math.min(1,(swing-.5)/.5):0;
+    const leftPulse=swing>0?Math.sin(leftPhase*Math.PI):0;
+    const rightPulse=swing>.5?Math.sin(rightPhase*Math.PI):0;
+    const paintArm=(isLeft,pulse)=>{
+      const pivotX=isLeft?-15:15;
+      const pivotY=-34;
+      const idleRot=isLeft?.10:-.10;
+      const strikeRot=isLeft?-1.35:-1.42;
+      const rot=idleRot+(strikeRot-idleRot)*pulse;
+      const shiftX=pulse*(isLeft?5:4);
+      c.save();
+      c.translate(pivotX+shiftX,pivotY);c.rotate(rot);
+      box(c,-3,0,7,16,isLeft?bodyShade:body);
+      box(c,-4,13,9,7,glove);
+      box(c,-4,13,9,2,isLeft?'#7b63a3':'#9a80c6');
+      c.restore();
+      const hx=pivotX+shiftX-17*Math.sin(rot);
+      const hy=pivotY+17*Math.cos(rot);
+      // Curved dagger gripped in this hand; the wrist sweeps a sharp forward arc.
+      c.save();
+      c.translate(hx,hy);
+      const idleTilt=isLeft?-.46:.02;
+      const strikeTilt=isLeft?1.12:1.22;
+      c.rotate(idleTilt+(strikeTilt-idleTilt)*pulse);
+      paintVoidCurvedDagger(c,blade,grip,gem);
+      c.restore();
+      // Violet crescent trail follows the dagger as it swings.
+      if(pulse>.04){
+        c.save();
+        c.globalAlpha=pulse*.78;c.strokeStyle='#6d43c7';c.lineWidth=3.2;c.lineCap='round';
+        c.beginPath();c.arc(hx,hy,25+pulse*5,-1.2,.7);c.stroke();
+        c.globalAlpha=pulse*.55;c.strokeStyle='#c9a8ff';c.lineWidth=1.6;
+        c.beginPath();c.arc(hx,hy,22+pulse*4,-1.12,.6);c.stroke();
+        c.globalAlpha=pulse*.45;c.strokeStyle='#ffffff';c.lineWidth=.8;
+        c.beginPath();c.arc(hx,hy,19+pulse*3,-1,.48);c.stroke();
+        c.restore();
+      }
+    };
+    paintArm(true,leftPulse);
+    paintArm(false,rightPulse);
+  }
+  function paintVoidSlashCrescent(c,x,y,scale,angle,alpha){
+    if(alpha<=0)return;
+    c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);
+    c.lineCap='round';
+    c.globalAlpha=alpha*.38;c.strokeStyle='#6d43c7';c.lineWidth=5.2;
+    c.beginPath();c.moveTo(-22,7);c.quadraticCurveTo(-2,-19,21,-6);c.stroke();
+    c.globalAlpha=alpha*.95;c.strokeStyle='#b98cff';c.lineWidth=2.6;
+    c.beginPath();c.moveTo(-22,6);c.quadraticCurveTo(-2,-18,21,-6);c.stroke();
+    c.globalAlpha=alpha;c.strokeStyle='#f7efff';c.lineWidth=1;
+    c.beginPath();c.moveTo(-20,5);c.quadraticCurveTo(-2,-16,19,-6);c.stroke();
+    c.globalAlpha=alpha*.9;
+    for(let i=0;i<4;i++){
+      const q=i/3, px=-18+q*35, py=2-Math.sin(q*Math.PI)*13;
+      box(c,px-1,py-1,i%2?2:1.5,i%2?2:1.5,i%2?'#d9c2ff':'#ffffff');
+    }
+    c.restore();
+  }
+  function drawVoidDaggerStrikes(c,heroX,enemyX,swing){
+    if(state.class!=='voidmushroom'||swing<=0)return;
+    const scale=enemyRenderScale();
+    // Incoming crescent waves: left hand, then right hand.
+    const travel=(start,end,t)=>{
+      if(swing<start||swing>end)return null;
+      const p=Math.max(0,Math.min(1,(swing-start)/(end-start)));
+      return {p};
+    };
+    const drawWave=(info,fromY,toY,scaleMul)=>{
+      if(!info)return;
+      const sx=heroX+18,ex=enemyX-10;
+      const x=sx+(ex-sx)*info.p;
+      const y=fromY+(toY-fromY)*info.p-Math.sin(info.p*Math.PI)*(8*scaleMul);
+      const alpha=Math.min(1,info.p*5)*Math.min(1,(1-info.p)*5+.35);
+      paintVoidSlashCrescent(c,x,y,scale*.85*scaleMul,-.15,alpha);
+    };
+    drawWave(travel(0,.3,swing),142,136,1);
+    drawWave(travel(.5,.78,swing),150,146,1);
+    // Left-hand slash lands on the enemy's left side, then the right-hand slash follows.
+    const hitAlpha=(start,peak,end)=>{
+      if(swing<=start||swing>=end)return 0;
+      return swing<peak?(swing-start)/(peak-start):(end-swing)/(end-peak);
+    };
+    const lh=hitAlpha(.15,.29,.5);
+    if(lh>0){
+      const hx=enemyX-6*scale,hy=177-40*scale;
+      paintVoidSlashCrescent(c,hx,hy,scale*1.08,-.62,lh);
+      c.save();c.globalAlpha=lh*.7;c.strokeStyle='#d9c2ff';c.lineWidth=1.2;
+      c.beginPath();c.arc(hx,hy,(6+lh*10)*scale,0,Math.PI*2);c.stroke();c.restore();
+    }
+    const rh=hitAlpha(.57,.72,.96);
+    if(rh>0){
+      const hx=enemyX+6*scale,hy=177-27*scale;
+      paintVoidSlashCrescent(c,hx,hy,scale*1.02,.18,rh);
+      c.save();c.globalAlpha=rh*.7;c.strokeStyle='#f1e4ff';c.lineWidth=1.2;
+      c.beginPath();c.arc(hx,hy,(5+rh*9)*scale,0,Math.PI*2);c.stroke();c.restore();
+    }
+  }
   function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0,doubleShot=false){
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
     const walking=Math.sin(t*7)*1.5;const head=gear.Head, chest=gear.Chest, hands=gear.Hands, boots=gear.Boots, weapon=gear.Weapon;
@@ -1259,8 +1397,10 @@
         c.strokeStyle=auraColors[0];c.globalAlpha=.65;c.lineWidth=1;
         c.beginPath();c.moveTo(-20,-68);c.lineTo(-28,-79);c.lineTo(-31,-91);c.moveTo(20,-68);c.lineTo(28,-79);c.lineTo(31,-91);c.stroke();c.globalAlpha=1;
       }
-      // arms and articulated cuffs
-      box(c,-18,-32,7,17,bodyShade);box(c,-20,-16,9,7,glove);box(c,12,-32,7,16,body);box(c,13,-17,9,8,glove);box(c,-19,-16,7,2,hands?.trim||'#d0ad67');box(c,14,-17,7,2,hands?.trim||'#d0ad67');
+      // arms and articulated cuffs (Void Mushroom gets animated dual-dagger arms below)
+      if(secretClass!=='voidmushroom'){
+        box(c,-18,-32,7,17,bodyShade);box(c,-20,-16,9,7,glove);box(c,12,-32,7,16,body);box(c,13,-17,9,8,glove);box(c,-19,-16,7,2,hands?.trim||'#d0ad67');box(c,14,-17,7,2,hands?.trim||'#d0ad67');
+      }
       // neck + mushroom cap silhouette
       box(c,-5,-42,10,10,'#d3c09a');box(c,-10,-52,20,14,'#dbcba6');box(c,-15,-62,30,13,capShade);box(c,-12,-67,24,7,cap);box(c,-7,-70,14,4,cap);box(c,-20,-61,7,5,capShade);box(c,13,-61,7,5,capShade);box(c,-12,-57,24,4,head?.trim||'#e4bd70');
       // spots / face
@@ -1338,6 +1478,9 @@
         box(c,25,-25,5,8,grip);
         box(c,24,-25,7,6,glove);
         box(c,handX,-24,6,6,glove);
+      }else if(secretClass==='voidmushroom'){
+        // Dual sharp curved daggers in both arms, swinging left hand then right hand.
+        paintVoidMushroomArms(c,t,swing,body,bodyShade,glove,blade,grip,gem);
       }else{
         c.save();c.translate(16,-28);c.rotate(swing>0?(-1.05+Math.sin((1-swing)*Math.PI)*1.8):0);
         box(c,-1,0,7,13,body);box(c,1,9,8,7,glove);
@@ -1378,7 +1521,7 @@
           // focused staff
           box(c,3,-52,3,57,grip);box(c,0,-58,9,9,blade);box(c,-4,-55,17,3,gem);box(c,2,-63,5,7,blade);
           box(c,-8,-60,5,5,gem);box(c,9,-60,5,5,gem);box(c,3,-68,3,5,blade);
-        }else if(secretClass==='voidmushroom'||['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
+        }else if(['assassin','rogue','shadow','ninja','stalker','blademaster','nightblade','shadowlord'].includes(weaponClass)){
           // paired daggers, one in each hand
           c.save();c.translate(-36,-1);c.rotate(.12);
           box(c,0,-14,3,19,grip);box(c,-3,-30,9,17,blade);box(c,-6,-13,15,3,gem);c.restore();
@@ -1882,6 +2025,7 @@
       drawAstralStarDrop(ctx,enemyX);
       drawFatalGaze(ctx,enemyX);
       drawDemonicSlashMarks(ctx,enemyX,1.18*bossScale);
+      drawVoidDaggerStrikes(ctx,heroX,enemyX,heroAttack);
       const barY=75-(enemy.boss?12:enemy.elite?6:0), barW=enemy.boss?56:44, pct=Math.max(0,enemy.hp/enemy.max);
       box(ctx,enemyX-barW/2,barY,barW,3,'#171a14');outline(ctx,enemyX-barW/2,barY,barW,3,'#6f7658');box(ctx,enemyX-barW/2+1,barY+1,(barW-2)*pct,1,pct>.35?'#b77a62':'#d89a76');
       let nextMarkY=barY-3;
