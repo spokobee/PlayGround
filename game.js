@@ -354,7 +354,7 @@
   state.equippedSkin=validSkins.includes(state.equippedSkin)&&state.ownedSkins.includes(state.equippedSkin)?state.equippedSkin:'classic';
   normalizeClassProgression(state);if(state.level<10&&state.tab==='class')state.tab='inventory';
   if(rebirthData.count<=0&&state.tab==='rebirth')state.tab='inventory';
-  let elapsed=0, combatClock=0, spawnClock=0, enemyAttackClock=0, victoryTimer=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, heroDoubleShot=0, fireballAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
+  let elapsed=0, combatClock=0, spawnClock=0, enemyAttackClock=0, victoryTimer=0, particleClock=0, last=performance.now(), toastTimer, heroAttackAnim=0, heroDoubleShot=0, heroCosmicShot=0, fireballAnim=0, enemyAttackAnim=0, deadTimer=0, sceneTick=0;
   let tempestStun=0, tempestHaste=0, meteorBurn=0, meteorBurnTick=0, tempestCounter=0;
   let windrangerStacks=0, windArrowAnim=0;
   let arcaneStacks=0, arcaneTimer=0, arcaneBurstAnim=0, trueSightTimer=0, trueSightHits=0, fatalGazeAnim=0;
@@ -1791,7 +1791,8 @@
       // Class-specific held weapon, tinted by the equipped weapon rarity
       const blade=weapon?.blade||'#c9bd8c', grip=weapon?.trim||'#8a5c3c', gem=weapon?.trim||costume.trim;
       const weaponClass=classes[state.class]?.root||state.class;
-      const rangedClass=secretClass==='cosmicmushroom'||['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass);
+      const isCosmicRanged=secretClass==='cosmicmushroom';
+      const rangedClass=isCosmicRanged||['archer','ranger','sniper','hunter','warden','bard','sharpshooter','grandwarden'].includes(weaponClass);
       const paintArrow=(x,y)=>{box(c,x,y,14,2,blade);box(c,x+14,y-2,4,5,gem);box(c,x-3,y-2,4,3,grip);box(c,x-3,y+1,4,3,grip)};
       if(rangedClass){
         // Bow held at elbow height, with one hand gripping it and the other drawing and releasing the string.
@@ -1801,12 +1802,60 @@
         box(c,14,-30,7,6,body);box(c,19,-27,7,5,body);
         box(c,9,-30,6,6,bodyShade);
         box(c,Math.min(14,handX),-24,Math.max(3,Math.abs(14-handX)+2),5,bodyShade);
-        c.strokeStyle=gem;c.lineWidth=.9;c.beginPath();c.moveTo(21,-37);c.lineTo(nockX,-21);c.lineTo(21,-5);c.stroke();
-        if(swing<.30){if(doubleShot){paintArrow(nockX,-26);paintArrow(nockX,-18)}else paintArrow(nockX,-22)}
-        c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(21,-37);c.quadraticCurveTo(35,-21,21,-5);c.stroke();
-        box(c,25,-25,5,8,grip);
-        box(c,24,-25,7,6,glove);
-        box(c,handX,-24,6,6,glove);
+        if(isCosmicRanged){
+          // Cosmic bow: a crescent of starlight with a nebula string, constellation studs and a star core.
+          c.save();
+          c.globalAlpha=.3;c.strokeStyle='#7fd8ff';c.lineWidth=2.4;
+          c.beginPath();c.moveTo(21,-40);c.lineTo(nockX,-21);c.lineTo(21,-2);c.stroke();
+          c.globalAlpha=.95;c.strokeStyle='#fff1a8';c.lineWidth=.9;
+          c.beginPath();c.moveTo(21,-40);c.lineTo(nockX,-21);c.lineTo(21,-2);c.stroke();
+          c.restore();
+          if(swing<.30){
+            if(doubleShot){
+              paintCosmicStarArrow(c,nockX+2,-27,heroCosmicShot+2,.88,t*2);
+              paintCosmicStarArrow(c,nockX+2,-17,heroCosmicShot,.88,-t*2);
+            }else paintCosmicStarArrow(c,nockX+2,-22,heroCosmicShot,.95,t*2);
+          }
+          c.save();
+          c.lineCap='round';
+          c.globalAlpha=.25;c.strokeStyle='#8fd0ff';c.lineWidth=7.5;
+          c.beginPath();c.moveTo(21,-41);c.quadraticCurveTo(42,-21,21,-1);c.stroke();
+          c.globalAlpha=.22;c.strokeStyle='#c3a1ff';c.lineWidth=5;
+          c.beginPath();c.moveTo(21,-41);c.quadraticCurveTo(42,-21,21,-1);c.stroke();
+          c.globalAlpha=1;c.strokeStyle='#15214f';c.lineWidth=4.4;
+          c.beginPath();c.moveTo(21,-41);c.quadraticCurveTo(42,-21,21,-1);c.stroke();
+          c.strokeStyle='#63b9ff';c.lineWidth=2.6;
+          c.beginPath();c.moveTo(21,-41);c.quadraticCurveTo(42,-21,21,-1);c.stroke();
+          c.strokeStyle='#dcf6ff';c.lineWidth=1;
+          c.beginPath();c.moveTo(22,-39);c.quadraticCurveTo(39,-22,22,-4);c.stroke();
+          c.globalAlpha=.9;c.strokeStyle='#ffe28a';c.lineWidth=.9;
+          c.beginPath();c.moveTo(26,-33);c.quadraticCurveTo(35,-22,26,-11);c.stroke();
+          c.restore();
+          paintStar(c,21,-43,4.8,1.4,4,-Math.PI/2+Math.sin(t*3)*.2,'#fff1a8');
+          paintStar(c,21,0,4.4,1.3,4,-Math.PI/2-Math.sin(t*3)*.2,'#9fe4ff');
+          paintStar(c,34,-30,2.4,.8,4,t*2,'#cfefff');
+          paintStar(c,35,-13,2.4,.8,4,-t*2,'#ffe7a1');
+          c.save();
+          c.globalAlpha=.32;c.fillStyle='#9fe4ff';c.beginPath();c.arc(32,-21,5.6,0,Math.PI*2);c.fill();
+          c.globalAlpha=.85;c.strokeStyle='#ffe28a';c.lineWidth=.8;
+          c.beginPath();c.ellipse(32,-21,6.8,3.1,t*.8,0,Math.PI*2);c.stroke();
+          c.restore();
+          dot(c,30,-23,'#26418b',4);dot(c,31,-22,'#fff1a8',2);dot(c,32,-21,'#ffffff',1);
+          box(c,25,-25,5,8,'#334b92');
+          box(c,24,-25,7,6,glove);
+          box(c,handX,-24,6,6,glove);
+          for(let i=0;i<3;i++){
+            const ang=t*2+i*Math.PI*2/3,px=29+Math.cos(ang)*11,py=-21+Math.sin(ang)*15;
+            paintStar(c,px,py,1.7+(i%2)*.4,.5,4,-Math.PI/2+ang,i%2?'#9fe4ff':'#fff1a8');
+          }
+        }else{
+          c.strokeStyle=gem;c.lineWidth=.9;c.beginPath();c.moveTo(21,-37);c.lineTo(nockX,-21);c.lineTo(21,-5);c.stroke();
+          if(swing<.30){if(doubleShot){paintArrow(nockX,-26);paintArrow(nockX,-18)}else paintArrow(nockX,-22)}
+          c.strokeStyle=blade;c.lineWidth=2;c.beginPath();c.moveTo(21,-37);c.quadraticCurveTo(35,-21,21,-5);c.stroke();
+          box(c,25,-25,5,8,grip);
+          box(c,24,-25,7,6,glove);
+          box(c,handX,-24,6,6,glove);
+        }
       }else if(secretClass==='voidmushroom'||weaponClass==='assassin'){
         // Dual sharp curved daggers in both arms, swinging left hand then right hand.
         paintVoidMushroomArms(c,t,swing,body,bodyShade,glove,blade,grip,gem);
@@ -1866,16 +1915,35 @@
         const launch=Math.max(0,Math.min(1,(swing-.30)/.55));
         if(launch<1){
           const arrowX=25+launch*135;
-          const paintFlight=(x,y)=>{
-            c.globalAlpha=.35;box(c,x-17,y+1,14,1,blade);
-            c.globalAlpha=.16;box(c,x-27,y+1,8,1,gem);
-            c.globalAlpha=1;
-            paintArrow(x,y);
-          };
-          paintFlight(arrowX,-22);
-          if(doubleShot){
-            paintFlight(arrowX,-26);
-            paintFlight(Math.max(25,arrowX-8),-18);
+          if(isCosmicRanged){
+            const paintCosmicFlight=(x,y,variant)=>{
+              c.save();
+              for(let i=0;i<6;i++){
+                const tw=.55+.45*Math.sin(t*14+i*1.3+variant);
+                c.globalAlpha=.38*tw*(1-i*.12);
+                dot(c,x-5-i*5.6,y-1+Math.sin(t*9+i*1.4+variant)*1.8,['#9fe4ff','#fff1a8','#c8a5ff'][i%3],Math.max(1,3-i*.35));
+              }
+              c.globalAlpha=.18;box(c,x-27,y,25,1,'#9fd9ff');
+              c.restore();
+              paintCosmicStarArrow(c,x,y,variant,1,t*4);
+            };
+            paintCosmicFlight(arrowX,-22,heroCosmicShot);
+            if(doubleShot){
+              paintCosmicFlight(arrowX,-27,heroCosmicShot+2);
+              paintCosmicFlight(Math.max(25,arrowX-9),-17,heroCosmicShot+4);
+            }
+          }else{
+            const paintFlight=(x,y)=>{
+              c.globalAlpha=.35;box(c,x-17,y+1,14,1,blade);
+              c.globalAlpha=.16;box(c,x-27,y+1,8,1,gem);
+              c.globalAlpha=1;
+              paintArrow(x,y);
+            };
+            paintFlight(arrowX,-22);
+            if(doubleShot){
+              paintFlight(arrowX,-26);
+              paintFlight(Math.max(25,arrowX-8),-18);
+            }
           }
         }
       }
@@ -2060,6 +2128,46 @@
       if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
     }
     c.closePath();c.fillStyle=color;c.fill();
+  }
+  function paintCosmicStarArrow(c,x,y,variant=0,size=1,rotation=0){
+    const kind=((variant%5)+5)%5,spin=rotation+(kind%2?sceneTick*1.8:-sceneTick*1.8);
+    c.save();
+    if(kind===0){
+      // Solar starburst: layered four-point sun with diagonal rays.
+      c.globalAlpha=.25;c.fillStyle='#ffcf5f';c.beginPath();c.arc(x,y,8.6*size,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      paintStar(c,x,y,8.2*size,2.8*size,4,spin,'#ffd76e');
+      paintStar(c,x,y,5.5*size,1.5*size,4,spin+Math.PI/4,'#fff3ad');
+      paintStar(c,x,y,2.7*size,1*size,4,spin,'#fffdf0');
+    }else if(kind===1){
+      // Azure nova: classic five-point sapphire star.
+      c.globalAlpha=.25;c.fillStyle='#6fd4ff';c.beginPath();c.arc(x,y,8*size,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      paintStar(c,x,y,7.4*size,3.1*size,5,spin,'#73cbff');
+      paintStar(c,x,y,4.4*size,1.8*size,5,spin,'#dff8ff');
+      paintStar(c,x,y,2.2*size,.9*size,5,spin,'#ffffff');
+    }else if(kind===2){
+      // Amethyst pulsar: six-point violet star with a counter-rotated core.
+      c.globalAlpha=.24;c.fillStyle='#b978ff';c.beginPath();c.arc(x,y,8*size,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      paintStar(c,x,y,7.2*size,3*size,6,spin,'#b978ff');
+      paintStar(c,x,y,4.5*size,1.8*size,6,spin+Math.PI/6,'#f2d9ff');
+      paintStar(c,x,y,2.2*size,.8*size,6,spin,'#ffffff');
+    }else if(kind===3){
+      // Rose prism: elongated diamond star with icy facets.
+      c.globalAlpha=.24;c.fillStyle='#ff9fd8';c.beginPath();c.arc(x,y,8*size,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      c.save();c.translate(x,y);c.rotate(spin);c.scale(.82,1.35);
+      paintStar(c,0,0,6.1*size,2*size,4,0,'#ff9fd8');
+      c.restore();
+      c.save();c.translate(x,y);c.rotate(spin+Math.PI/4);c.scale(1.22,.72);
+      paintStar(c,0,0,4.7*size,1.4*size,4,0,'#91e6ff');
+      c.restore();
+      paintStar(c,x,y,2.8*size,1*size,4,spin,'#fff5fb');
+    }else{
+      // Verdant comet: rare seven-point mint star with a golden heart.
+      c.globalAlpha=.25;c.fillStyle='#7dffd2';c.beginPath();c.arc(x,y,8.2*size,0,Math.PI*2);c.fill();c.globalAlpha=1;
+      paintStar(c,x,y,7.6*size,3.2*size,7,spin,'#7dffd2');
+      paintStar(c,x,y,4.4*size,1.8*size,7,spin,'#dffff3');
+      paintStar(c,x,y,2.4*size,.9*size,4,spin,'#fff1a8');
+    }
+    c.restore();
   }
   function drawAstralStars(c,enemyX){
     const stacks=activeAstralStacks();
@@ -2686,7 +2794,7 @@
             passiveFloatText('void-rift','RIFT',286,76,'#b3a5e8');
           }
         }
-        enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit-voidBackstabHit-voidRiftHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;
+        enemy.hp=Math.max(0,enemy.hp-hit-fatalGazeHit-windArrowHit-voidBackstabHit-voidRiftHit);updateEnemyHP();heroAttackAnim=.34;heroDoubleShot=doubleTriggered?.34:0;heroCosmicShot++;
         if(state.class==='berserker'&&berserkerTransformed&&hit>0)berserkerHitStacks=Math.min(200,berserkerHitStacks+(doubleTriggered?2:1));
         if(state.class==='primaltitan'&&hit>0){
           primalTitanStacks=Math.min(10,primalTitanStacks+(doubleTriggered?2:1));
