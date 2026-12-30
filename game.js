@@ -1067,7 +1067,7 @@
     const kind=set.weapon; if(!kind||kind==='none')return;
     const wx=ox+1*cell, wy=oy+Math.min(15,meta.top+10)*cell;
     const swing=strike>0?Math.sin(strike*Math.PI):0;
-    c.save();c.translate(wx,wy);c.rotate(.18-swing*1.55);
+    c.save();c.translate(wx,wy);c.rotate(.18-swing*1.55);c.scale(.7,.7);
     const wb=(x,y,w,h,col)=>box(c,x*cell,y*cell,w*cell,h*cell,col);
     if(kind==='trident'){
       wb(-1,-13,2,21,pal.wood);wb(-1,-15,2,2,pal.gold);
