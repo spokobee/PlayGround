@@ -461,33 +461,97 @@
   ];
   const enemyPrefixes=['Ashborn','Rootbound','Cinder','Frost','Veil','Sunken','Dread','Void','Raven','Ancient','Blighted','Iron','Thorn','Skull','Moss','Crimson','Shadow','Bone','Storm','Grave'];
   const rarityData=[['common',1],['uncommon',1.45],['rare',2.05],['epic',3.15],['legendary',5.25],['mythic',8.1],['unique',11.5],['ultra secret',16],['super ultra secret',21],['infinity',420]];
-  let enemy = makeEnemy(state.wave);
-  let enemyIdentity = 0;
   function save(){try{localStorage.setItem(STORE,JSON.stringify(state));localStorage.setItem(REBIRTH_STORE,JSON.stringify(rebirthData))}catch{}}
   function rebirthPointsForWave(wave){let w=Math.max(1,Math.floor(Number(wave)||1));return 10*(Math.floor(w/10)+Math.floor(w/30)+1)}
   function rebirthGoldMultiplier(){return 1+rebirthData.rewards.gold*.25}
   function updateEnemyHP(){const pct=Math.max(0,enemy.hp/enemy.max*100);$('#enemyHP').style.width=`${pct}%`;const bar=$('#enemyHP').parentElement;bar.setAttribute('aria-valuenow',Math.max(0,enemy.hp));bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax',enemy.max);$('#enemyHPText').textContent=`${Math.max(0,enemy.hp)} / ${enemy.max}`}
   function chapterIndex(w=state.wave){return Math.floor((w-1)/30)}
+  const COSMIC_WAVE=3000;
   const doomPalette={sky:'#170b12',glow:'#ff492d',far:'#37111a',mid:'#241019',ground:'#31151a',accent:'#f04a32',fog:'#8f2827',name:'Doom',chapter:'DOOM DIMENSION',sub:'THE DOOM',biome:'INFERNAL WASTELAND',weather:'ASHFALL · BLOOD MOON',location:'THE DAMNED FRONTIER'};
+  const cosmicPalette={sky:'#070418',glow:'#a7d8ff',far:'#1b1745',mid:'#0c0a2b',ground:'#120f36',accent:'#7b6cff',fog:'#5a4bb3',name:'Cosmic Space',chapter:'COSMIC DIMENSION',sub:'THE COSMIC SPACE',biome:'SPACE · GALAXY',weather:'STARFALL · GALACTIC DRIFT',location:'THE CELESTIAL EXPANSE'};
+  const COSMIC_ENTITIES=[
+    ['Voidborn Stalker','Rift Hunter','COSMIC','Stalker'],
+    ['Nebula Wraith','Star Shade','COSMIC','Wraith'],
+    ['Star-Eater','Sun Devourer','COSMIC','Horror'],
+    ['Galaxy Sentinel','Orbital Knight','COSMIC','Knight'],
+    ['Comet Leviathan','Nova Serpent','COSMIC','Serpent'],
+    ['Quantum Shade','Phase Wraith','COSMIC','Shade'],
+    ['Astral Devourer','Void Maw','COSMIC','Ghoul'],
+    ['Nova Golem','Starforged Colossus','COSMIC','Golem'],
+    ['Constellation Serpent','Zodiac Wyrm','COSMIC','Wyvern'],
+    ['Dark Matter Fiend','Antimatter Imp','COSMIC','Daemon'],
+    ['Supernova Herald','Star Witch','COSMIC','Mage'],
+    ['Celestial Reaver','Moonblade','COSMIC','Reaver'],
+    ['Eclipse Spider','Void Spinner','COSMIC','Spider'],
+    ['Meteor Hound','Comet Fang','COSMIC','Hound']
+  ];
+  const COSMIC_BOSSES=['The Star-Eater','Galactic Overmind','Void Colossus','The Chrono Nebula','The Cosmic Devourer','The Quasar Tyrant'];
+  const COSMIC_ELITES=['Nebula Warden','Star Reaver','Galaxy Inquisitor','Cosmic Archon','Celestial Tyrant'];
   function mapIndex(w=state.wave){return chapterIndex(w)%palettes.length}
   function localWave(w=state.wave){return (w-1)%30+1}
   function doomWave(w=state.wave){return Math.max(1,w-999)}
-  function activePalette(w=state.wave){return w>=1000?doomPalette:palettes[mapIndex(w)]}
-  function makeEnemy(w){let chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w),doom=w>=1000,secretBoss=Math.random()<.001,dragon=!secretBoss&&w>0&&w%100===0,boss=secretBoss||dragon||local===30,elite=!boss&&local%10===0;
+  function cosmicWave(w=state.wave){return Math.max(1,w-COSMIC_WAVE+1)}
+  function abyssWave(w=state.wave){return Math.max(1,w-999)}
+  function activePalette(w=state.wave){return w>=COSMIC_WAVE?cosmicPalette:w>=1000?doomPalette:palettes[mapIndex(w)]}
+  function makeEnemy(w){
+    const chapter=chapterIndex(w),map=mapIndex(w),local=localWave(w);
+    const cosmic=w>=COSMIC_WAVE;
+    const doom=w>=1000&&!cosmic;
+    const abyss=doom||cosmic;
+    const secretBoss=Math.random()<.001;
+    const dragon=!secretBoss&&w>0&&w%100===0;
+    const boss=secretBoss||dragon||local===30;
+    const elite=!boss&&local%10===0;
     // Catalog rows are organized by region: bog, ash, frost, void, and tide.
     // Normal enemies rotate deterministically through all 55 kinds; regional compatibility
     // remains available through row alternates and biome-specific kind ranges.
     const regionalRanges=[[0,14],[15,24],[25,34],[35,44],[45,54],[55,64]];
     const range=regionalRanges[map]||regionalRanges[0];
-    let kind=range[0]+((Math.floor((w-1)/2)+chapter*3+(Math.floor(w/30)%5)*2)%(range[1]-range[0]+1));
-    const catalogKind=ENEMY_CATALOG[kind];
+    let kind,catalogKind;
+    if(cosmic){
+      kind=(Math.floor((w-1)/2)+chapter*3+(Math.floor(w/30)%5)*2)%COSMIC_ENTITIES.length;
+      catalogKind=COSMIC_ENTITIES[kind];
+    }else{
+      kind=range[0]+((Math.floor((w-1)/2)+chapter*3+(Math.floor(w/30)%5)*2)%(range[1]-range[0]+1));
+      catalogKind=ENEMY_CATALOG[kind];
+    }
     let regionalNames=[['Bog Skeleton','Rootbound Slasher','Fen Witch','Briar Hound','Moss Knight'],['Ash Revenant','Cinder Ghoul','Brimstone Brute','Ember Wraith','Coalbound Orc'],['Rimebound Knight','Frost Wraith','Icefang Troll','Glacial Mage','Snowborne Dwarf'],['Veil Stalker','Hollow Witch','Violet Shade','Mycelium Horror','Eclipse Dryad'],['Drowned Marauder','Deepwood Serpent','Reedbound Goblin','Silt Golem','Tidal Shaman'],['Crucible Knight','Ash Daemon','Molten Ogre','Forge-Wraith','Cinder Dwarf']];
     let bossNames=['The Root-King','Ashen Colossus','Warden of Rime','The Violet Sovereign','The Sunken Heart','Crucible Tyrant'];let cycleBoss=bossNames.map((name,i)=>`${name} ${chapter>5?`of Cycle ${Math.floor(chapter/palettes.length)+1}`:''}`.trim());
-    let name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];let variant=((w-1)%100)+1;if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];if(doom)name=`Doom ${name}`;let waveScale=1+Math.max(0,w-1)*.018;let baseHp=22+Math.pow(w,1.22)*6;let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;let doomDepth=Math.max(0,w-1000),doomRamp=Math.min(1,doomDepth/200);let doomHpScale=doom?(1+1.5*doomRamp)*Math.pow(1.003,doomDepth):1;// All Doom enemies deal 65% less damage across every Doom depth.
-  let doomAttackScale=doom?0.35*(1+2.5*doomRamp)*Math.pow(1.004,doomDepth):1;let max=Math.max(1,Math.round(baseHp*waveScale*doomHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));let attackBase=4.2+Math.pow(w,.82)*.95;let prefix=doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);if(doom){let doomBossDepth=Math.max(0,w-1000);attackSpeed=Math.max(.16,attackSpeed*(.76+.24*(1-doomRamp))*(boss?(1-Math.min(.42,doomBossDepth*.002))*(.62+.38*(1-doomRamp)):1));}
-  const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret','super ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768'],'super ultra secret':['#3b0808','#ff2020','#ff7777']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
-  // Doom bosses hit hard, but are tuned to leave the hero standing after several blows instead of one-shotting.
-  let doomBossAttackScale=doom&&boss?(0.30+0.18*doomRamp):1;let critRate=doom&&boss?20:0;let critDamage=doom&&boss?125:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,critRate,critDamage,lifestealReduction:doom&&boss?15:0,map,chapter,local,catalogKind,gear,spriteSet:Math.floor((Math.max(1,w)-1)/30),attack:Math.round(attackBase*waveScale*doomAttackScale*doomBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}}
+    const variant=((w-1)%100)+1;
+    let name;
+    if(cosmic){
+      const cosmicChapter=Math.floor(Math.max(0,w-COSMIC_WAVE)/30);
+      if(secretBoss)name=`The Cosmic Sovereign · ${cosmicPalette.sub.replace('THE ','')}`;
+      else if(dragon)name=`Cosmic ${['Star','Nebula','Quasar','Void','Galaxy','Supernova'][Math.floor(w/100-1)%6]} Dragon`;
+      else if(boss)name=`${COSMIC_BOSSES[cosmicChapter%COSMIC_BOSSES.length]}${cosmicChapter>=COSMIC_BOSSES.length?` of Cycle ${Math.floor(cosmicChapter/COSMIC_BOSSES.length)+1}`:''}`;
+      else if(elite)name=`Cosmic ${COSMIC_ELITES[kind%COSMIC_ELITES.length]}`;
+      else name=`Cosmic ${((w/3)%2>1)?catalogKind[1]:catalogKind[0]}`;
+    }else{
+      name=secretBoss?`The Secret Sovereign · ${palettes[map].sub.replace('THE ','')}`:dragon?`Ancient ${['Ember','Mire','Frost','Void','Drowned','Crucible'][Math.floor(w/100-1)%6]} Dragon`:boss?cycleBoss[map]:elite?[`Bone Abbot of ${palettes[map].sub.replace('THE ','')}`,`Rotting Herald of ${palettes[map].sub.replace('THE ','')}`,`Bloodroot Brute of ${palettes[map].sub.replace('THE ','')}`,`Cave-Crown Sneak of ${palettes[map].sub.replace('THE ','')}`,`Anvilthane of ${palettes[map].sub.replace('THE ','')}`][kind%5]:catalogKind[0];
+      if(!secretBoss&&!dragon&&!boss&&!elite&&((w/3)%2>1))name=catalogKind[1];
+      if(doom)name=`Doom ${name}`;
+    }
+    let waveScale=1+Math.max(0,w-1)*.018;
+    let baseHp=22+Math.pow(w,1.22)*6;
+    let defense=secretBoss?30:dragon?25:boss?20:elite?15:10;
+    let dimensionDepth=Math.max(0,w-1000),dimensionRamp=Math.min(1,dimensionDepth/200);
+    let abyssHpScale=abyss?(1+1.5*dimensionRamp)*Math.pow(1.003,dimensionDepth):1;
+    // All Doom and Cosmic enemies deal 65% less damage than their raw scaling.
+    let abyssAttackScale=abyss?0.35*(1+2.5*dimensionRamp)*Math.pow(1.004,dimensionDepth):1;
+    let max=Math.max(1,Math.round(baseHp*waveScale*abyssHpScale*(secretBoss?18:dragon?22:boss?9.6:elite?4.25:1.35)*(1-defense/100)));
+    let attackBase=4.2+Math.pow(w,.82)*.95;
+    let prefix=cosmic?'Starforged':doom?'Doomtouched':enemyPrefixes[Math.floor((w-1)/100)%enemyPrefixes.length];
+    let attackSpeed=Math.max(.58,1.55*(secretBoss?0.76:dragon?0.72:boss?0.82:elite?0.88:1)-Math.floor(w/50)*0.018-Math.floor(w/100)*0.035);
+    if(abyss){
+      let abyssBossDepth=dimensionDepth;
+      attackSpeed=Math.max(.16,attackSpeed*(.76+.24*(1-dimensionRamp))*(boss?(1-Math.min(.42,abyssBossDepth*.002))*(.62+.38*(1-dimensionRamp)):1));
+    }
+    const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret','super ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768'],'super ultra secret':['#3b0808','#ff2020','#ff7777']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
+    // Abyss bosses hit hard, but are tuned to leave the hero standing after several blows instead of one-shotting.
+    let abyssBossAttackScale=abyss&&boss?(0.30+0.18*dimensionRamp):1;let critRate=abyss&&boss?20:0;let critDamage=abyss&&boss?125:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,cosmic,abyss,abyssDefenseBroken:false,critRate,critDamage,lifestealReduction:abyss&&boss?15:0,map,chapter,local,catalogKind,gear,spriteSet:Math.floor((Math.max(1,w)-1)/30),attack:Math.round(attackBase*waveScale*abyssAttackScale*abyssBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}
+  }
+  let enemy = makeEnemy(state.wave);
+  let enemyIdentity = 0;
   function guardMitigation(defense){
     // Defense is a whole-number stat used internally for diminishing mitigation: 100 Defense = 50% reduction, capped at 90%.
     const d=Math.max(0,Number(defense)||0);
@@ -531,9 +595,9 @@
     const berserkerHaste=berserker&&state.hp<=maxHp*.60?1.20:1;
     const damage=(((12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*warriorShieldDamage*(1+astral*.05))+(berserkerLowHp?20:0))*(state.class==='primaltitan'&&primalTitanTransformed?1.6:1);
     const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05)*berserkerHaste;
-    const doomDefenseTier=Math.floor(Math.max(0,doomWave(state.wave)-1)/30);
-    const doomDefenseShred=(enemy?.doom&&enemy.doomDefenseBroken)?Math.min(.60,(1+doomDefenseTier)*.04):0;
-    const defense=Math.max(0,Math.round((upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense)*(1-doomDefenseShred)))*(infinitySet?4:1);
+    const abyssDefenseTier=Math.floor(Math.max(0,abyssWave(state.wave)-1)/30);
+    const abyssDefenseShred=(enemy?.abyss&&enemy.abyssDefenseBroken)?Math.min(.60,(1+abyssDefenseTier)*.04):0;
+    const defense=Math.max(0,Math.round((upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense)*(1-abyssDefenseShred)))*(infinitySet?4:1);
     const infinityCritRate=infinitySet?100:Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit+gear.critRate)+astral*5));
     const infinityDamage=infinitySet?damage*5:damage;
     const infinitySpeed=infinitySet?speed*2:speed;
@@ -602,9 +666,9 @@
     let r=Math.random(),rarity=r<.50?0:r<.80?1:r<.94?2:r<.97?3:r<.98?4:r<.986?5:r<.998?6:7;
     if(enemy.secretBoss){rarity=7}else if(!enemy.boss){rarity=Math.min(rarity,5)}else if(enemy.dragon){rarity=r<.40?4:r<.65?5:r<.85?6:7}else{rarity=r<.55?4:r<.78?5:r<.93?6:7}
     let slot=slotNames[Math.floor(Math.random()*slotNames.length)];
-    if(enemy.doom&&enemy.boss){
-      const doomBossRoll=Math.random();
-      rarity=doomBossRoll<.70?5:doomBossRoll<.95?6:doomBossRoll<.99?7:8;
+    if(enemy.abyss&&enemy.boss){
+      const abyssBossRoll=Math.random();
+      rarity=abyssBossRoll<.70?5:abyssBossRoll<.95?6:abyssBossRoll<.99?7:8;
       if(rarity===8)toast('Super Ultra Secret gear dropped!');
     }
     let mult=rarityData[rarity][1],power=Math.max(1,Math.round((2+state.wave*.14)*mult));
@@ -630,7 +694,7 @@
     state.bag.push(item);
   }
   function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');const secretUnlock=state.level===SECRET_CLASS_LEVEL&&!state.initialClass&&!state.class;const normalMilestone=[10,20,40,60,100,200,500,1000].includes(state.level)&&state.initialClass!=='secret';if(normalMilestone||secretUnlock){currentTab='class';state.tab='class';toast(secretUnlock?'Level 150 reached — a hidden calling awakens!':state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
-  function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearAssassinPoison();clearDruidBearProgress();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();let doomGoldMultiplier=enemy.doom?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*doomGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':defeatedEnemy.dragon?'Ancient Dragon defeated · gems claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!')}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
+  function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearAssassinPoison();clearDruidBearProgress();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();let abyssGoldMultiplier=enemy.abyss?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*abyssGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?(defeatedEnemy.cosmic?'Cosmic Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!'):defeatedEnemy.dragon?(defeatedEnemy.cosmic?'Cosmic Dragon defeated · stardust claimed! · fully healed!':'Ancient Dragon defeated · gems claimed! · fully healed!'):(defeatedEnemy.cosmic?'Cosmic boss defeated · stardust claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!'))}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
   function allocate(stat,count=1){count=Number(count)||1;if(state.points<1)return;count=Math.min(count,state.points);for(let i=0;i<count;i++){state.points--;state.stats[stat]++;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+10)}updateUI();renderTab();save();toast(`${stat.toUpperCase()} improved ×${count}.`)}
   function upgradePurchaseMultiplier(resultRank){return resultRank>=100?2.5:resultRank>=10?1.5:1}
   function upgradeNextMultiplier(stat){return upgradePurchaseMultiplier((Number(state.upgrade[stat])||0)+1)}
@@ -653,7 +717,26 @@
   function sellAllUnequipped(){if(!state.bag.length){toast('No unequipped gear to sell.');return}const count=state.bag.length,total=state.bag.reduce((sum,it)=>sum+sellValue(it),0);state.bag=[];state.gold+=total;state.inventoryPage=0;updateUI();renderTab();save();toast(`Sold ${count} unequipped item${count===1?'':'s'} for ${total} gold`)}
   function buyOrEquipSkin(id){const prices={classic:0,ember:80,moss:120,frost:180,void:260,royal:400};const names={classic:'Classic Thimblecap',ember:'Embercoat',moss:'Mossborn',frost:'Rimeveil',void:'Duskleaf',royal:'Goldcrest'};if(!prices.hasOwnProperty(id))return;if(state.ownedSkins.includes(id)){state.equippedSkin=id;toast(`${names[id]} equipped`)}else{const price=prices[id];if(state.gems<price){toast(`Need ${price-state.gems} more gems`);return}state.gems-=price;state.ownedSkins.push(id);state.equippedSkin=id;toast(`${names[id]} unlocked and equipped`)}updateUI();renderTab();save()}
   function buyRebirthUpgrade(stat,count=1){count=Number(count)||1;count=Math.min(count,rebirthData.points);if(count<1){toast('Not enough Rebirth Stats points.');return}rebirthData.points-=count;rebirthData.rewards[stat]=(rebirthData.rewards[stat]||0)+count;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+25*count);updateUI();renderTab();save();toast(`Rebirth upgrade improved ×${count}.`)}
-  function updateUI(){let stats=calc(),map=activePalette(),num=String(state.wave).padStart(2,'0'),campaignWave=state.wave>=1000?doomWave():localWave();$('#mapName').textContent=map.name;$('#chapterEyebrow').innerHTML=state.wave>=1000?`DOOM DIMENSION <span>·</span> ${map.sub}`:`CHAPTER ${chapterIndex()+1} <span>·</span> ${map.sub}`;$('#biomeText').textContent=map.biome;$('#weather').textContent=map.weather;$('#sceneLocation').textContent=map.location;$('#waveNum').textContent=num;$('.campaign-tag b').textContent=state.wave>=1000?`DOOM · WAVE ${String(campaignWave).padStart(2,'0')}`:`CHAPTER ${chapterIndex()+1} · WAVE ${String(campaignWave).padStart(2,'0')}/30`;$('#progressFill').style.width=`${Math.max(1,state.wave>=1000?((campaignWave-1)%30+1)/30*100:campaignWave/30*100)}%`;const chapterSteps=document.querySelector('.chapter-steps');if(chapterSteps)chapterSteps.innerHTML=state.wave>=1000?`<span class="active">DOOM · ENDLESS</span>`:palettes.map((p,i)=>`<span class="${i===mapIndex()?'active':''}">${String(i+1).padStart(2,'0')} · ${p.sub.replace('THE ','')}</span>`).join('');$('#rankBadge').textContent=`LV ${String(state.level).padStart(2,'0')}`;$('#className').textContent=state.class?`${classes[state.class]?.title||'Wayfarer'} · ${classes[state.class]?.name||''}`:'SPOREWARDEN · UNCLASSIFIED';$('#classTab').classList.toggle('locked',state.level<10);$('#classLock').textContent=state.level<10?'LV 10':state.class?'CHOSEN':state.level>=SECRET_CLASS_LEVEL?'SECRET':'CHOOSE';$('#hpText').textContent=Math.max(0,Math.ceil(state.hp));$('#maxHpText').textContent=stats.maxHp;$('#hpFill').style.width=`${Math.max(0,state.hp/stats.maxHp*100)}%`;$('#xpText').textContent=state.xp;$('#xpGoal').textContent=xpGoal();$('#xpFill').style.width=`${state.xp/xpGoal()*100}%`;$('#damageText').textContent=fmt(stats.damage);$('#speedText').textContent=fmt(stats.speed);$('#defenseText').textContent=fmt(stats.defense);$('#critRateText').textContent=`${fmt(stats.critRate)}%`;$('#critDamageText').textContent=`${fmt(stats.critDamage)}%`;$('#lifestealText').textContent=`${fmt(stats.lifesteal)}%`;
+  function updateUI(){
+    let stats=calc(),map=activePalette(),num=String(state.wave).padStart(2,'0');
+    const cosmic=state.wave>=COSMIC_WAVE;
+    const doom=state.wave>=1000&&!cosmic;
+    const dimensionWave=cosmic?cosmicWave():doom?doomWave():localWave();
+    const dimensionLabel=cosmic?'COSMIC DIMENSION':doom?'DOOM DIMENSION':`CHAPTER ${chapterIndex()+1}`;
+    const progressPct=cosmic||doom?((dimensionWave-1)%30+1)/30*100:dimensionWave/30*100;
+    $('#mapName').textContent=map.name;
+    $('#chapterEyebrow').innerHTML=`${dimensionLabel} <span>·</span> ${map.sub}`;
+    $('#biomeText').textContent=map.biome;
+    $('#weather').textContent=map.weather;
+    $('#sceneLocation').textContent=map.location;
+    $('#waveNum').textContent=num;
+    $('.campaign-tag b').textContent=cosmic?`COSMIC · WAVE ${String(dimensionWave).padStart(2,'0')}`:doom?`DOOM · WAVE ${String(dimensionWave).padStart(2,'0')}`:`CHAPTER ${chapterIndex()+1} · WAVE ${String(dimensionWave).padStart(2,'0')}/30`;
+    $('#progressFill').style.width=`${Math.max(1,progressPct)}%`;
+    const chapterSteps=document.querySelector('.chapter-steps');
+    if(chapterSteps)chapterSteps.innerHTML=cosmic?`<span class="active">COSMIC SPACE · GALAXY</span>`:doom?`<span class="active">DOOM · ENDLESS</span>`:palettes.map((p,i)=>`<span class="${i===mapIndex()?'active':''}">${String(i+1).padStart(2,'0')} · ${p.sub.replace('THE ','')}</span>`).join('');
+    const sceneWrap=document.querySelector('.scene-wrap');
+    if(sceneWrap)sceneWrap.classList.toggle('cosmic-scene',cosmic);
+    $('#rankBadge').textContent=`LV ${String(state.level).padStart(2,'0')}`;$('#className').textContent=state.class?`${classes[state.class]?.title||'Wayfarer'} · ${classes[state.class]?.name||''}`:'SPOREWARDEN · UNCLASSIFIED';$('#classTab').classList.toggle('locked',state.level<10);$('#classLock').textContent=state.level<10?'LV 10':state.class?'CHOSEN':state.level>=SECRET_CLASS_LEVEL?'SECRET':'CHOOSE';$('#hpText').textContent=Math.max(0,Math.ceil(state.hp));$('#maxHpText').textContent=stats.maxHp;$('#hpFill').style.width=`${Math.max(0,state.hp/stats.maxHp*100)}%`;$('#xpText').textContent=state.xp;$('#xpGoal').textContent=xpGoal();$('#xpFill').style.width=`${state.xp/xpGoal()*100}%`;$('#damageText').textContent=fmt(stats.damage);$('#speedText').textContent=fmt(stats.speed);$('#defenseText').textContent=fmt(stats.defense);$('#critRateText').textContent=`${fmt(stats.critRate)}%`;$('#critDamageText').textContent=`${fmt(stats.critDamage)}%`;$('#lifestealText').textContent=`${fmt(stats.lifesteal)}%`;
     refreshWarriorShield();
     const shieldIndicator=$('#warriorShieldIndicator');
     if(shieldIndicator){
@@ -731,9 +814,9 @@
       const tag=secretChoice?'SECRET CHOICE · LEVEL 150':secretSelected?'SECRET CLASS':locked?'LOCKED · LEVEL '+milestone:milestone?'BRANCH CHOICE':'COMPLETE';
       host.innerHTML=`<div class="section-heading"><div><h3>${heading}</h3><p>${description}</p></div><span class="subtle-label">${tag}</span></div><div class="class-grid">${cards||'<p>No advancement choices remain.</p>'}</div>`;
     }else{
-      const entries=[...palettes.map((p,i)=>[`BIOME ${String(i+1).padStart(2,'0')}`,p.name,`${p.sub} returns every six chapters; each chapter spans 30 waves.`]),['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Every 30th wave','A chapter-ending guardian awaits at the end of every chapter.'],['FIELDCRAFT','An endless march','Chapter numbers keep climbing while biomes and monsters cycle.']];
+      const entries=[...palettes.map((p,i)=>[`BIOME ${String(i+1).padStart(2,'0')}`,p.name,`${p.sub} returns every six chapters; each chapter spans 30 waves.`]),['DOOM DIMENSION','Wave 1000','The road tears into the Doom dimension: infernal wastes, blood-red skies, and Doom-touched enemies.'],['COSMIC SPACE','Wave 3000','Beyond Doom lies Cosmic Space: a galaxy-lit void where star-born cosmic entities roam.'],['ELITE','Every tenth wave','Elite foes bring richer rewards and a fiercer blow.'],['BOSS','Every 30th wave','A chapter-ending guardian awaits at the end of every chapter.'],['FIELDCRAFT','An endless march','Chapter numbers keep climbing while biomes, dimensions, and monsters evolve.']];
       const catalog=ENEMY_CATALOG.map(([name,alternate,category,archetype],i)=>{const palette=speciesStyle[i%speciesStyle.length];return `<div class="codex-entry"><i style="background:${palette.body};box-shadow:0 0 0 2px ${palette.dark} inset"></i><div><b>${name}</b><span>${alternate} · ${category} · ${archetype}</span></div><em>${String(i+1).padStart(2,'0')}</em></div>`}).join('');
-      host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead. Enemy sprite sets are generated anew every 30 waves.</p></div><span class="subtle-label">65 ENEMY KINDS · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div><div class="section-heading codex-heading"><div><h3>Enemy catalog</h3><p>Regional kinds, alternate names, categories, and pixel silhouettes.</p></div></div><div class="codex-grid">${catalog}</div>`;
+      host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead. Enemy sprite sets are generated anew every 30 waves.</p></div><span class="subtle-label">65 ENEMY KINDS + COSMIC ENTITIES · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div><div class="section-heading codex-heading"><div><h3>Enemy catalog</h3><p>Regional kinds, alternate names, categories, and pixel silhouettes.</p></div></div><div class="codex-grid">${catalog}</div>`;
     }
   }
   function rarityColor(r){return {common:'#a7b0a2',uncommon:'#8fc58c',rare:'#74b7cf',epic:'#c59ae0',legendary:'#f3cf73',mythic:'#ef9ad7',unique:'#d9e1df','ultra secret':'#c2b889','super ultra secret':'#ff2020','infinity':'#4da3ff'}[String(r).toLowerCase()]||'#a7b0a2'}
@@ -1144,6 +1227,20 @@
     return set;
   }
   function enemyPalette(sty,set,enemy){
+    if(enemy.cosmic){
+      const body=mixHex('#5a4bd8',set.tint,.30);
+      const shade=mixHex('#211a58',set.tint,.22);
+      const accent=mixHex('#8ff1ff',set.tint,.25);
+      return {
+        outline:'#080614', deep:mixHex(shade,'#02010a',.55), shade,
+        base:body, highlight:mixHex(body,'#fff6ff',.46),
+        accent, accentBright:mixHex(accent,'#ffffff',.52),
+        trim:mixHex(accent,'#21174f',.30), eye:set.eye, glow:mixHex(set.eye,'#ffffff',.45),
+        bone:'#efe9ff', mouth:'#1b0d3b',
+        metalDark:'#191440', metalMid:'#44379e',
+        steel:'#c2ceff', steelLight:'#f4f7ff', wood:'#33266b', gold:'#9be8ff', goldLight:'#fff4bd'
+      };
+    }
     const body=enemy.doom?'#9c3038':mixHex(sty.body,set.tint,set.tintAmt);
     const shade=enemy.doom?'#3a1018':mixHex(sty.dark,set.tint,set.tintAmt*.55);
     const accent=enemy.doom?'#ff593d':mixHex(sty.accent,set.tint,set.tintAmt*.45);
@@ -1291,8 +1388,10 @@
     const set=enemySpriteSet(chapter);
     let sty=speciesStyle[kind%speciesStyle.length]||speciesStyle[0];
     if(enemyData.doom)sty={body:'#9c3038',dark:'#3a1018',accent:'#ff593d'};
+    if(enemyData.cosmic)sty={body:'#5a4bd8',dark:'#211a58',accent:'#8ff1ff'};
     const pal=enemyPalette(sty,set,enemyData);
-    const proto=enemyData.doom?{...set,eye:'#ffd04a',back:set.cycle>0?set.back:'flames',head:set.head==='halo'?'hornCrown':set.head}:set;
+    const cosmicEye=['#8ff6ff','#ff9cf2','#fff2a6','#b9a6ff'][(set.seed||0)%4];
+    const proto=enemyData.doom?{...set,eye:'#ffd04a',back:set.cycle>0?set.back:'flames',head:set.head==='halo'?'hornCrown':set.head}:enemyData.cosmic?{...set,eye:cosmicEye,back:set.cycle>0?set.back:(set.mark%2?'wisps':'wings'),head:set.head==='crown'?'halo':set.head}:set;
     const strike=swing>0?1-swing:0;
     const cx=9, cell=SPRITE_CELL, ox=-cx*cell, oy=-SPRITE_H*cell;
     const pb=(gx,gy,gw,gh,col)=>box(c,ox+gx*cell,oy+gy*cell,gw*cell,gh*cell,col);
@@ -1301,6 +1400,16 @@
     c.save();
     c.scale(set.bulkX,set.bulkY);
     c.rotate(-.035*Math.sin(strike*Math.PI));
+    if(enemyData.cosmic){
+      // Starfield glints orbiting the cosmic body.
+      const sparkles=[[-17,-37],[15,-42],[-21,-20],[20,-23],[-7,-50],[12,-8]];
+      for(let i=0;i<sparkles.length;i++){
+        const tw=.35+.65*Math.abs(Math.sin(sceneTick*3+i*1.7+(enemyData.variant||0)));
+        c.globalAlpha=tw*.8;
+        box(c,sparkles[i][0],sparkles[i][1],i%3===0?3:2,i%3===0?3:2,i%2?'#9fe4ff':'#fff0b8');
+      }
+      c.globalAlpha=1;
+    }
     // Generated set features behind the body.
     paintEnemyBack(pb,pal,proto,meta,archetype);
     // Base pixel grid.
@@ -1999,7 +2108,101 @@
     }
     c.restore();
   }
-  function drawBackground(c,w,h,t,map){let doom=state.wave>=1000,pal=doom?doomPalette:palettes[map];c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(.64,pal.mid);g.addColorStop(1,pal.ground);c.fillStyle=g;c.fillRect(0,0,w,h);
+  function drawCosmicBackground(c,w,h,t,pal){
+    const g=c.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#04020f');g.addColorStop(.46,pal.mid);g.addColorStop(.80,'#15103f');g.addColorStop(1,'#08061d');
+    c.fillStyle=g;c.fillRect(0,0,w,h);
+
+    // Drifting nebula clouds.
+    c.save();
+    for(let i=0;i<5;i++){
+      const x=((i*113+t*(4+i%2))%(w+150))-70,y=38+(i*37%112);
+      const neb=c.createRadialGradient(x,y,4,x,y,46+(i%3)*12);
+      neb.addColorStop(0,i%2?'rgba(128,94,255,0.26)':'rgba(84,176,255,0.22)');
+      neb.addColorStop(.55,i%2?'rgba(198,92,255,0.11)':'rgba(103,238,255,0.08)');
+      neb.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=neb;c.fillRect(x-72,y-72,144,144);
+    }
+    c.restore();
+
+    // Spiral galaxy with a luminous core and pixel-arm stars.
+    const gx=205,gy=58;
+    c.save();
+    c.translate(gx,gy);c.rotate(-.34);
+    const core=c.createRadialGradient(0,0,2,0,0,60);
+    core.addColorStop(0,'rgba(255,247,214,0.88)');core.addColorStop(.24,'rgba(255,199,240,0.44)');
+    core.addColorStop(.55,'rgba(129,104,255,0.21)');core.addColorStop(1,'rgba(20,12,60,0)');
+    c.fillStyle=core;c.beginPath();c.ellipse(0,0,80,40,0,0,Math.PI*2);c.fill();
+    for(let arm=0;arm<2;arm++){
+      for(let i=0;i<54;i++){
+        const r=5+i*1.45,a=(arm?Math.PI:0)+i*.205+t*(.10+i*.0012);
+        const x=Math.cos(a)*r*1.28,y=Math.sin(a)*r*.56;
+        const size=i<8?3:i<24?2:1;
+        c.globalAlpha=Math.max(.06,.78-i*.013);
+        c.fillStyle=i<9?'#fff6d4':i<24?(arm?'#ff9fe6':'#9fd8ff'):(arm?'#b79cff':'#6d9cff');
+        c.fillRect(Math.round(x),Math.round(y),size,size);
+      }
+    }
+    c.globalAlpha=.85;c.fillStyle='#fff9e8';c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();
+    c.globalAlpha=.48;c.fillStyle='#ffd6f4';c.beginPath();c.arc(0,0,9,0,Math.PI*2);c.fill();
+    c.restore();
+
+    // Ringed alien planet in the distance.
+    c.save();
+    c.translate(344,42);
+    c.globalAlpha=.9;
+    c.strokeStyle='rgba(150,196,255,0.42)';c.lineWidth=2.4;
+    c.beginPath();c.ellipse(0,2,22,6,-.35,0,Math.PI*2);c.stroke();
+    c.fillStyle='#37518f';c.beginPath();c.arc(0,0,11,0,Math.PI*2);c.fill();
+    c.fillStyle='#547bc4';c.beginPath();c.arc(-2.5,-2.5,8,0,Math.PI*2);c.fill();
+    c.globalAlpha=.55;c.fillStyle='#9fd8ff';c.beginPath();c.arc(-4.5,-4.5,3.5,0,Math.PI*2);c.fill();
+    c.globalAlpha=.72;c.strokeStyle='rgba(208,228,255,0.62)';c.lineWidth=2;
+    c.beginPath();c.ellipse(0,2,22,6,-.35,0,Math.PI);c.stroke();
+    c.restore();
+
+    // Layered starfield with twinkle and four-point glints.
+    for(let i=0;i<96;i++){
+      const sx=(i*97+13)%w,sy=(i*53+7)%158;
+      const tw=.35+.65*Math.abs(Math.sin(t*(.7+(i%5)*.17)+i*1.31));
+      const size=i%17===0?3:i%7===0?2:1;
+      c.globalAlpha=tw*(size===1?.55:.9);
+      c.fillStyle=i%9===0?'#ffd6f4':i%11===0?'#a8efff':i%13===0?'#ffe9a8':'#ffffff';
+      c.fillRect(sx,sy,size,size);
+      if(i%17===0){c.globalAlpha=tw*.32;c.fillRect(sx-3,sy+1,3,1);c.fillRect(sx+size,sy+1,3,1);c.fillRect(sx+1,sy-3,1,3);c.fillRect(sx+1,sy+size,1,3);}
+    }
+
+    // Occasional shooting stars.
+    for(let i=0;i<3;i++){
+      const cycle=(t*.11+i*.37)%1;
+      if(cycle<.82)continue;
+      const p=(cycle-.82)/.18;
+      const sx=55+i*108+p*124,sy=18+i*23+p*34;
+      c.globalAlpha=(1-p)*.85;
+      c.strokeStyle='#cfe8ff';c.lineWidth=1.6;
+      c.beginPath();c.moveTo(sx,sy);c.lineTo(sx-18,sy-8);c.stroke();
+      c.fillStyle='#ffffff';c.fillRect(sx-1,sy-1,2,2);
+    }
+
+    // Cosmic horizon and star-dusted platform.
+    const floor=c.createLinearGradient(0,156,0,h);
+    floor.addColorStop(0,'rgba(27,20,72,0)');floor.addColorStop(.35,'rgba(22,15,62,0.88)');floor.addColorStop(1,'#070516');
+    c.fillStyle=floor;c.fillRect(0,156,w,h-156);
+    c.globalAlpha=.75;box(c,0,166,w,2,'#6d5cff');box(c,0,168,w,1,'#9fe4ff55');
+    for(let i=0;i<26;i++){
+      const x=(i*37-(t*10)%37+w)%w,y=172+(i*17%30);
+      c.globalAlpha=.35+.25*Math.sin(t*2+i);
+      box(c,x,y,1+(i%3),1,i%4===0?'#9fe4ff':i%4===1?'#ffd6f4':'#8f86ff');
+    }
+    c.globalAlpha=.2;c.strokeStyle='#8f7dff';c.lineWidth=1;
+    c.beginPath();c.ellipse(210,186,150,16,0,0,Math.PI*2);c.stroke();
+    c.globalAlpha=1;
+  }
+  function drawBackground(c,w,h,t,map){
+    const cosmic=state.wave>=COSMIC_WAVE;
+    const doom=state.wave>=1000&&!cosmic;
+    if(cosmic){drawCosmicBackground(c,w,h,t,cosmicPalette);return}
+    const pal=doom?doomPalette:palettes[map];
+    c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,pal.sky);g.addColorStop(.64,pal.mid);g.addColorStop(1,pal.ground);c.fillStyle=g;c.fillRect(0,0,w,h);
     // halo / moon
     c.globalAlpha=.7;box(c,310,24,46,46,pal.glow);box(c,318,16,30,8,pal.glow);box(c,306,32,8,28,pal.glow);c.globalAlpha=.13;box(c,294,8,78,78,pal.glow);c.globalAlpha=1;
     // distant canopy silhouettes
@@ -2285,6 +2488,28 @@
       const life=(sceneTick*1.3+i*.37)%1,x=enemyX-16+((i*13)%33)+Math.sin(life*6+i)*3,y=163-life*40;
       c.globalAlpha=(1-life)*.85;
       box(c,x,y,2,2,i%2?'#ffd27a':'#ff9b4b');
+    }
+    c.restore();
+  }
+  function drawCosmicAura(c,enemyX,enemyScale=1){
+    if(!enemy.alive||!enemy.cosmic)return;
+    c.save();
+    const cx=enemyX,cy=134;
+    c.globalAlpha=.16+.05*Math.sin(sceneTick*2.4);
+    const glow=c.createRadialGradient(cx,cy,4,cx,cy,36*enemyScale);
+    glow.addColorStop(0,'rgba(159,216,255,0.8)');glow.addColorStop(.45,'rgba(118,92,255,0.45)');glow.addColorStop(1,'rgba(118,92,255,0)');
+    c.fillStyle=glow;c.beginPath();c.ellipse(cx,cy,31*enemyScale,40*enemyScale,0,0,Math.PI*2);c.fill();
+    c.globalAlpha=.24+.06*Math.sin(sceneTick*2);
+    c.strokeStyle='#8fd8ff';c.lineWidth=1;
+    c.beginPath();c.ellipse(cx,cy+24,29*enemyScale,10*enemyScale,-.12,0,Math.PI*2);c.stroke();
+    c.strokeStyle='#c6a8ff';
+    c.beginPath();c.ellipse(cx,cy+18,22*enemyScale,8*enemyScale,.3,0,Math.PI*2);c.stroke();
+    for(let i=0;i<7;i++){
+      const a=sceneTick*(.7+i*.08)+i*Math.PI*2/7;
+      const rx=(23+i%2*6)*enemyScale,ry=(9+i%3*3)*enemyScale;
+      const x=cx+Math.cos(a)*rx,y=cy+24+Math.sin(a)*ry;
+      c.globalAlpha=.55+.35*Math.sin(sceneTick*4+i);
+      box(c,x-1,y-1,i%3===0?3:2,i%3===0?3:2,i%2?'#9fe4ff':'#ffd9f4');
     }
     c.restore();
   }
@@ -2627,6 +2852,7 @@
       box(ctx,fx+5,fy-3,3,2,'#ffab45');
     }
     if(enemy.alive){
+      if(enemy.cosmic)drawCosmicAura(ctx,enemyX,1.18*bossScale);
       groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
       drawPoisonEffect(ctx,enemyX,177,1.18*bossScale);
       drawWeatherEffect(ctx,enemyX);
@@ -2649,7 +2875,7 @@
       if(poisonStacks>0){drawPoisonMark(ctx,enemyX,nextMarkY);nextMarkY-=12}
       if(arcaneStacks>0){drawArcaneMarks(ctx,enemyX,nextMarkY,arcaneStacks)}
     }
-    if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
+    if(enemy.elite||enemy.boss||enemy.cosmic){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.cosmic?'#bfe9ff':enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.cosmic?(enemy.boss?'✦ COSMIC GUARDIAN ✦':'✦ COSMIC ENTITY ✦'):enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
     for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/(p.duration||1.1));ctx.font=`${p.size||8}px monospace`;ctx.textAlign='center';ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.globalAlpha=1;
   }
   function floatText(text,x,y,color){particles.push({text,x,y,color,life:1.1,size:9})}
@@ -2982,7 +3208,7 @@
 
         floatText(`${crit?'CRIT ':''}${doubleTriggered?'×2 ':''}-${hit}`,292,105,crit?'#efcf73':'#f1d8ae');
 
-        const effectiveLifesteal=Math.max(0,stats.lifesteal-(enemy.doom&&enemy.boss?enemy.lifestealReduction:0));
+        const effectiveLifesteal=Math.max(0,stats.lifesteal-(enemy.abyss&&enemy.boss?enemy.lifestealReduction:0));
         if(effectiveLifesteal>0){let healed=Math.max(0,Math.ceil(hit*effectiveLifesteal/100));if(healed>0){state.hp=Math.min(stats.maxHp,Math.max(0,state.hp)+healed);updateUI();floatText(`+${healed}`,109,92,'#a7c77a')}}
         if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
         if(enemy.alive&&passiveNames.includes('Starfall Constellation')&&astralStacks<10){
@@ -3093,8 +3319,8 @@
 
             }
             if(godEnemyWindupDelay>0&&enemyAttackClock>enemy.attackSpeed*.55)enemyAttackClock=Math.max(0,enemyAttackClock-enemy.attackSpeed*.25);
-            // Doom enemies carry a non-stackable corrosion passive: once they hit the hero, defense is reduced by a fixed amount that increases every 30th Doom wave (4%, max 60%), no floating text.
-            if(enemy.doom)enemy.doomDefenseBroken=true;
+            // Doom and Cosmic enemies carry a non-stackable corrosion passive: once they hit the hero, defense is reduced by a fixed amount that increases every 30th abyss wave (4%, max 60%), no floating text.
+            if(enemy.abyss)enemy.abyssDefenseBroken=true;
             if(state.class==='warrior'){
               warriorShieldStacks=Math.min(8,warriorShieldStacks+1);
               refreshWarriorShield();
@@ -3118,7 +3344,9 @@
       victoryTimer=Math.max(0,victoryTimer-dt);
       if(victoryTimer<=0){
         victoryTimer=0;state.wave++;state.highestWave=Math.max(state.highestWave||1,state.wave);clearAssassinPoison();clearDruidBearProgress();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();enemy=makeEnemy(state.wave);enemyIdentity++;updateEnemyHP();combatClock=0;enemyAttackClock=0;spawnClock=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;meteorBurn=0;meteorBurnTick=0;
-        $('#sceneCaption').textContent=enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';updateUI();save();
+        $('#sceneCaption').textContent=enemy.cosmic?(enemy.boss?'The galaxy shudders. A cosmic guardian takes form.':enemy.elite?'A star-born elite descends from the void.':'Stardust swirls around a cosmic entity.'):enemy.boss?'A heavy silence. The chapter guardian stirs.':enemy.elite?'The air turns cold. An elite approaches.':'Bootsteps disturb the fern-dark.';
+        updateUI();save();
+        if(state.wave===COSMIC_WAVE)toast('Wave 3000 reached — Cosmic Space opens. The galaxy stirs.');
       }
     }
   }
