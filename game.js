@@ -1243,6 +1243,39 @@
     c.restore();
     dot(c,1,-7,gem,1.5);
   }
+  function paintVoidHandHitBurst(c,x,y,pulse,isLeft){
+    if(pulse<=.18)return;
+    const f=Math.max(0,Math.min(1,(pulse-.18)/.82));
+    c.save();
+    c.translate(x,y);
+    // Expanding shock ring bursting from the striking hand.
+    c.globalAlpha=f*.85;c.strokeStyle=isLeft?'#f7efff':'#ffffff';c.lineWidth=1.4;
+    c.beginPath();c.arc(0,0,6+f*13,0,Math.PI*2);c.stroke();
+    c.globalAlpha=f*.55;c.strokeStyle='#b98cff';c.lineWidth=1;
+    c.beginPath();c.arc(0,0,9+f*17,0,Math.PI*2);c.stroke();
+    // Radial impact spikes.
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI*2/6+.4, r1=7+f*5, r2=13+f*12;
+      c.globalAlpha=f*(i%2?.85:.6);
+      c.strokeStyle=i%2?'#f7efff':'#b98cff';c.lineWidth=i%2?1.6:1;
+      c.beginPath();c.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);c.stroke();
+    }
+    // Bright four-point hit star at the hand.
+    c.globalAlpha=f;
+    const sr=4+f*5;
+    c.fillStyle='#ffffff';
+    c.beginPath();
+    c.moveTo(0,-sr);c.lineTo(sr*.32,-sr*.32);c.lineTo(sr,0);c.lineTo(sr*.32,sr*.32);
+    c.lineTo(0,sr);c.lineTo(-sr*.32,sr*.32);c.lineTo(-sr,0);c.lineTo(-sr*.32,-sr*.32);
+    c.closePath();c.fill();
+    // Violet embers kicked out from each hand on impact.
+    c.globalAlpha=f*.9;
+    for(let i=0;i<5;i++){
+      const a=i*1.35+.9, r=10+f*(10+i*2);
+      box(c,Math.cos(a)*r-1,Math.sin(a)*r-1,2.4,2.4,i%2?'#ffd9b8':'#d9c2ff');
+    }
+    c.restore();
+  }
   function paintVoidMushroomArms(c,t,swing,body,bodyShade,glove,blade,grip,gem){
     // Left hand strikes first, then the right hand follows in the same attack.
     const leftPhase=swing>0?Math.min(1,swing/.5):0;
@@ -1283,6 +1316,8 @@
         c.beginPath();c.arc(hx,hy,19+pulse*3,-1,.48);c.stroke();
         c.restore();
       }
+      // Hand-anchored impact burst fires on each hand as its dagger lands.
+      paintVoidHandHitBurst(c,hx,hy,pulse,isLeft);
     };
     paintArm(true,leftPulse);
     paintArm(false,rightPulse);
