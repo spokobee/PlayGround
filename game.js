@@ -2528,8 +2528,7 @@
   }
   function drawThanos(c,heroX,enemyX){
     if(!hasInfinitySet())return;
-    const attack=thanosLaserAnim>0?1-thanosLaserAnim/.48:0;
-    const x=heroX-10,y=177;
+    const x=heroX-25,y=177;
     c.save();c.translate(Math.round(x),Math.round(y));
     c.globalAlpha=.38;c.fillStyle='#05071a';c.beginPath();c.ellipse(0,2,22,5,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
     c.fillStyle='#746c86';c.beginPath();c.ellipse(0,-25,15,25,0,0,Math.PI*2);c.fill();
@@ -2542,8 +2541,10 @@
     c.fillStyle='#f1d35b';c.beginPath();c.moveTo(-14,-11);c.lineTo(-14,-5);c.lineTo(-8,-8);c.closePath();c.moveTo(14,-11);c.lineTo(14,-5);c.lineTo(8,-8);c.closePath();c.fill();
     c.strokeStyle='#2f2b3d';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-10,-15);c.lineTo(-16,-1);c.moveTo(10,-15);c.lineTo(16,-1);c.stroke();
     c.restore();
-    if(thanosLaserAnim<=0)return;
-    const progress=attack,gloveX=x+(attack<.5?6:10),gloveY=169;
+  }
+  function drawThanosLaser(c,heroX,enemyX){
+    if(!hasInfinitySet()||thanosLaserAnim<=0)return;
+    const attack=1-thanosLaserAnim/.48,x=heroX-25,progress=attack,gloveX=x+(attack<.5?6:10),gloveY=169;
     c.save();c.globalAlpha=Math.sin(progress*Math.PI)*.95;c.strokeStyle='#fff5a8';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-10,132);c.stroke();
     c.strokeStyle='#ffd43b';c.lineWidth=3;c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-8,132);c.stroke();
     c.fillStyle='#fff082';c.beginPath();c.arc(enemyX-8,132,5+Math.sin(progress*Math.PI*2)*3,0,Math.PI*2);c.fill();c.restore();
@@ -2585,8 +2586,9 @@
     let heroLunge=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*15:0, enemyLunge=enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*10:0;
     let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
-    groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0,heroDoubleShot>0&&heroAttackAnim>0);
     drawThanos(ctx,heroX,enemyX);
+    groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0,heroDoubleShot>0&&heroAttackAnim>0);
+    drawThanosLaser(ctx,heroX,enemyX);
     drawDruidBear(ctx,heroX,enemyX);
     drawGodMushroomEffects(ctx,heroX,enemyX);
     drawDemonicMushroomEffects(ctx,heroX,enemyX);
