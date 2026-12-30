@@ -463,7 +463,7 @@
     const defense=(Number(target?.defense)||0)*(1-shred);
     return Math.max(1,Math.round(raw*(1-defense*(1-ignore)/100)));
   }
-  function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0}return a},{damage:0,hp:0,speed:0});let cls=classes[state.class]||{hp:1,damage:1,speed:1,defense:0};let r=rebirthData.rewards;
+  function calc(){let gear=Object.values(state.gear).reduce((a,it)=>{if(it){a.damage+=it.damage||0;a.hp+=it.hp||0;a.speed+=it.speed||0;a.defense+=it.defense||0;a.critRate+=it.critRate||0;a.critDamage+=it.critDamage||0}return a},{damage:0,hp:0,speed:0,defense:0,critRate:0,critDamage:0});let cls=classes[state.class]||{hp:1,damage:1,speed:1,defense:0};let r=rebirthData.rewards;
     let passiveHp=cls.passive==='Overgrowth'?1.08:cls.passive==='Unbroken'?1.25:cls.passive==='Evergreen Reign'?1.18:1;
     let passiveDamage=cls.passive==='War Rhythm'?1.10:cls.passive==='Tectonic Might'?1.20:cls.passive==='Worldroot'?1.25:1;
     let passiveSpeed=cls.passive==='Shadowstep'?1.08:cls.passive==='Trailblazer'?1.10:cls.passive==='Night Court'?1.14:cls.passive==='Unseen Crown'?1.18:1;
@@ -492,9 +492,9 @@
     const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05);
     const doomDefenseTier=Math.floor(Math.max(0,doomWave(state.wave)-1)/30);
     const doomDefenseShred=(enemy?.doom&&enemy.doomDefenseBroken)?Math.min(.60,(1+doomDefenseTier)*.04):0;
-    const defense=Math.max(0,(upgradeStatBonus('defense',.1)+state.stats.defense*.1+r.defense*3+cls.defense+passiveDefense)*(1-doomDefenseShred));
-    const critRate=Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit)+astral*5));
-    return{maxHp,damage,speed,defense,critRate,critDamage:r.critDamage*25+passiveCritDamage+astral*25,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal),astralStacks:astral}}
+    const defense=Math.max(0,(upgradeStatBonus('defense',.1)+state.stats.defense*.1+r.defense*3+cls.defense+passiveDefense+gear.defense)*(1-doomDefenseShred));
+    const critRate=Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit+gear.critRate)+astral*5));
+    return{maxHp,damage,speed,defense,critRate,critDamage:r.critDamage*25+passiveCritDamage+gear.critDamage+astral*25,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal),astralStacks:astral}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
   function advancementLevel(){if(!state.initialClass||state.initialClass==='secret')return null;return advancementMilestones.find(level=>state.level>=level&&!state.advances[level])||null}
   function selectClass(key){
@@ -1517,6 +1517,25 @@
         box(c,-10,-92,20,5,auraColors[0]);box(c,-6,-99,12,8,auraColors[0]);
         box(c,-11,-101,4,10,auraColors[0]);box(c,7,-101,4,10,auraColors[0]);box(c,-2,-105,4,11,auraColors[0]);
         dot(c,-3,-72,auraColors[0],2);dot(c,7,-69,auraColors[0],2);
+      }
+      // Iron Resolve: a resolute shield crest at the very top of the Warrior's head.
+      if(!secretClass&&state.class==='warrior'&&warriorShieldStacks>0){
+        const resolvePulse=.5+.5*Math.sin(t*5);
+        c.save();
+        c.globalAlpha=.25+resolvePulse*.15;
+        c.fillStyle='#b9dfd2';
+        c.beginPath();c.arc(0,-96,12,0,Math.PI*2);c.fill();
+        c.restore();
+        c.save();
+        c.strokeStyle='#c8ede1';c.lineWidth=1.5;c.globalAlpha=.82;
+        c.beginPath();
+        c.moveTo(-9,-96);c.lineTo(-9,-104);c.quadraticCurveTo(-4,-108,0,-112);
+        c.quadraticCurveTo(4,-108,9,-104);c.lineTo(9,-96);
+        c.quadraticCurveTo(0,-86, -9,-96);c.stroke();
+        c.restore();
+        box(c,-3,-105,6,2,'#eef4db');
+        box(c,-1,-108,2,10,'#a4c9b7');
+        dot(c,-6,-99,'#e9f4dc',1);dot(c,6,-99,'#e9f4dc',1);
       }
       // Secret mushroom forms: each replaces the ordinary Wayfarer silhouette with a distinct calling.
       if(secretClass==='godmushroom'){
