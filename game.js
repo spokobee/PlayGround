@@ -336,7 +336,7 @@
   state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];
   const stripRemovedGearStats=item=>{
     if(!item||typeof item!=='object')return;
-    if(String(item.rarity).toLowerCase()!=='super ultra secret'){
+    if(!['super ultra secret','all for infinity'].includes(String(item.rarity).toLowerCase())){
       delete item.defense;
       delete item.critRate;
       delete item.critDamage;
@@ -449,7 +449,7 @@
     {body:'#72a8a1',dark:'#3f6667',accent:'#add0be'}
   ];
   const enemyPrefixes=['Ashborn','Rootbound','Cinder','Frost','Veil','Sunken','Dread','Void','Raven','Ancient','Blighted','Iron','Thorn','Skull','Moss','Crimson','Shadow','Bone','Storm','Grave'];
-  const rarityData=[['common',1],['uncommon',1.45],['rare',2.05],['epic',3.15],['legendary',5.25],['mythic',8.1],['unique',11.5],['ultra secret',16],['super ultra secret',21]];
+  const rarityData=[['common',1],['uncommon',1.45],['rare',2.05],['epic',3.15],['legendary',5.25],['mythic',8.1],['unique',11.5],['ultra secret',16],['super ultra secret',21],['all for infinity',420]];
   let enemy = makeEnemy(state.wave);
   let enemyIdentity = 0;
   function save(){try{localStorage.setItem(STORE,JSON.stringify(state));localStorage.setItem(REBIRTH_STORE,JSON.stringify(rebirthData))}catch{}}
@@ -560,6 +560,28 @@
   function slotForType(type){return slotNames.find(n=>n.toLowerCase()===type.toLowerCase())||'Weapon'}
   function itemName(slot,rarity){const names={Head:['Cap of the Deepwood','Cinder-Crown','Snowmelt Shroomcap'],Chest:['Barkweave Hauberk','Emberguard Vest','Frostbound Carapace'],Hands:['Mossgrip Mitts','Ash-knuckle Wraps','Rimeclasp Gloves'],Boots:['Fernstalker Boots','Cinderstep Greaves','Tundra Treads'],Weapon:['Thornwake Blade','Coalheart Cleaver','Winterspore Glaive']};const pool=names[slot]||names.Weapon;return pool[Math.floor(Math.random()*pool.length)]}
   function rollLoot(guaranteed=false){
+    // Independent ultra-rare kill roll; it is not blocked by the ordinary 27% loot gate.
+    if(Math.random()<.00001){
+      const rarity=9,slot=slotNames[Math.floor(Math.random()*slotNames.length)],rarityName=rarityData[rarity][0];
+      const mult=rarityData[rarity][1],power=Math.max(1,Math.round((2+state.wave*.14)*mult));
+      const palette=['#05071a','#1d7fff','#69b8ff'];
+      const item={id:Date.now()+Math.random(),name:itemName(slot,rarityName),slot,rarity:rarityName,damage:0,hp:0,speed:0,defense:0,critRate:0,critDamage:0,cap:palette[0],trim:palette[1],armor:palette[0],blade:palette[2]};
+      const preferred={Weapon:'damage',Chest:'hp',Head:'hp',Boots:'speed',Hands:'speed'}[slot];
+      const allowed=['damage','hp','speed'];
+      const stats=[preferred,...allowed.filter(stat=>stat!==preferred).sort(()=>Math.random()-.5)].slice(0,5);
+      const scale={damage:1.32*20,hp:3.05*20,speed:.021*20};
+      for(const stat of stats){
+        if(stat==='damage')item.damage=Math.max(1,Math.round(power*scale.damage*(.9+Math.random()*.2)));
+        if(stat==='hp')item.hp=Math.max(1,Math.round(power*scale.hp*(.9+Math.random()*.2)));
+        if(stat==='speed')item.speed=Number((power*scale.speed*(.9+Math.random()*.2)).toFixed(2));
+      }
+      const secondaryScale=Math.max(1,Math.round(state.wave*.14));
+      item.defense=Math.max(1,Math.round((3+secondaryScale*.18)*20));
+      item.critRate=Math.max(1,Math.round((2+secondaryScale*.06)*20));
+      item.critDamage=Math.max(8,Math.round((12+secondaryScale*.35)*20));
+      state.bag.push(item);toast('All for Infinity gear dropped!');
+      return;
+    }
     if(!guaranteed&&Math.random()>.27)return;
     let r=Math.random(),rarity=r<.50?0:r<.80?1:r<.94?2:r<.97?3:r<.98?4:r<.986?5:r<.998?6:7;
     if(enemy.secretBoss){rarity=7}else if(!enemy.boss){rarity=Math.min(rarity,5)}else if(enemy.dragon){rarity=r<.40?4:r<.65?5:r<.85?6:7}else{rarity=r<.55?4:r<.78?5:r<.93?6:7}
@@ -571,7 +593,7 @@
     }
     let mult=rarityData[rarity][1],power=Math.max(1,Math.round((2+state.wave*.14)*mult));
     let rarityName=rarityData[rarity][0];
-    let palette={common:['#775b47','#d4b674','#b9ad84'],uncommon:['#566b49','#c4d28a','#b3c58a'],rare:['#4d6270','#b7d6de','#9bc8d4'],epic:['#69516f','#e2b9e8','#d5abe3'],legendary:['#806b35','#f3cf73','#ffe39a'],mythic:['#704f76','#ef9ad7','#ffc1e8'],unique:['#4d5558','#d9e1df','#ffffff'],'ultra secret':['#090909','#c2b889','#e5dcc1'],'super ultra secret':['#3b0808','#ff2020','#ff7777']}[rarityName];
+    let palette={common:['#775b47','#d4b674','#b9ad84'],uncommon:['#566b49','#c4d28a','#b3c58a'],rare:['#4d6270','#b7d6de','#9bc8d4'],epic:['#69516f','#e2b9e8','#d5abe3'],legendary:['#806b35','#f3cf73','#ffe39a'],mythic:['#704f76','#ef9ad7','#ffc1e8'],unique:['#4d5558','#d9e1df','#ffffff'],'ultra secret':['#090909','#c2b889','#e5dcc1'],'super ultra secret':['#3b0808','#ff2020','#ff7777'],'all for infinity':['#05071a','#1d7fff','#69b8ff']}[rarityName];
     let statCount=rarity>=5?5:rarity>=3?3:rarity>=2?2:rarity===1?2:1;
     let item={id:Date.now()+Math.random(),name:itemName(slot,rarityName),slot,rarity:rarityName,damage:0,hp:0,speed:0,defense:0,critRate:0,critDamage:0,cap:palette[0],trim:palette[1],armor:palette[0],blade:palette[2]};
     let preferred={Weapon:'damage',Chest:'hp',Head:'hp',Boots:'speed',Hands:'speed'}[slot];
@@ -698,7 +720,7 @@
       host.innerHTML=`<div class="section-heading"><div><h3>Field notes</h3><p>Fragments collected from the road ahead. Enemy sprite sets are generated anew every 30 waves.</p></div><span class="subtle-label">65 ENEMY KINDS · ENDLESS ROAD</span></div><div class="log-list">${entries.map(([tag,title,desc])=>`<div class="log-entry"><b>${title}</b><span>${tag} · ${desc}</span></div>`).join('')}</div><div class="section-heading codex-heading"><div><h3>Enemy catalog</h3><p>Regional kinds, alternate names, categories, and pixel silhouettes.</p></div></div><div class="codex-grid">${catalog}</div>`;
     }
   }
-  function rarityColor(r){return {common:'#a7b0a2',uncommon:'#8fc58c',rare:'#74b7cf',epic:'#c59ae0',legendary:'#f3cf73',mythic:'#ef9ad7',unique:'#d9e1df','ultra secret':'#c2b889','super ultra secret':'#ff2020'}[String(r).toLowerCase()]||'#a7b0a2'}
+  function rarityColor(r){return {common:'#a7b0a2',uncommon:'#8fc58c',rare:'#74b7cf',epic:'#c59ae0',legendary:'#f3cf73',mythic:'#ef9ad7',unique:'#d9e1df','ultra secret':'#c2b889','super ultra secret':'#ff2020','all for infinity':'#4da3ff'}[String(r).toLowerCase()]||'#a7b0a2'}
   function slotGlyph(s){return {Head:'◉',Chest:'▣',Hands:'✣',Boots:'⌑',Weapon:'⚔'}[s]||'◇'}
   function mixHex(a,b,t){
     const clean=v=>{const s=String(v||'#808080').replace('#','');return(s.length===3?s.split('').map(c=>c+c).join(''):s.padEnd(6,'0')).slice(0,6)};
@@ -1662,6 +1684,13 @@
       dot(c,-6,-64,head?.trim||'#e8cf8e',3);dot(c,7,-62,head?.trim||'#e8cf8e',2);dot(c,-2,-59,'#eee0bd',2);box(c,-5,-48,3,3,'#282b22');box(c,4,-48,3,3,'#282b22');box(c,-1,-43,4,2,'#94765d');
       // Headwear tells and branch-specific intimidation.
       if(head){box(c,-2,-76,4,7,head.trim||'#e8d095');box(c,-1,-80,2,5,head.trim||'#e8d095');}
+      if(head?.rarity==='all for infinity'){
+        const auraPulse=.5+.5*Math.sin(t*6);
+        c.save();c.globalAlpha=.38+auraPulse*.28;c.strokeStyle='#4da3ff';c.lineWidth=2;
+        c.beginPath();c.ellipse(0,-61,25+auraPulse*3,22+auraPulse*3,0,0,Math.PI*2);c.stroke();
+        c.globalAlpha=.18+auraPulse*.22;c.fillStyle='#05071a';c.beginPath();c.arc(0,-61,21,0,Math.PI*2);c.fill();
+        c.restore();
+      }
       if(milestoneTier>=1){
         if(weaponRoot==='warrior'){
           box(c,-18,-69,7,4,costume.trim);box(c,11,-69,7,4,costume.trim);box(c,-22,-74,5,3,costume.trim);box(c,17,-74,5,3,costume.trim);
@@ -1844,6 +1873,28 @@
             paintFlight(Math.max(25,arrowX-8),-18);
           }
         }
+      }
+      const infinityPulse=.5+.5*Math.sin(t*6);
+      const drawInfinityAura=(cx,cy,rx,ry,color)=>{
+        c.save();
+        c.globalAlpha=.12+infinityPulse*.1;c.fillStyle=color;
+        c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);c.fill();
+        c.globalAlpha=.55+infinityPulse*.2;c.strokeStyle='#05070a';c.lineWidth=3;
+        c.beginPath();c.ellipse(cx,cy,rx+1.5,ry+1.5,0,0,Math.PI*2);c.stroke();
+        c.globalAlpha=.7+infinityPulse*.25;c.strokeStyle=color;c.lineWidth=1.5;
+        c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);c.stroke();
+        c.restore();
+      };
+      if(chest?.rarity==='all for infinity')drawInfinityAura(0,-25,15,17,'#ffd92f');
+      if(hands?.rarity==='all for infinity'){
+        drawInfinityAura(-16,-13,8,8,'#ff3434');drawInfinityAura(17,-13,8,8,'#ff3434');
+      }
+      if(boots?.rarity==='all for infinity'){
+        drawInfinityAura(-7,-6,7,5,'#b45cff');drawInfinityAura(8,-6,7,5,'#b45cff');
+      }
+      if(weapon?.rarity==='all for infinity'){
+        if(rangedClass)drawInfinityAura(22,-21,14,19,'#35e34f');
+        else drawInfinityAura(20,-37,11,30,'#35e34f');
       }
     } else {
       // Ground shadow beneath the pixel sprite.
