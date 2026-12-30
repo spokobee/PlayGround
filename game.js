@@ -469,7 +469,8 @@
     let maxHp=Math.round((100+upgradeStatBonus('hp',15)+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp);
     const damage=(12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*(1+astral*.05);
     const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05);
-    const defense=upgradeStatBonus('defense',.1)+state.stats.defense*.1+r.defense*3+cls.defense+passiveDefense;
+    const doomDefenseShred=enemy?.doom?Math.min(.60,(enemy.doomDefenseShred||0)*.04):0;
+    const defense=Math.max(0,(upgradeStatBonus('defense',.1)+state.stats.defense*.1+r.defense*3+cls.defense+passiveDefense)*(1-doomDefenseShred));
     const critRate=Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit)+astral*5));
     return{maxHp,damage,speed,defense,critRate,critDamage:r.critDamage*25+passiveCritDamage+astral*25,lifesteal:Math.min(15,r.lifesteal*.5+passiveLifesteal),astralStacks:astral}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
@@ -2364,6 +2365,8 @@
             floatText(`Immortal Veil · Spore Reflection -${reflected}`,292,34,'#d8ffe0');
           }
           if(godEnemyWindupDelay>0&&enemyAttackClock>enemy.attackSpeed*.55)enemyAttackClock=Math.max(0,enemyAttackClock-enemy.attackSpeed*.25);
+          // Doom enemies carry a passive corrosion: each landed hit reduces the hero's defense by 4% (max 60%), no floating text.
+          if(enemy.doom)enemy.doomDefenseShred=Math.min(15,(enemy.doomDefenseShred||0)+1);
           state.hp=Math.max(0,state.hp-damage);enemyAttackAnim=.32;floatText(`${doomBossCrit?'CRIT ':''}-${damage}`,109,112,doomBossCrit?'#ff6a52':'#e68469');
           if(state.hp<=0){state.hp=0;deadTimer=1.35;enemyAttackAnim=0;combatClock=0;victoryTimer=0;toast('Thimblecap falls — gathering strength…')}
           updateUI();save();
