@@ -1516,26 +1516,31 @@
     axe(-23,-24+bob,-.38+Math.sin(swing*7)*.16);axe(22,-24+bob,.38-Math.sin(swing*7)*.16);
   }
   function paintPrimalTitanHeroForm(c,t,swing,walking){
-    const bob=Math.sin(t*4)*1.2, skin='#c69c72',shade='#8f604b',bark='#6b4a32',moss='#5f7d4d',bone='#d8cc9a';
+    const bob=Math.sin(t*4)*1.1;
+    const shell='#a7b7a0',shellLight='#c9d3bd',shellShade='#788a75',bark='#5d4a36',moss='#627950',seam='#4e604a',bone='#d8d1ac';
     c.save();c.scale(1.48,1.48);
     box(c,-24,1,48,5,'#10180f99');
-    // Towering chibi titan: oversized muscle-bound frame, bark armor, and a wild leaf mane.
-    box(c,-16,-19,32,22,shade);box(c,-13,-16,26,18,skin);
-    box(c,-23,-13+bob,12,11,bark);box(c,11,-13+bob,12,11,bark);
-    box(c,-29,-34+bob,16,25,shade);box(c,-27,-31+bob,13,20,skin);
-    box(c,13,-34+bob,16,25,skin);box(c,14,-31+bob,13,20,skin);
-    box(c,-30,-17+bob,16,8,bark);box(c,14,-17+bob,16,8,bark);
-    box(c,-10,-47+bob,20,24,skin);box(c,-13,-44+bob,26,8,bark);
-    box(c,-14,-64+bob,28,20,skin);box(c,-15,-69+bob,30,8,bark);
-    box(c,-18,-74+bob,36,9,moss);box(c,-14,-82+bob,28,11,moss);
-    box(c,-22,-61+bob,7,24,moss);box(c,15,-61+bob,7,24,moss);
-    box(c,-20,-40+bob,5,24,bark);box(c,15,-40+bob,5,24,bark);
+    // Armored Titan skin: broad segmented plates with seams, not exposed muscle tissue.
+    box(c,-17,-20+bob,34,23,shellShade);box(c,-14,-18+bob,28,19,shell);
+    box(c,-12,-22+bob,8,16,shellLight);box(c,4,-22+bob,8,16,shellLight);
+    box(c,-13,-20+bob,26,4,bark);box(c,-11,-16+bob,22,3,seam);
+    box(c,-25,-13+bob,12,12,shellShade);box(c,13,-13+bob,12,12,shellShade);
+    box(c,-29,-35+bob,15,26,shellShade);box(c,-27,-32+bob,12,21,shell);
+    box(c,14,-35+bob,15,26,shellShade);box(c,15,-32+bob,12,21,shell);
+    box(c,-30,-18+bob,17,9,shellLight);box(c,13,-18+bob,17,9,shellLight);
+    box(c,-10,-48+bob,20,29,shellShade);box(c,-8,-46+bob,16,25,shell);
+    box(c,-12,-43+bob,24,5,shellLight);box(c,-10,-37+bob,20,3,bark);
+    box(c,-15,-64+bob,30,19,shell);box(c,-17,-68+bob,34,8,shellShade);
+    box(c,-20,-75+bob,40,10,moss);box(c,-16,-82+bob,32,10,moss);
+    box(c,-23,-62+bob,8,24,moss);box(c,15,-62+bob,8,24,moss);
+    box(c,-21,-40+bob,6,24,bark);box(c,15,-40+bob,6,24,bark);
     box(c,-8,-57+bob,4,4,'#2c241d');box(c,4,-57+bob,4,4,'#2c241d');
     box(c,-7,-50+bob,14,3,'#5f3a2d');box(c,-3,-49+bob,6,2,bone);
-    // Bark bracers and rooted shoulder plates complete the Colossal Titan silhouette.
-    box(c,-27,-28+bob,18,7,bark);box(c,9,-28+bob,18,7,bark);
-    box(c,-15,-23,12,6,bark);box(c,3,-23,12,6,bark);
-    box(c,-14,-12,10,13,bark);box(c,4,-12,10,13,bark);
+    // Thick bark/armored plates frame the shoulder, arms, and shins.
+    box(c,-29,-30+bob,19,8,bark);box(c,10,-30+bob,19,8,bark);
+    box(c,-16,-24+bob,13,7,bark);box(c,3,-24+bob,13,7,bark);
+    box(c,-15,-12+bob,11,15,shellShade);box(c,4,-12+bob,11,15,shellShade);
+    box(c,-15,-10+bob,11,4,bark);box(c,4,-10+bob,11,4,bark);
     c.restore();
   }
   function groundSprite(c,x,y,kind,scale=1,gear=state.gear,t=sceneTick,swing=0,doubleShot=false){
