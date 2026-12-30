@@ -61,7 +61,7 @@
 .passive-skill{display:grid;grid-template-columns:auto 1fr;gap:3px 7px;align-items:baseline;margin-top:8px;padding:8px 9px;background:#182119;border:1px solid #364638;border-radius:4px}
 .passive-skill>span{grid-row:1 / span 2;color:var(--gold);font-size:7px;letter-spacing:1px}
 .passive-skill>b{font:700 12px var(--serif);color:#e9e0c9}
-.passive-skill>small{grid-column:2;color:#a7b09f;font-size:8px;line-height:1.4}.passive-extra-list{display:grid;gap:4px;margin-top:4px}.passive-extra-list:empty{display:none}.passive-extra-list .passive-skill{margin-top:0}
+.passive-skill>small{grid-column:2;color:#a7b09f;font-size:8px;line-height:1.4}.passive-extra-list{display:grid;gap:4px;margin-top:4px}.passive-extra-list:empty{display:none}.passive-extra-list .passive-skill{margin-top:0}.warrior-shield-indicator{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 7px;margin-top:4px;padding:6px 9px;background:#182119;border:1px solid #4b6759;border-radius:4px}.warrior-shield-indicator[hidden]{display:none}.warrior-shield-indicator>span{color:#9fc7b5;font-size:7px;letter-spacing:1px}.warrior-shield-indicator>small{grid-column:2;color:#b1bcae;font-size:8px}.warrior-shield-indicator>div{display:flex;gap:3px}.warrior-shield-indicator i{width:8px;height:8px;border:1px solid #718f7e;border-radius:2px;background:#26362d}.warrior-shield-indicator i.active{background:#a9d6c9;box-shadow:0 0 5px #7fb39f}
 @media(max-width:650px){.quick-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 2px}.passive-skill{margin-top:6px;padding:6px}.quick-stats>div>b{font-size:12px}.quick-stats>div>small{font-size:6px}}
 /* Keep gear sprites centered in item cards and clear of the rarity badge. */
 .item-grid .loot-card p{min-height:0}
