@@ -1411,7 +1411,7 @@
     if(deadTimer>0){
       deadTimer-=dt;
       if(deadTimer<=0){
-        const rewind=state.highestWave>=1000?900:Math.max(1,Math.floor(state.highestWave*.8));
+        const rewind=Math.max(1,Math.floor(state.highestWave*.90));
         state.wave=rewind;clearWindrangerProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();enemy=makeEnemy(state.wave);updateEnemyHP();combatClock=0;spawnClock=0;enemyAttackClock=0;victoryTimer=0;heroAttackAnim=0;heroDoubleShot=0;fireballAnim=0;arcaneStacks=0;arcaneTimer=0;arcaneBurstAnim=0;trueSightTimer=0;trueSightHits=0;fatalGazeAnim=0;astralStacks=0;astralStarAnim=0;enemyAttackAnim=0;tempestStun=0;tempestHaste=0;meteorBurn=0;meteorBurnTick=0;tempestCounter=0;weatherEffect=null;
         state.hp=0;
         const fullVitality=calc().maxHp;
