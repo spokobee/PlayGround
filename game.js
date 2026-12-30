@@ -211,7 +211,7 @@
     demonicmushroom:{name:'Demonic Mushroom',title:'The Infernal Cap',root:'secret',hp:2.75,damage:3.95,speed:1.52,defense:22,description:'A wrathful mushroom crowned in crimson flame. It grows stronger in the heat of battle.',passive:'Crimson Hunger',passiveDesc:'+25% damage and +5% lifesteal. After 10 basic attacks, transform into a black demonic form with horns, a tail, glowing red eyes, and a massive claw — weapon and gear are hidden. Each following hit grants +3% attack speed (capped at +100%), and every fourth hit triggers a 150%-damage Demonic Slash that strikes at twice your pace until the enemy falls.',passive2:'Hellspore Frenzy',passiveDesc2:'Every basic attack applies a Scorch stack and a Curse stack to the enemy. Scorch burns over time and Curse lowers enemy defense. Each attack also grants a Frenzy stack whose attack speed grows stronger as your vitality falls.'},
     voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.',passive2:'Twin Abyssal Fangs',passiveDesc2:'Every basic attack is a double attack: the left-hand curved dagger strikes first, then the right-hand curved dagger strikes in sequence.',passive3:'Phase Rend',passiveDesc3:'When both hits of a basic attack crit (or every 3rd double-strike), phase out of reality for 0.6s — untargetable and guaranteed to dodge the enemy\'s next swing while a shadow finishes the strike (2s cooldown).',passives:[{name:'Event Horizon',desc:'On-hit builds 1 Rift mark per hit (2 per auto-attack). At 6 marks, the next hit collapses the rift for void true damage that ignores shields and armor and blinds the enemy so its next attack misses.'},{name:'Echo Execution',desc:'Every 4th basic attack (8 total hits) fires a delayed shadow slash 0.5s later that repeats 100% of the damage dealt by that attack\'s two hits.'},{name:'Silence of the Void',desc:'The first 3 basic attacks of every wave (and after dodging) are guaranteed backstab crits that deal bonus max HP damage, starting the fight with an instant advantage.'},{name:'Null Siphon',desc:'Every 5th double-strike steals a sliver of the enemy\'s crit chance and attack power, converting it into bonus crit damage for 3 seconds.'}]},
     cosmicmushroom:{name:'Cosmic Mushroom',title:'The Starroot Wanderer',root:'secret',hp:3,damage:3.72,speed:1.7,defense:25,description:'A mushroom grown from a fallen constellation, moving with the rhythm of orbiting worlds.',passive:'Starroot Tempo',passiveDesc:'+20% attack pace and +15% critical chance.'},
-    phoenix:{name:'The Phoenix',title:'Everburning Rebirth',root:'secret',hp:2.6,damage:3.35,speed:1.62,defense:23,description:'A legendary firebird crowned in living flame. Fifty rebirths have earned the right to rise again.',passive:'Eternal Flame',passiveDesc:'+25% damage, +15% critical chance, +10% critical damage, and +8% lifesteal.',passive2:'Phoenix Ascension',passiveDesc2:'Once per wave, fatal damage erupts into rebirth flame: revive with 50% vitality.',bonus:{damage:1.25,critRate:15,critDamage:10,lifesteal:8}}
+    phoenix:{name:'The Phoenix',title:'Everburning Rebirth',root:'secret',hp:2.6,damage:3.35,speed:1.62,defense:23,description:'A legendary firebird crowned in living flame. Fifty rebirths have earned the right to rise again.',passive:'Eternal Flame',passiveDesc:'+25% damage, +15% critical chance, +10% critical damage, and +8% lifesteal.',passive2:'Phoenix Ascension',passiveDesc2:'Once per wave, fatal damage erupts into rebirth flame: revive with 50% vitality and gain +300% damage and +400% Defense for the rest of the wave.',bonus:{damage:1.25,critRate:15,critDamage:10,lifesteal:8}}
   };
   const SECRET_CLASS_IDS=['godmushroom','demonicmushroom','voidmushroom','cosmicmushroom','phoenix'];
   const SECRET_CLASS_LEVEL=150;
@@ -600,9 +600,10 @@
     const berserker=state.class==='berserker';
     const berserkerLowHp=berserker&&state.hp<=maxHp*.80;
     const berserkerHaste=berserker&&state.hp<=maxHp*.60?1.20:1;
-    const damage=(((12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*warriorShieldDamage*(1+astral*.05))+(berserkerLowHp?20:0))*(state.class==='primaltitan'&&primalTitanTransformed?1.6:1);
+    const phoenixAscended=state.class===PHOENIX_CLASS_ID&&phoenixReviveUsed;
+    const damage=(((12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*warriorShieldDamage*(1+astral*.05))+(berserkerLowHp?20:0))*(state.class==='primaltitan'&&primalTitanTransformed?1.6:1)*(phoenixAscended?4:1);
     const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05)*berserkerHaste;
-    const defense=Math.max(0,Math.round(upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense))*(infinitySet?4:1);
+    const defense=Math.max(0,Math.round(upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense))*(infinitySet?4:1)*(phoenixAscended?5:1);
     const infinityCritRate=infinitySet?100:Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit+gear.critRate)+astral*5));
     const infinityDamage=infinitySet?damage*5:damage;
     const infinitySpeed=infinitySet?speed*2:speed;
@@ -3525,9 +3526,9 @@
               if(classHasPassive('Phoenix Ascension')&&!phoenixReviveUsed){
                 phoenixReviveUsed=true;phoenixReviveAnim=1.1;
                 state.hp=Math.max(1,Math.round(stats.maxHp*.5));
-                passiveFloatText('phoenix-revive','REBORN',108,91,'#ffd35b');
+                passiveFloatText('phoenix-revive','ASCENDED',108,91,'#ffd35b');
                 floatText('REBORN',108,102,'#ffb347');
-                toast('Phoenix Ascension — the flame restores 50% vitality!');
+                toast('Phoenix Ascension — revived at 50% vitality · +300% damage · +400% Defense!');
               }else{
                 clearBerserkerProgress();state.hp=0;deadTimer=1.35;enemyAttackAnim=0;combatClock=0;victoryTimer=0;toast('Thimblecap falls — gathering strength…');
               }
