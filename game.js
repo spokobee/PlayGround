@@ -1738,13 +1738,6 @@
       dot(c,-6,-64,head?.trim||'#e8cf8e',3);dot(c,7,-62,head?.trim||'#e8cf8e',2);dot(c,-2,-59,'#eee0bd',2);box(c,-5,-48,3,3,'#282b22');box(c,4,-48,3,3,'#282b22');box(c,-1,-43,4,2,'#94765d');
       // Headwear tells and branch-specific intimidation.
       if(head){box(c,-2,-76,4,7,head.trim||'#e8d095');box(c,-1,-80,2,5,head.trim||'#e8d095');}
-      if(isInfinityRarity(head?.rarity)){
-        const auraPulse=.5+.5*Math.sin(t*6);
-        c.save();c.globalAlpha=.38+auraPulse*.28;c.strokeStyle='#4da3ff';c.lineWidth=2;
-        c.beginPath();c.ellipse(0,-61,25+auraPulse*3,22+auraPulse*3,0,0,Math.PI*2);c.stroke();
-        c.globalAlpha=.18+auraPulse*.22;c.fillStyle='#05071a';c.beginPath();c.arc(0,-61,21,0,Math.PI*2);c.fill();
-        c.restore();
-      }
       if(milestoneTier>=1){
         if(weaponRoot==='warrior'){
           box(c,-18,-69,7,4,costume.trim);box(c,11,-69,7,4,costume.trim);box(c,-22,-74,5,3,costume.trim);box(c,17,-74,5,3,costume.trim);
@@ -1995,28 +1988,6 @@
             }
           }
         }
-      }
-      const infinityPulse=.5+.5*Math.sin(t*6);
-      const drawInfinityAura=(cx,cy,rx,ry,color)=>{
-        c.save();
-        c.globalAlpha=.12+infinityPulse*.1;c.fillStyle=color;
-        c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);c.fill();
-        c.globalAlpha=.55+infinityPulse*.2;c.strokeStyle='#05070a';c.lineWidth=3;
-        c.beginPath();c.ellipse(cx,cy,rx+1.5,ry+1.5,0,0,Math.PI*2);c.stroke();
-        c.globalAlpha=.7+infinityPulse*.25;c.strokeStyle=color;c.lineWidth=1.5;
-        c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);c.stroke();
-        c.restore();
-      };
-      if(isInfinityRarity(chest?.rarity))drawInfinityAura(0,-25,15,17,'#ffd92f');
-      if(isInfinityRarity(hands?.rarity)){
-        drawInfinityAura(-16,-13,8,8,'#ff3434');drawInfinityAura(17,-13,8,8,'#ff3434');
-      }
-      if(isInfinityRarity(boots?.rarity)){
-        drawInfinityAura(-7,-6,7,5,'#b45cff');drawInfinityAura(8,-6,7,5,'#b45cff');
-      }
-      if(isInfinityRarity(weapon?.rarity)){
-        if(rangedClass)drawInfinityAura(22,-21,14,19,'#35e34f');
-        else drawInfinityAura(20,-37,11,30,'#35e34f');
       }
     } else {
       // Ground shadow beneath the pixel sprite.
@@ -2526,25 +2497,63 @@
     c.fillStyle='#59cfc0';c.beginPath();c.moveTo(-27,-3);c.lineTo(-39,-11);c.lineTo(-35,-2);c.lineTo(-39,7);c.closePath();c.fill();
     c.globalAlpha=fade*.75;c.strokeStyle='#effff9';c.lineWidth=1;c.beginPath();c.moveTo(-22,0);c.lineTo(13,0);c.stroke();c.restore();
   }
+  const THANOS_SPRITE_ROWS=[
+    '............dggggd..........',
+    '..........ddGGGGGGdd........',
+    '.........dGGBBBBBBGGd.......',
+    '.........dBBBBLLBBBBd.......',
+    '.........bBBBLLLLBBBd.......',
+    '.........bBBGddddGGBd.......',
+    '.........bbpPqQqPPpBd.......',
+    '.........bdPRRPPQPGgd.......',
+    '.........bdPPPQPPpGgd.......',
+    '..........ddPpvvpPdd........',
+    '......ddddddgGGGGgdddddd....',
+    '....ddGGGGGGgHHHHHgGGGGGGd..',
+    '..dGGHHHHGGGgGGGGgGGGHHHHGd.',
+    '...dGGGGGGGGddgGGgddGGGGGGd.',
+    '...dggggggbbBGGGBBBggggggd..',
+    '....ddbbBBBbGGGGGGbBBBBdd...',
+    '....dbBBLLBbGGHHGGbBLLBBd...',
+    '....dbBLLLLbGGGGGGbBLLLBd...',
+    '....sdbBBBBbGGGGGGbBBBBds...',
+    '....sdbBBBBbbGGGGbbBBBBds...',
+    '....sSdbBBBbbGGGGbbBBBdsS...',
+    '.....ssdbbbbGggggGbbbbdss...',
+    '......sddggGGGGGGGGggdds....',
+    '.......dGGGGGGGGGGGGGd......',
+    '.......gggggddddgggggg......',
+    '......dbBBBbb....bbBBBbd....',
+    '......dbBBBBb....bBBBBbd....',
+    '......dbBLLBb....bBLLBbd....',
+    '......dbbBBbb....bbBBbbd....',
+    '......ddggg......gggdd......',
+    '.....dGGGGGd....dGGGGGGd....',
+    '....dGGHHGGGd..dGGGHHGGGd...',
+    '....dggggggg....ggggggggd...'
+  ];
+  const THANOS_SPRITE_PALETTE={b:'#1b4f7a',B:'#267eb5',L:'#4fa9d6',d:'#8a5700',g:'#d99700',G:'#ffcb2e',H:'#fff1a3',p:'#4b2f72',P:'#8055ad',q:'#b88ad9',Q:'#ae86d2',R:'#e83228',v:'#191120',s:'#20252f',S:'#3d4756'};
   function drawThanos(c,heroX,enemyX){
     if(!hasInfinitySet())return;
-    const x=heroX-52,y=177;
-    c.save();c.translate(Math.round(x),Math.round(y));
-    c.globalAlpha=.38;c.fillStyle='#05071a';c.beginPath();c.ellipse(0,2,22,5,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
-    c.fillStyle='#746c86';c.beginPath();c.ellipse(0,-25,15,25,0,0,Math.PI*2);c.fill();
-    c.fillStyle='#9891a5';c.beginPath();c.arc(0,-49,12,0,Math.PI*2);c.fill();
-    c.fillStyle='#514a62';c.beginPath();c.moveTo(-12,-58);c.lineTo(-7,-67);c.lineTo(-2,-59);c.lineTo(3,-68);c.lineTo(8,-59);c.lineTo(13,-67);c.lineTo(12,-52);c.closePath();c.fill();
-    c.fillStyle='#d6c9a2';c.beginPath();c.arc(-5,-51,2,0,Math.PI*2);c.arc(5,-51,2,0,Math.PI*2);c.fill();
-    c.fillStyle='#342e42';c.fillRect(-4,-44,8,2);
-    c.fillStyle='#b9b3c4';c.fillRect(-12,-22,24,23);c.fillStyle='#5c5770';c.fillRect(-9,-12,18,13);
-    c.fillStyle='#c8b978';c.beginPath();c.arc(-14,-8,5,0,Math.PI*2);c.arc(14,-8,5,0,Math.PI*2);c.fill();
-    c.fillStyle='#f1d35b';c.beginPath();c.moveTo(-14,-11);c.lineTo(-14,-5);c.lineTo(-8,-8);c.closePath();c.moveTo(14,-11);c.lineTo(14,-5);c.lineTo(8,-8);c.closePath();c.fill();
-    c.strokeStyle='#2f2b3d';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-10,-15);c.lineTo(-16,-1);c.moveTo(10,-15);c.lineTo(16,-1);c.stroke();
+    const x=Math.round(heroX-68),y=177,size=1.3;
+    c.save();
+    c.translate(x,y);
+    c.scale(size,size);
+    c.globalAlpha=.38;c.fillStyle='#05071a';c.beginPath();c.ellipse(0,2,28,5,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
+    for(let row=0;row<THANOS_SPRITE_ROWS.length;row++){
+      const line=THANOS_SPRITE_ROWS[row];let col=0;
+      while(col<line.length){
+        const ch=line[col];let end=col+1;
+        while(end<line.length&&line[end]===ch)end++;
+        if(ch!=='.'&&THANOS_SPRITE_PALETTE[ch])box(c,-28+col*2,-64+row*2,(end-col)*2,2,THANOS_SPRITE_PALETTE[ch]);
+        col=end;
+      }
+    }
     c.restore();
   }
   function drawThanosLaser(c,heroX,enemyX){
     if(!hasInfinitySet()||thanosLaserAnim<=0)return;
-    const attack=1-thanosLaserAnim/.48,x=heroX-52,progress=attack,gloveX=x+(attack<.5?6:10),gloveY=169;
+    const attack=1-thanosLaserAnim/.48,x=heroX-68,progress=attack,gloveX=x+(attack<.5?20:25),gloveY=147;
     c.save();c.globalAlpha=Math.sin(progress*Math.PI)*.95;c.strokeStyle='#fff5a8';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-10,132);c.stroke();
     c.strokeStyle='#ffd43b';c.lineWidth=3;c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-8,132);c.stroke();
     c.fillStyle='#fff082';c.beginPath();c.arc(enemyX-8,132,5+Math.sin(progress*Math.PI*2)*3,0,Math.PI*2);c.fill();c.restore();
