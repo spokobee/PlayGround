@@ -1722,6 +1722,40 @@
     box(c,x-6,y-1,2,2,'#f07f3c');box(c,x+4,y-2,2,2,'#ffb04a');
     c.restore();
   }
+  function drawPoisonEffect(c,x,y,enemyScale){
+    if(poisonStacks<=0||!enemy.alive)return;
+    c.save();
+    const cy=177-42*enemyScale;
+    const pulse=.72+.28*Math.sin(sceneTick*7+poisonStacks);
+    c.globalAlpha=.10+.035*poisonStacks*pulse;
+    c.fillStyle='#74d65d';
+    c.beginPath();c.ellipse(x,cy,21*enemyScale,31*enemyScale,0,0,Math.PI*2);c.fill();
+    c.globalAlpha=.30+.08*poisonStacks*pulse;c.strokeStyle='#91df69';c.lineWidth=1;
+    c.beginPath();c.ellipse(x,cy,18*enemyScale,29*enemyScale,0,0,Math.PI*2);c.stroke();
+    for(let i=0;i<poisonStacks;i++){
+      const angle=sceneTick*(.9+i*.08)+i*Math.PI*2/poisonStacks;
+      const rx=(15+i%2*5)*enemyScale,ry=(13+i%3*7)*enemyScale;
+      const px=x+Math.cos(angle)*rx,py=cy+Math.sin(angle)*ry;
+      c.globalAlpha=.55+.25*pulse;c.fillStyle=i%2?'#b6ed72':'#69c66a';
+      c.beginPath();c.arc(px,py,i%3===0?1.8:1.25,0,Math.PI*2);c.fill();
+      c.globalAlpha=.20;c.fillStyle='#5d3770';c.fillRect(px-1,py-1,2,2);
+    }
+    c.restore();
+  }
+  function drawPoisonMark(c,x,y){
+    if(poisonStacks<=0)return;
+    c.save();
+    const pulse=.78+.22*Math.sin(sceneTick*9);
+    c.textAlign='center';c.font='bold 6px monospace';c.fillStyle='#a6df72';c.globalAlpha=pulse;
+    c.fillText(`POISON ${poisonStacks}/5`,x,y-11);
+    c.globalAlpha=1;
+    for(let i=0;i<5;i++){
+      const px=x-8+i*4,filled=i<poisonStacks;
+      box(c,px,y-3,3,3,filled?'#79ca61':'#293127');
+      if(filled){c.globalAlpha=.42;pulse>0&&(c.fillStyle='#b6ed72',c.beginPath(),c.arc(px+1,y-4,2.4,0,Math.PI*2),c.fill());c.globalAlpha=1}
+    }
+    c.restore();
+  }
   function drawStunMark(c,x,y){
     c.save();
     const pulse=.78+.22*Math.sin(sceneTick*10);
@@ -2086,6 +2120,7 @@
     }
     if(enemy.alive){
       groundSprite(ctx,enemyX,177-(enemyAttackAnim>0?Math.sin(enemyAttack*Math.PI)*2:0),enemy.kind,1.18*bossScale,enemy.gear,sceneTick,enemyAttackAnim>0?enemyAttack:0);
+      drawPoisonEffect(ctx,enemyX,177,1.18*bossScale);
       drawWeatherEffect(ctx,enemyX);
       drawBurnAura(ctx,enemyX);
       drawAstralStars(ctx,enemyX);
@@ -2103,6 +2138,7 @@
       if(trueSightHits>0){drawTrueSightMark(ctx,enemyX,nextMarkY,trueSightHits);nextMarkY-=12}
       if(astralStacks>0){drawAstralMark(ctx,enemyX,nextMarkY,activeAstralStacks());nextMarkY-=12}
       if(demonScorchStacks>0||demonCurseStacks>0){drawHellsporeMark(ctx,enemyX,nextMarkY);nextMarkY-=12}
+      if(poisonStacks>0){drawPoisonMark(ctx,enemyX,nextMarkY);nextMarkY-=12}
       if(arcaneStacks>0){drawArcaneMarks(ctx,enemyX,nextMarkY,arcaneStacks)}
     }
     if(enemy.elite||enemy.boss){ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.fillStyle=enemy.boss?'#f0d687':'#dec58f';ctx.fillText(enemy.dragon?'✦ ANCIENT DRAGON ✦':enemy.boss?'✦ CHAPTER GUARDIAN ✦':'ELITE',enemyX,65)}
@@ -2116,7 +2152,6 @@
   function clearWindrangerProgress(){windrangerStacks=0;windArrowAnim=0}
   function clearGodMushroomProgress(){godEntropyMarks=0;godEchoCounter=0;godBloomHits=0;godBloomReady=false;godTempoTimer=0;godTitheCounter=0;godVeilCounter=0;godVeilActive=false;godEnemyWindupDelay=0;godPillarAnim=0;godEchoAnim=0;godVeilAnim=0;godTitheAnim=0}
   function clearDemonicMushroomProgress(){demonBasicHits=0;demonHellForm=false;demonHellSpeedStacks=0;demonHellAttackCount=0;demonSlashActive=false;demonSlashClock=0;demonSlashAnim=0;demonScorchStacks=0;demonCurseStacks=0;demonFrenzyStacks=0;demonScorchClock=0;demonTransformAnim=0;demonSlashMarks=[];demonSlashPartIndex=0}
-  function clearAssassinPoison(){poisonStacks=0;poisonTick=0}
   function clearAssassinPoison(){poisonStacks=0;poisonTick=0}
   function clearVoidMushroomProgress(){
     if(enemy&&(voidNullAtkStolen||voidNullCritStolen)){enemy.attack+=voidNullAtkStolen;enemy.critRate=(enemy.critRate||0)+voidNullCritStolen}
