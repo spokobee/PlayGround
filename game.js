@@ -1218,6 +1218,23 @@
     box(c,3,40,4,2,hot);box(c,10,43,4,2,hot);box(c,17,41,4,2,hot);box(c,23,37,3,2,hot);
     c.restore();
   }
+  function paintNormalSharpDagger(c,blade,grip,gem){
+    // Standard assassin dagger: a straight, double-edged steel blade with a plain guard.
+    box(c,-2,-5,6,11,grip);
+    box(c,-2,3,6,3,'#25242b');
+    box(c,-5,-6,12,3,gem);
+    c.beginPath();
+    c.moveTo(-3,-6);
+    c.lineTo(-3,-27);
+    c.lineTo(0,-43);
+    c.lineTo(3,-27);
+    c.lineTo(3,-6);
+    c.closePath();
+    c.fillStyle=blade;c.fill();
+    c.strokeStyle='#2a2d32';c.lineWidth=1.1;c.lineJoin='round';c.stroke();
+    c.beginPath();c.moveTo(0,-39);c.lineTo(0,-8);c.strokeStyle='#f1f5f6';c.lineWidth=.7;c.stroke();
+    dot(c,0,-7,gem,1.4);
+  }
   function paintVoidCurvedDagger(c,blade,grip,gem){
     // Wrapped grip and crescent guard.
     box(c,-2,-4,6,10,grip);
@@ -1310,13 +1327,14 @@
       c.restore();
       const hx=pivotX+shiftX-17*Math.sin(rot);
       const hy=pivotY+17*Math.cos(rot);
-      // Curved dagger gripped in this hand; the wrist sweeps a sharp forward arc.
+      // The dagger gripped in this hand follows the wrist's sharp forward arc.
       c.save();
       c.translate(hx,hy);
       const idleTilt=isLeft?-.46:.02;
       const strikeTilt=isLeft?1.12:1.22;
       c.rotate(idleTilt+(strikeTilt-idleTilt)*pulse);
-      paintVoidCurvedDagger(c,blade,grip,gem);
+      if(state.class==='assassin') paintNormalSharpDagger(c,blade,grip,gem);
+      else paintVoidCurvedDagger(c,blade,grip,gem);
       c.restore();
       // Violet crescent trail follows the dagger as it swings.
       if(pulse>.04){
