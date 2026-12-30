@@ -376,6 +376,8 @@
   let berserkerShieldGranted=false;
   let primalTitanStacks=0, primalTitanTransformed=false, primalTitanAttackCount=0;
   let druidBearAttackCount=0, druidBearAnim=0, druidBearClock=0;
+  let thanosClock=0, thanosLaserAnim=0;
+  function hasInfinitySet(){return slotNames.every(slot=>String(state.gear?.[slot]?.rarity||'').toLowerCase()==='all for infinity')}
   function clearDruidBearProgress(){druidBearAttackCount=0;druidBearAnim=0;druidBearClock=0}
   function clearBerserkerProgress(){berserkerShieldHp=0;berserkerTransformed=false;berserkerHitStacks=0;berserkerShieldGranted=false}
   function clearPrimalTitanProgress(){primalTitanStacks=0;primalTitanTransformed=false;primalTitanAttackCount=0}
@@ -520,8 +522,11 @@
     const doomDefenseTier=Math.floor(Math.max(0,doomWave(state.wave)-1)/30);
     const doomDefenseShred=(enemy?.doom&&enemy.doomDefenseBroken)?Math.min(.60,(1+doomDefenseTier)*.04):0;
     const defense=Math.max(0,(upgradeStatBonus('defense',.1)+state.stats.defense*.1+r.defense*3+cls.defense+passiveDefense+gear.defense)*(1-doomDefenseShred));
-    const critRate=Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit+gear.critRate)+astral*5));
-    return{maxHp,damage,speed,defense,critRate,critDamage:r.critDamage*25+passiveCritDamage+gear.critDamage+astral*25,lifesteal:Math.min(25,r.lifesteal*.5+passiveLifesteal+(berserkerLowHp?10:0)),astralStacks:astral}}
+    const infinitySet=slotNames.every(slot=>String(state.gear?.[slot]?.rarity||'').toLowerCase()==='all for infinity');
+    const infinityCritRate=infinitySet?100:Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit+gear.critRate)+astral*5));
+    const infinityDamage=infinitySet?damage*5:damage;
+    const infinitySpeed=infinitySet?speed*2:speed;
+    return{maxHp,damage:infinityDamage,speed:infinitySpeed,defense,critRate:infinityCritRate,critDamage:r.critDamage*25+passiveCritDamage+gear.critDamage+astral*25+(infinitySet?1000:0),lifesteal:Math.min(25,r.lifesteal*.5+passiveLifesteal+(berserkerLowHp?10:0)),astralStacks:astral}}
   function mapStart(w=state.wave){return chapterIndex(w)*30+1}
   function advancementLevel(){if(!state.initialClass||state.initialClass==='secret')return null;return advancementMilestones.find(level=>state.level>=level&&!state.advances[level])||null}
   function selectClass(key){
@@ -2364,6 +2369,28 @@
     c.fillStyle='#59cfc0';c.beginPath();c.moveTo(-27,-3);c.lineTo(-39,-11);c.lineTo(-35,-2);c.lineTo(-39,7);c.closePath();c.fill();
     c.globalAlpha=fade*.75;c.strokeStyle='#effff9';c.lineWidth=1;c.beginPath();c.moveTo(-22,0);c.lineTo(13,0);c.stroke();c.restore();
   }
+  function drawThanos(c,heroX,enemyX){
+    if(!hasInfinitySet())return;
+    const attack=thanosLaserAnim>0?1-thanosLaserAnim/.48:0;
+    const x=heroX-10,y=177;
+    c.save();c.translate(Math.round(x),Math.round(y));
+    c.globalAlpha=.38;c.fillStyle='#05071a';c.beginPath();c.ellipse(0,2,22,5,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
+    c.fillStyle='#746c86';c.beginPath();c.ellipse(0,-25,15,25,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#9891a5';c.beginPath();c.arc(0,-49,12,0,Math.PI*2);c.fill();
+    c.fillStyle='#514a62';c.beginPath();c.moveTo(-12,-58);c.lineTo(-7,-67);c.lineTo(-2,-59);c.lineTo(3,-68);c.lineTo(8,-59);c.lineTo(13,-67);c.lineTo(12,-52);c.closePath();c.fill();
+    c.fillStyle='#d6c9a2';c.beginPath();c.arc(-5,-51,2,0,Math.PI*2);c.arc(5,-51,2,0,Math.PI*2);c.fill();
+    c.fillStyle='#342e42';c.fillRect(-4,-44,8,2);
+    c.fillStyle='#b9b3c4';c.fillRect(-12,-22,24,23);c.fillStyle='#5c5770';c.fillRect(-9,-12,18,13);
+    c.fillStyle='#c8b978';c.beginPath();c.arc(-14,-8,5,0,Math.PI*2);c.arc(14,-8,5,0,Math.PI*2);c.fill();
+    c.fillStyle='#f1d35b';c.beginPath();c.moveTo(-14,-11);c.lineTo(-14,-5);c.lineTo(-8,-8);c.closePath();c.moveTo(14,-11);c.lineTo(14,-5);c.lineTo(8,-8);c.closePath();c.fill();
+    c.strokeStyle='#2f2b3d';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-10,-15);c.lineTo(-16,-1);c.moveTo(10,-15);c.lineTo(16,-1);c.stroke();
+    c.restore();
+    if(thanosLaserAnim<=0)return;
+    const progress=attack,gloveX=x+(attack<.5?6:10),gloveY=169;
+    c.save();c.globalAlpha=Math.sin(progress*Math.PI)*.95;c.strokeStyle='#fff5a8';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-10,132);c.stroke();
+    c.strokeStyle='#ffd43b';c.lineWidth=3;c.beginPath();c.moveTo(gloveX,gloveY);c.lineTo(enemyX-8,132);c.stroke();
+    c.fillStyle='#fff082';c.beginPath();c.arc(enemyX-8,132,5+Math.sin(progress*Math.PI*2)*3,0,Math.PI*2);c.fill();c.restore();
+  }
   function drawDruidBear(c,heroX,enemyX){
     if(state.class!=='druid')return;
     const attack=druidBearAnim>0?1-druidBearAnim/.72:0;
@@ -2402,6 +2429,7 @@
     let recoil=heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*5:0;
     let heroX=105+walkX+heroLunge, enemyX=294-walkX*.5-enemyLunge+recoil;
     groundSprite(ctx,heroX,177-(heroAttackAnim>0?Math.sin(heroAttack*Math.PI)*3:0),'hero',1.22,state.gear,sceneTick,heroAttackAnim>0?heroAttack:0,heroDoubleShot>0&&heroAttackAnim>0);
+    drawThanos(ctx,heroX,enemyX);
     drawDruidBear(ctx,heroX,enemyX);
     drawGodMushroomEffects(ctx,heroX,enemyX);
     drawDemonicMushroomEffects(ctx,heroX,enemyX);
@@ -2532,6 +2560,7 @@
     godTempoTimer=Math.max(0,godTempoTimer-dt);godEnemyWindupDelay=Math.max(0,godEnemyWindupDelay-dt);godPillarAnim=Math.max(0,godPillarAnim-dt);godEchoAnim=Math.max(0,godEchoAnim-dt);godVeilAnim=Math.max(0,godVeilAnim-dt);godTitheAnim=Math.max(0,godTitheAnim-dt);
     demonSlashAnim=Math.max(0,demonSlashAnim-dt);demonTransformAnim=Math.max(0,demonTransformAnim-dt);
     druidBearAnim=Math.max(0,druidBearAnim-dt);
+    thanosLaserAnim=Math.max(0,thanosLaserAnim-dt);
     voidPhaseTimer=Math.max(0,voidPhaseTimer-dt);voidPhaseCooldown=Math.max(0,voidPhaseCooldown-dt);voidPhaseAnim=Math.max(0,voidPhaseAnim-dt);voidShadowAnim=Math.max(0,voidShadowAnim-dt);voidEchoAnim=Math.max(0,voidEchoAnim-dt);
     if(voidNullTimer>0){voidNullTimer-=dt;if(voidNullTimer<=0){if(enemy&&(voidNullAtkStolen||voidNullCritStolen)){enemy.attack+=voidNullAtkStolen;enemy.critRate=(enemy.critRate||0)+voidNullCritStolen}voidNullAtkStolen=0;voidNullCritStolen=0;voidNullCritBonus=0;voidNullTimer=0}}
     if(demonSlashMarks.length){for(const mark of demonSlashMarks)mark.life-=dt;demonSlashMarks=demonSlashMarks.filter(mark=>mark.life>0)}
@@ -2840,6 +2869,22 @@
           passiveFloatText('druid-bear','CLAWS',286,86,'#b79a66');
           if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
         }
+      }
+      if(enemy.alive&&enemy.hp>0&&hasInfinitySet()){
+        const thanosPace=stats.speed*3;
+        const thanosInterval=Math.max(.18,.95/Math.max(.65,thanosPace));
+        thanosClock+=dt;
+        if(thanosClock>=thanosInterval){
+          thanosClock=Math.max(0,thanosClock-thanosInterval);
+          thanosLaserAnim=.48;
+          const infinityCritDamage=1+10;
+          const thanosHit=mitigateEnemyDamage(enemy,stats.damage*5*infinityCritDamage);
+          enemy.hp=Math.max(0,enemy.hp-thanosHit);updateEnemyHP();
+          passiveFloatText('infinity-laser','INFINITY LASER',286,68,'#ffd84a');
+          if(enemy.hp<=0){enemy.hp=0;enemy.alive=false;meteorBurn=0;meteorBurnTick=0;weatherEffect=null;awardKill();}
+        }
+      }else{
+        thanosClock=0;thanosLaserAnim=0;
       }
       if(enemy.alive&&enemy.hp>0&&classHasPassive('Crimson Hunger')&&demonHellForm&&demonSlashActive){
         const slashPace=combatPace(stats)*(tempestHaste>0?1.50:1);
