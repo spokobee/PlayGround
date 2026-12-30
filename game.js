@@ -554,7 +554,7 @@
     }
     const rarityNames=['common','uncommon','rare','epic','legendary','mythic','unique','ultra secret','super ultra secret'];let tier=secretBoss?7:dragon?7:boss?Math.min(7,5+chapter%3):elite?Math.min(6,3+Math.floor(w/100)):Math.min(5,Math.floor(w/30));let gearRarity=rarityNames[Math.max(0,tier)];let gearPalettes={common:['#6f765f','#9a9275','#77745f'],uncommon:['#7f9770','#b1a96d','#78956f'],rare:['#6f8da0','#70b1bd','#9aaab0'],epic:['#746785','#a576ad','#8e78a0'],legendary:['#a08a4d','#d8b66a','#c6a85f'],mythic:['#8e5d7d','#d68bb4','#bd739e'],unique:['#879695','#cbd3cd','#aebbb7'],'ultra secret':['#8b8063','#d7c58b','#b8a768'],'super ultra secret':['#3b0808','#ff2020','#ff7777']};let gp=gearPalettes[gearRarity];let gear={rarity:gearRarity,Head:{armor:gp[0],trim:gp[1]},Chest:{armor:gp[0],trim:gp[1]},Hands:{armor:gp[2],trim:gp[1]},Boots:{armor:gp[0],trim:gp[1]},Weapon:{blade:gp[1],trim:gp[2]}};
     // Abyss bosses hit hard, but are tuned to leave the hero standing after several blows instead of one-shotting.
-    let abyssBossAttackScale=abyss&&boss?(0.30+0.18*dimensionRamp):1;let critRate=abyss&&boss?20:0;let critDamage=abyss&&boss?125:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,cosmic,abyss,abyssDefenseBroken:false,critRate,critDamage,lifestealReduction:abyss&&boss?15:0,map,chapter,local,catalogKind,gear,spriteSet:Math.floor((Math.max(1,w)-1)/30),attack:Math.round(attackBase*waveScale*abyssAttackScale*abyssBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}
+    let abyssBossAttackScale=abyss&&boss?(0.30+0.18*dimensionRamp):1;let critRate=abyss&&boss?20:0;let critDamage=abyss&&boss?125:0;return{name,kind,variant,prefix,max,hp:max,defense,elite,boss,dragon,secretBoss,doom,cosmic,abyss,critRate,critDamage,lifestealReduction:abyss&&boss?15:0,map,chapter,local,catalogKind,gear,spriteSet:Math.floor((Math.max(1,w)-1)/30),attack:Math.round(attackBase*waveScale*abyssAttackScale*abyssBossAttackScale*(secretBoss?3.1:dragon?4.8:boss?2.75:elite?1.95:1.15)),attackSpeed,alive:true}
   }
   let enemy = makeEnemy(state.wave);
   let enemyIdentity = 0;
@@ -601,9 +601,7 @@
     const berserkerHaste=berserker&&state.hp<=maxHp*.60?1.20:1;
     const damage=(((12+upgradeStatBonus('damage',2)+state.stats.damage*2+r.damage*3+gear.damage)*cls.damage*passiveDamage*warriorShieldDamage*(1+astral*.05))+(berserkerLowHp?20:0))*(state.class==='primaltitan'&&primalTitanTransformed?1.6:1);
     const speed=(1+upgradeStatBonus('speed',.08)+state.stats.speed*.05+r.speed*.10+gear.speed)*cls.speed*passiveSpeed*(1+astral*.05)*berserkerHaste;
-    const abyssDefenseTier=Math.floor(Math.max(0,abyssWave(state.wave)-1)/30);
-    const abyssDefenseShred=(enemy?.abyss&&enemy.abyssDefenseBroken)?Math.min(.60,(1+abyssDefenseTier)*.04):0;
-    const defense=Math.max(0,Math.round((upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense)*(1-abyssDefenseShred)))*(infinitySet?4:1);
+    const defense=Math.max(0,Math.round(upgradeStatBonus('defense',2)+state.stats.defense+r.defense*3+cls.defense+passiveDefense+gear.defense))*(infinitySet?4:1);
     const infinityCritRate=infinitySet?100:Math.max(0,Math.min(100,Math.min(75,r.critRate*.1+passiveCrit+gear.critRate)+astral*5));
     const infinityDamage=infinitySet?damage*5:damage;
     const infinitySpeed=infinitySet?speed*2:speed;
@@ -3508,8 +3506,6 @@
 
             }
             if(godEnemyWindupDelay>0&&enemyAttackClock>enemy.attackSpeed*.55)enemyAttackClock=Math.max(0,enemyAttackClock-enemy.attackSpeed*.25);
-            // Doom and Cosmic enemies carry a non-stackable corrosion passive: once they hit the hero, defense is reduced by a fixed amount that increases every 30th abyss wave (4%, max 60%), no floating text.
-            if(enemy.abyss)enemy.abyssDefenseBroken=true;
             if(state.class==='warrior'){
               warriorShieldStacks=Math.min(8,warriorShieldStacks+1);
               refreshWarriorShield();
