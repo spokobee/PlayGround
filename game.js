@@ -1952,7 +1952,7 @@
     // glowing green skull, spiked bone pauldron, strapped dark cloak, chain,
     // glowing skeletal hands, armored boots, and a tall crescent scythe.
     const ink='#080a0e', hood='#3e434c', hoodDark='#242830', hoodHi='#5a626e',
-          robe='#2e323a', robeDark='#191c22', robeHi='#444b57',
+          robe='#2e323a', robeDark='#191c22', robeHi='#444b57', tatter='#14171d',
           scarf='#343a43', scarfHi='#4f5764', scarfDark='#1f232a',
           skull='#e9f1dd', skullShade='#b4c8b5', skullDeep='#8ba595',
           glow='#62f2d7', glowMid='#2acbb6', glowCore='#e9fff8',
