@@ -3,6 +3,7 @@
   const canvas = $('#scene'), ctx = canvas.getContext('2d');
   const STORE = 'mycelium-iron-save-v1';
   const slotNames = ['Head','Chest','Hands','Boots','Weapon'];
+  const GEAR_STORAGE_CAP = 200;
   const GEAR_SPRITE_MAPS = {
     Head:[
       '................',
@@ -365,6 +366,7 @@
   };
   Object.values(state.gear).forEach(item=>{migrateInfinityRarity(item);stripRemovedGearStats(item)});state.bag.forEach(item=>{migrateInfinityRarity(item);stripRemovedGearStats(item)});
   state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.highestWave=Math.max(1,Math.floor(Number(state.highestWave)||1),Math.floor(Number(state.wave)||1));state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));
+  if(state.bag.length>GEAR_STORAGE_CAP){const kept=[];const overflow=[];state.bag.forEach(it=>{(kept.length<GEAR_STORAGE_CAP?kept:overflow).push(it)});overflow.forEach(it=>{state.gold+=Math.round(8+state.wave*.25+((it.damage||0)+(it.hp||0))*2)});state.bag=kept;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));}
   state.gems=Math.max(0,Math.floor(Number(state.gems)||0));
   const COMBAT_SPEED_PRESETS=[1,2,5,10,20,30,40,50,100];
   const savedSpeed=Number(state.speedMode)||1;
@@ -657,6 +659,26 @@
   function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100)}
   function slotForType(type){return slotNames.find(n=>n.toLowerCase()===type.toLowerCase())||'Weapon'}
   function itemName(slot,rarity){const names={Head:['Cap of the Deepwood','Cinder-Crown','Snowmelt Shroomcap'],Chest:['Barkweave Hauberk','Emberguard Vest','Frostbound Carapace'],Hands:['Mossgrip Mitts','Ash-knuckle Wraps','Rimeclasp Gloves'],Boots:['Fernstalker Boots','Cinderstep Greaves','Tundra Treads'],Weapon:['Thornwake Blade','Coalheart Cleaver','Winterspore Glaive']};const pool=names[slot]||names.Weapon;return pool[Math.floor(Math.random()*pool.length)]}
+  function addGearToBag(item){
+    const equipped=state.gear[item.slot];
+    if(equipped&&rarityRank(item.rarity)<rarityRank(equipped.rarity)){
+      const value=sellValue(item);state.gold+=value;toast(`${item.name} auto-sold · lower tier than equipped gear (+${value}g)`);return false;
+    }
+    if(state.bag.length>=GEAR_STORAGE_CAP){
+      let worstIndex=0;
+      for(let i=1;i<state.bag.length;i++){
+        const a=state.bag[i],b=state.bag[worstIndex];
+        if(rarityRank(a.rarity)<rarityRank(b.rarity)||(rarityRank(a.rarity)===rarityRank(b.rarity)&&itemPower(a)<itemPower(b)))worstIndex=i;
+      }
+      const worst=state.bag[worstIndex];
+      const newRank=rarityRank(item.rarity),worstRank=rarityRank(worst.rarity);
+      if(newRank<worstRank||(newRank===worstRank&&itemPower(item)<=itemPower(worst))){
+        const value=sellValue(item);state.gold+=value;toast(`Storage full (${GEAR_STORAGE_CAP}) · ${item.name} auto-sold (+${value}g)`);return false;
+      }
+      state.bag.splice(worstIndex,1);const value=sellValue(worst);state.gold+=value;toast(`Storage full (${GEAR_STORAGE_CAP}) · ${worst.name} auto-sold (+${value}g)`);
+    }
+    state.bag.push(item);return true;
+  }
   function rollLoot(guaranteed=false){
     // Independent 0.01% kill roll; it is not blocked by the ordinary 27% loot gate.
     if(Math.random()<.0001){
@@ -677,7 +699,7 @@
       item.defense=Math.max(1,Math.round((3+secondaryScale*.18)*20));
       item.critRate=Math.max(1,Math.round((2+secondaryScale*.06)*20));
       item.critDamage=Math.max(8,Math.round((12+secondaryScale*.35)*20));
-      state.bag.push(item);toast('Infinity gear dropped!');
+      if(addGearToBag(item))toast('Infinity gear dropped!');
       return;
     }
     if(!guaranteed&&Math.random()>.27)return;
@@ -709,7 +731,7 @@
       item.critRate=Math.max(1,Math.round(2+secondaryScale*.06));
       item.critDamage=Math.max(8,Math.round(12+secondaryScale*.35));
     }
-    state.bag.push(item);
+    addGearToBag(item);
   }
   function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');const secretUnlock=state.level===SECRET_CLASS_LEVEL&&!state.initialClass&&!state.class;const normalMilestone=[10,20,40,60,100,200,500,1000].includes(state.level)&&state.initialClass!=='secret';if(normalMilestone||secretUnlock){currentTab='class';state.tab='class';toast(secretUnlock?'Level 150 reached — a hidden calling awakens!':state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
   function awardKill(){let defeatedEnemy=enemy;astralStacks=0;clearAssassinPoison();clearDruidBearProgress();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();let abyssGoldMultiplier=enemy.abyss?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*abyssGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?(defeatedEnemy.cosmic?'Cosmic Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!'):defeatedEnemy.dragon?(defeatedEnemy.cosmic?'Cosmic Dragon defeated · stardust claimed! · fully healed!':'Ancient Dragon defeated · gems claimed! · fully healed!'):(defeatedEnemy.cosmic?'Cosmic boss defeated · stardust claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!'))}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
@@ -773,11 +795,11 @@
       if(inventoryFilter){
         filtered.sort((a,b)=>rarityRank(b.rarity)-rarityRank(a.rarity)||(a.slot==='Weapon'&&b.slot==='Weapon'?weaponPower(b)-weaponPower(a):itemPower(b)-itemPower(a))||b.id-a.id);
       }
-      const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(state.inventoryPage,pageCount-1));const start=state.inventoryPage*25;const pageItems=filtered.slice(start,start+25);const slots=Array.from({length:25},(_,i)=>{const it=pageItems[i];if(!it)return `<div class="inventory-slot-empty"><span>${String(i+1).padStart(2,'0')}</span></div>`;const rarityClass=`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`,color=rarityColor(it.rarity);return `<article class="loot-card ${rarityClass}" style="--rarity-color:${color}"><div class="loot-top"><span class="rarity-badge" title="${it.rarity} ${it.slot}" aria-label="${it.rarity} ${it.slot}">${it.rarity}</span><div class="gear-sprite gear-${it.slot.toLowerCase()}" role="img" aria-label="${it.slot} gear sprite">${gearSprite(it)}</div></div><h4 title="${it.name}">${it.name}</h4><p>${itemStats(it)}</p><div class="loot-actions"><button data-equip="${it.id}">EQUIP</button><button data-sell="${it.id}" class="sell-btn">SELL</button></div></article>`}).join('');
+      const pageCount=Math.max(1,Math.ceil(filtered.length/25));state.inventoryPage=Math.max(0,Math.min(state.inventoryPage,pageCount-1));const start=state.inventoryPage*25;const pageItems=filtered.slice(start,start+25);const slots=Array.from({length:25},(_,i)=>{const it=pageItems[i];if(!it)return `<div class="inventory-slot-empty"><span>${String(i+1).padStart(2,'0')}</span></div>`;const rarityClass=`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`,color=rarityColor(it.rarity);return `<article class="loot-card ${rarityClass}" style="--rarity-color:${color}"><div class="loot-top"><span class="rarity-badge" title="${it.rarity} ${it.slot}" aria-label="${it.rarity} ${it.slot}">${it.rarity}</span><div class="gear-sprite gear-${it.slot.toLowerCase()}" role="img" aria-label="${it.slot} gear sprite">${gearSprite(it)}</div></div><h4 title="${it.name}">${it.name}</h4><p>${itemStats(it)}</p><div class="loot-actions"><button data-equip="${it.id}">EQUIP</button></div></article>`}).join('');
       const pageNav=`<div class="inventory-pages"><button data-inventory-page="prev" ${state.inventoryPage===0?'disabled':''}>‹</button><span>PAGE ${state.inventoryPage+1} / ${pageCount}</span><button data-inventory-page="next" ${state.inventoryPage>=pageCount-1?'disabled':''}>›</button></div>`;
       const satchelLabel=inventoryFilter?`SATCHEL · ${inventoryFilter.toUpperCase()}`:'SATCHEL · ALL';
       const sellAllTotal=state.bag.reduce((sum,it)=>sum+sellValue(it),0);
-      host.innerHTML=`<div class="section-heading"><div><h3>Pack & panoply</h3><p>Found relics can be equipped or sold. Each piece changes your silhouette.</p></div><span class="subtle-label">${state.bag.length} ITEMS · ${Math.max(1,Math.ceil(state.bag.length/25))*25} STORAGE</span></div><div class="inventory-layout"><div><div class="subtle-label" style="margin-bottom:7px">EQUIPPED GEAR</div><div class="equip-grid">${slotHTML}</div></div><div><div class="inventory-filter-section"><div class="subtle-label">SORT BY SLOT · RAREST TO COMMON</div><div class="inventory-filters">${[['all','SHOW ALL'],['Head','HEAD'],['Chest','CHEST'],['Hands','HANDS'],['Boots','BOOTS'],['Weapon','WEAPON']].map(([value,label])=>`<button data-inventory-filter="${value}" class="${(inventoryFilter||'all')===value?'active':''}">${label}</button>`).join('')}</div><button class="sell-all-btn" data-sell-all ${state.bag.length?'':'disabled'}>SELL ALL UNEQUIPPED${state.bag.length?` (${state.bag.length}) · +${sellAllTotal} G`:''}</button></div><div class="satchel-heading"><div class="subtle-label">${satchelLabel}</div>${pageNav}</div><div class="item-grid">${slots}</div></div></div>`;
+      host.innerHTML=`<div class="section-heading"><div><h3>Pack & panoply</h3><p>Found relics can be equipped or sold. Lower-tier drops auto-sell. Each piece changes your silhouette.</p></div><span class="subtle-label">${state.bag.length} / ${GEAR_STORAGE_CAP} STORAGE</span></div><div class="inventory-layout"><div><div class="subtle-label" style="margin-bottom:7px">EQUIPPED GEAR</div><div class="equip-grid">${slotHTML}</div></div><div><div class="inventory-filter-section"><div class="subtle-label">SORT BY SLOT · RAREST TO COMMON</div><div class="inventory-filters">${[['all','SHOW ALL'],['Head','HEAD'],['Chest','CHEST'],['Hands','HANDS'],['Boots','BOOTS'],['Weapon','WEAPON']].map(([value,label])=>`<button data-inventory-filter="${value}" class="${(inventoryFilter||'all')===value?'active':''}">${label}</button>`).join('')}</div><button class="sell-all-btn" data-sell-all ${state.bag.length?'':'disabled'}>SELL ALL UNEQUIPPED${state.bag.length?` (${state.bag.length}) · +${sellAllTotal} G`:''}</button></div><div class="satchel-heading"><div class="subtle-label">${satchelLabel}</div>${pageNav}</div><div class="item-grid">${slots}</div></div></div>`;
     }else if(currentTab==='stats'){
       const definitions=[['hp','♥','Vitality','+10 maximum HP','MAX HP',calc().maxHp],['damage','⚔','Might','+2 attack power','DAMAGE',fmt(calc().damage)],['speed','⌁','Agility','+0.05 movement & attack pace','PACE',fmt(calc().speed)],['defense','⬟','Defense','+1 Defense · reduces incoming damage','DEFENSE',fmt(calc().defense)]];
       host.innerHTML=`<div class="section-heading"><div><h3>Wayfarer attributes</h3><p>Spend earned points permanently. Each level grants three points.</p></div><span class="subtle-label">${state.points} POINT${state.points===1?'':'S'} AVAILABLE</span></div><div class="stat-grid">${definitions.map(([id,icon,title,desc,label,val])=>`<div class="stat-box"><span class="stat-icon">${icon}</span><h4>${title}</h4><p>${desc}</p><div class="stat-current">${label} <b style="float:right">${val}</b></div><div class="stat-current purchase-count">PURCHASED <b style="float:right">${Number(state.stats[id])||0}×</b></div><div class="upgrade-controls">${[1,5,50,100].map(count=>`<button data-allocate="${id}" data-allocate-count="${count}" ${state.points<count?'disabled':''}>×${count}</button>`).join('')}</div></div>`).join('')}</div>`;
