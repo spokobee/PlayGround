@@ -213,14 +213,14 @@
     voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.',passive2:'Twin Abyssal Fangs',passiveDesc2:'Every basic attack is a double attack: the left-hand curved dagger strikes first, then the right-hand curved dagger strikes in sequence.',passive3:'Phase Rend',passiveDesc3:'When both hits of a basic attack crit (or every 3rd double-strike), phase out of reality for 0.6s — untargetable and guaranteed to dodge the enemy\'s next swing while a shadow finishes the strike (2s cooldown).',passives:[{name:'Event Horizon',desc:'On-hit builds 1 Rift mark per hit (2 per auto-attack). At 6 marks, the next hit collapses the rift for void true damage that ignores shields and armor and blinds the enemy so its next attack misses.'},{name:'Echo Execution',desc:'Every 4th basic attack (8 total hits) fires a delayed shadow slash 0.5s later that repeats 100% of the damage dealt by that attack\'s two hits.'},{name:'Silence of the Void',desc:'The first 3 basic attacks of every wave (and after dodging) are guaranteed backstab crits that deal bonus max HP damage, starting the fight with an instant advantage.'},{name:'Null Siphon',desc:'Every 5th double-strike steals a sliver of the enemy\'s crit chance and attack power, converting it into bonus crit damage for 3 seconds.'}]},
     cosmicmushroom:{name:'Cosmic Mushroom',title:'The Starroot Wanderer',root:'secret',hp:3,damage:3.72,speed:1.7,defense:25,description:'A mushroom grown from a fallen constellation, moving with the rhythm of orbiting worlds.',passive:'Starroot Tempo',passiveDesc:'+20% attack pace and +15% critical chance.'},
     phoenix:{name:'The Phoenix',title:'Everburning Rebirth',root:'secret',hp:2.6,damage:3.35,speed:1.62,defense:23,description:'A legendary firebird crowned in living flame. Fifty rebirths have earned the right to rise again.',passive:'Eternal Flame',passiveDesc:'+25% damage, +15% critical chance, +10% critical damage, and +8% lifesteal.',passive2:'Phoenix Ascension',passiveDesc2:'Once per wave, fatal damage erupts into rebirth flame: revive with 50% vitality and gain +300% damage and +400% Defense for the rest of the wave.',bonus:{damage:1.25,critRate:15,critDamage:10,lifesteal:8}},
-    grimreaper:{name:'Grim Reaper',title:'Harbinger of the Last Breath',root:'secret',hp:2.85,damage:3.82,speed:1.68,defense:26,description:'A small hooded specter born from a hundred deaths. Its ivory face watches from beneath a drooping cowl while it carries an ancient wooden scythe.',passive:'Reaper\'s Toll',passiveDesc:'+30% damage, +15% critical chance, +20% critical damage, and +8% lifesteal.',passive2:'Soul Reap',passiveDesc2:'Every 4th basic attack sweeps the scythe for 200% bonus damage and restores 5% of maximum vitality. Enemies below 15% vitality are executed.',bonus:{damage:1.3,critRate:15,critDamage:20,lifesteal:8}}
+    grimreaper:{name:'Grim Reaper',title:'Harbinger of the Last Breath',root:'secret',hp:2.85,damage:3.82,speed:1.68,defense:26,description:'A small hooded specter born from one hundred and fifty deaths. Its ivory face watches from beneath a drooping cowl while it carries an ancient wooden scythe.',passive:'Reaper\'s Toll',passiveDesc:'+30% damage, +15% critical chance, +20% critical damage, and +8% lifesteal.',passive2:'Soul Reap',passiveDesc2:'Every 4th basic attack sweeps the scythe for 200% bonus damage and restores 5% of maximum vitality. Enemies below 15% vitality are executed.',bonus:{damage:1.3,critRate:15,critDamage:20,lifesteal:8}}
   };
   const SECRET_CLASS_IDS=['godmushroom','demonicmushroom','voidmushroom','cosmicmushroom','phoenix','grimreaper'];
   const SECRET_CLASS_LEVEL=150;
   const PHOENIX_CLASS_ID='phoenix';
   const PHOENIX_REBIRTH_REQUIREMENT=50;
   const GRIM_REAPER_CLASS_ID='grimreaper';
-  const GRIM_REAPER_DEATH_REQUIREMENT=100;
+  const GRIM_REAPER_DEATH_REQUIREMENT=150;
   function secretClassLevel(key){return key===PHOENIX_CLASS_ID||key===GRIM_REAPER_CLASS_ID?10:SECRET_CLASS_LEVEL}
   function phoenixUnlocked(){return rebirthData.count>=PHOENIX_REBIRTH_REQUIREMENT}
   function grimReaperUnlocked(){return deathData.count>=GRIM_REAPER_DEATH_REQUIREMENT}
@@ -857,7 +857,7 @@
       const locked=milestone&&state.level<milestone;
       const phoenixSelected=secretSelected&&state.class===PHOENIX_CLASS_ID;
       const reaperSelected=secretSelected&&state.class===GRIM_REAPER_CLASS_ID;
-      const unlockedSecrets=[phoenixOffered?'Your 50 rebirths have awakened a secret calling: The Phoenix.':'',grimOffered?'One hundred deaths have awakened a secret calling: The Grim Reaper.':''].filter(Boolean).join(' ');
+      const unlockedSecrets=[phoenixOffered?'Your 50 rebirths have awakened a secret calling: The Phoenix.':'',grimOffered?'One hundred and fifty deaths have awakened a secret calling: The Grim Reaper.':''].filter(Boolean).join(' ');
       const heading=secretChoice?'The hidden calling awakens':(phoenixOffered||grimOffered)?'Choose your level 10 calling':phoenixSelected?'The Phoenix rises':reaperSelected?'The Grim Reaper answers':secretSelected?'Secret calling awakened':locked?'A calling awaits':milestone?'Choose your level '+milestone+' advancement':'Advancement complete';
       let description;
       if(secretChoice)description=`You reached level 150 without choosing a class. Four forbidden mushroom sovereigns${phoenixAvailable&&grimAvailable?', the reborn firebird, and the hooded reaper':phoenixAvailable?', and the reborn firebird':grimAvailable?', and the hooded reaper':''} answer your patience. Choose one secret class.`;
@@ -1950,6 +1950,28 @@
     c.save();
     // Soft ground shadow and faint grave mist behind the tiny specter.
     box(c,-25+hemSway,1,51,4,'#10150ccc');
+    // Coiling black aura around the reaper.
+    const auraPulse=.5+.5*Math.sin(t*3.2);
+    c.save();
+    c.globalAlpha=.52+.12*auraPulse;c.fillStyle='#030408';
+    c.beginPath();c.ellipse(-2,-36+bob,36+auraPulse*4,43+auraPulse*3,0,0,Math.PI*2);c.fill();
+    c.globalAlpha=.30+.08*auraPulse;c.fillStyle='#090b11';
+    c.beginPath();c.ellipse(-2,-36+bob,42+auraPulse*3,49+auraPulse*2,0,0,Math.PI*2);c.fill();
+    c.globalAlpha=.22+.08*auraPulse;c.strokeStyle='#05070c';c.lineWidth=4;
+    c.beginPath();c.ellipse(-2,-35+bob,39+auraPulse*5,46+auraPulse*4,0,0,Math.PI*2);c.stroke();
+    for(let i=0;i<10;i++){
+      const ang=t*(.55+(i%3)*.12)+i*Math.PI*2/10;
+      const rx=34+((i*7)%11)+Math.sin(t*2.1+i)*3,ry=42+((i*5)%9)+Math.cos(t*1.7+i)*3;
+      const px=-2+Math.cos(ang)*rx,py=-35+bob+Math.sin(ang)*ry;
+      c.globalAlpha=.34+.20*Math.sin(t*3.4+i*1.7);
+      c.fillStyle=i%3===0?'#07080e':'#020306';
+      const s=i%4===0?7:i%2===0?5:4;
+      c.fillRect(Math.round(px-s/2),Math.round(py-s/2),s,s);
+      if(i%2===0){c.globalAlpha*=.6;c.fillRect(Math.round(px-s),Math.round(py+s/2),s,2);}
+    }
+    c.globalAlpha=.28+.10*auraPulse;c.fillStyle='#05070b';
+    c.beginPath();c.ellipse(-2,-2+bob*.2,32+auraPulse*3,6,0,0,Math.PI*2);c.fill();
+    c.restore();
     c.save();c.globalAlpha=.10+.03*Math.sin(t*2.4);c.fillStyle='#b8c4cf';
     c.beginPath();c.ellipse(-5,-36+bob,31,35,0,0,Math.PI*2);c.fill();c.restore();
 
@@ -3379,7 +3401,7 @@
         state.hp=0;
         const fullVitality=calc().maxHp;
         state.hp=fullVitality;
-        $('#sceneCaption').textContent='The trail bends backward, but your journey continues.';toast(deathData.count===GRIM_REAPER_DEATH_REQUIREMENT?'Death 100 — the Grim Reaper awakens as a level 10 secret calling!':`Fall back to wave ${rewind}. Highest wave retained: ${state.highestWave}. Vitality restored: ${fullVitality}/${fullVitality}.`);updateUI();if(currentTab==='class')renderTab();save();
+        $('#sceneCaption').textContent='The trail bends backward, but your journey continues.';toast(deathData.count===GRIM_REAPER_DEATH_REQUIREMENT?'Death 150 — the Grim Reaper awakens as a level 10 secret calling!':`Fall back to wave ${rewind}. Highest wave retained: ${state.highestWave}. Vitality restored: ${fullVitality}/${fullVitality}.`);updateUI();if(currentTab==='class')renderTab();save();
       }
       return;
     }
@@ -3751,7 +3773,7 @@
                 floatText('REBORN',108,102,'#ffb347');
                 toast('Phoenix Ascension — revived at 50% vitality · +300% damage · +400% Defense!');
               }else{
-                clearBerserkerProgress();recordMainCharacterDeath();clearGrimReaperProgress();state.hp=0;deadTimer=1.35;enemyAttackAnim=0;combatClock=0;victoryTimer=0;toast(deathData.count===GRIM_REAPER_DEATH_REQUIREMENT?'Death 100 — the Grim Reaper awakens as a level 10 secret calling!':'Thimblecap falls — gathering strength…');
+                clearBerserkerProgress();recordMainCharacterDeath();clearGrimReaperProgress();state.hp=0;deadTimer=1.35;enemyAttackAnim=0;combatClock=0;victoryTimer=0;toast(deathData.count===GRIM_REAPER_DEATH_REQUIREMENT?'Death 150 — the Grim Reaper awakens as a level 10 secret calling!':'Thimblecap falls — gathering strength…');
               }
             }
             updateUI();save();
