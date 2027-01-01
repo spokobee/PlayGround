@@ -387,7 +387,7 @@
   state.advances=Object.assign({20:null,40:null,60:null,100:null,200:null,500:null,1000:null},state.advances||{});state.highestWave=Math.max(1,Math.floor(Number(state.highestWave)||1),Math.floor(Number(state.wave)||1));state.inventoryPage=Number.isInteger(state.inventoryPage)?state.inventoryPage:0;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));
   {const perSlot={},kept=[],overflow=[];state.bag.forEach(it=>{const slot=it.slot||'Weapon';perSlot[slot]=(perSlot[slot]||0)+1;(perSlot[slot]<=GEAR_STORAGE_CAP?kept:overflow).push(it)});if(overflow.length){overflow.forEach(it=>{state.gold+=Math.round(8+state.wave*.25+((it.damage||0)+(it.hp||0))*2)});state.bag=kept;state.inventoryPage=Math.min(state.inventoryPage,Math.max(0,Math.ceil(state.bag.length/25)-1));}}
   state.gems=Math.max(0,Math.floor(Number(state.gems)||0));
-  const COMBAT_SPEED_PRESETS=[1,2,5,10,20,30,40,50,100];
+  const COMBAT_SPEED_PRESETS=[1,2,5,10,20,30,40,50,100,1000,2000];
   const savedSpeed=Number(state.speedMode)||1;
   state.speedMode=COMBAT_SPEED_PRESETS.reduce((best,preset)=>Math.abs(preset-savedSpeed)<Math.abs(best-savedSpeed)?preset:best,COMBAT_SPEED_PRESETS[0]);
   const validSkins=['classic','ember','moss','frost','void','royal'];
@@ -5303,7 +5303,7 @@
   }
   function sceneStep(dt){
     dt=Math.max(0,Math.min(.05,dt||0));
-    let remaining=dt*Math.max(1,Math.min(100,Number(state.speedMode)||1));
+    let remaining=dt*Math.max(1,Math.min(2000,Number(state.speedMode)||1));
     while(remaining>0){
       const step=Math.min(.05,remaining);
       sceneSubStep(step);
