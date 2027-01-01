@@ -524,6 +524,12 @@ jobs:
             cat "$template" >> "$PROJECT_DIR/Agents.md"
           }
 
+          # Another build may run on the same Colab machine, so this one has its own port and temporary folder.
+          if [[ "${OMGITHUB_HOST:-}" == colab ]]; then
+            printf '\n## Shared machine\n\n- Another build may run on this machine. Serve the app on port %s, already set as PORT. Leave other ports alone.\n- Keep temporary files in %s.\n' \
+              "$APP_PORT" "${TMPDIR:-/tmp}" >> "$PROJECT_DIR/Agents.md"
+          fi
+
           # Match issue labels and request hashtags to template stems generically.
           template_keys="$(node -e '
             const labels = JSON.parse(process.env.LABELS_JSON || "[]");
