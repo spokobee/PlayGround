@@ -213,7 +213,7 @@
     voidmushroom:{name:'Void Mushroom',title:'The Hollow Spore',root:'secret',hp:2.9,damage:3.65,speed:1.58,defense:24,description:'A mushroom rooted in the silence between stars. Its eyes see the weak point in all things.',passive:'Abyssal Sight',passiveDesc:'+15% critical chance and +30% critical damage.',passive2:'Twin Abyssal Fangs',passiveDesc2:'Every basic attack is a double attack: the left-hand curved dagger strikes first, then the right-hand curved dagger strikes in sequence.',passive3:'Phase Rend',passiveDesc3:'When both hits of a basic attack crit (or every 3rd double-strike), phase out of reality for 0.6s — untargetable and guaranteed to dodge the enemy\'s next swing while a shadow finishes the strike (2s cooldown).',passives:[{name:'Event Horizon',desc:'On-hit builds 1 Rift mark per hit (2 per auto-attack). At 6 marks, the next hit collapses the rift for void true damage that ignores shields and armor and blinds the enemy so its next attack misses.'},{name:'Echo Execution',desc:'Every 4th basic attack (8 total hits) fires a delayed shadow slash 0.5s later that repeats 100% of the damage dealt by that attack\'s two hits.'},{name:'Silence of the Void',desc:'The first 3 basic attacks of every wave (and after dodging) are guaranteed backstab crits that deal bonus max HP damage, starting the fight with an instant advantage.'},{name:'Null Siphon',desc:'Every 5th double-strike steals a sliver of the enemy\'s crit chance and attack power, converting it into bonus crit damage for 3 seconds.'}]},
     cosmicmushroom:{name:'Cosmic Mushroom',title:'The Starroot Wanderer',root:'secret',hp:3,damage:3.72,speed:1.7,defense:25,description:'A mushroom grown from a fallen constellation, moving with the rhythm of orbiting worlds.',passive:'Starroot Tempo',passiveDesc:'+20% attack pace and +15% critical chance.'},
     phoenix:{name:'The Phoenix',title:'Everburning Rebirth',root:'secret',hp:2.6,damage:3.35,speed:1.62,defense:23,description:'A legendary firebird crowned in living flame. Fifty rebirths have earned the right to rise again.',passive:'Eternal Flame',passiveDesc:'+25% damage, +15% critical chance, +10% critical damage, and +8% lifesteal.',passive2:'Phoenix Ascension',passiveDesc2:'Once per wave, fatal damage erupts into rebirth flame: revive with 50% vitality and gain +300% damage and +400% Defense for the rest of the wave.',bonus:{damage:1.25,critRate:15,critDamage:10,lifesteal:8}},
-    grimreaper:{name:'Grim Reaper',title:'Harbinger of the Last Breath',root:'secret',hp:2.85,damage:3.82,speed:1.68,defense:26,description:'A small hooded specter born from one hundred and fifty deaths. Its ivory face watches from beneath a drooping cowl while it carries an ancient wooden scythe.',passive:'Reaper\'s Toll',passiveDesc:'+30% damage, +15% critical chance, +20% critical damage, and +8% lifesteal.',passive2:'Soul Reap',passiveDesc2:'Every 4th basic attack sweeps the scythe for 200% bonus damage and restores 5% of maximum vitality. Enemies below 15% vitality are executed.',passive3:'Reaper\'s Evolution',passiveDesc3:'Slay 200 enemies to evolve into the Second Form (+25% damage, +10% critical chance, execute below 25%). The count resets; slay 1000 more for the Third Form (+30% damage, +10% critical chance, +30% critical damage, execute below 40%). Reset again; slay 5000 more for the Fourth Form (+40% damage, +15% critical chance, +20% critical damage, +20% attack pace, execute below 50%, Soul Reap heals 10%). Reset again; slay 15000 more for the Fifth Form (+50% damage, +20% critical chance, +30% critical damage, +10% lifesteal, execute below 60%, Soul Reap heals 12%). Reset again; slay 100 more for the Sixth Form (+60% damage, +25% critical chance, +40% critical damage, +15% lifesteal, execute below 70%, Soul Reap heals 15%). Reset again; slay 100 more for the Seventh Form (+70% damage, +30% critical chance, +50% critical damage, +20% lifesteal, +25% attack pace, execute below 80%, Soul Reap heals 20%). Reset again; slay 100 more for the Eighth Form (+80% damage, +35% critical chance, +60% critical damage, +25% lifesteal, +30% attack pace, execute below 90%, Soul Reap heals 25%).',bonus:{damage:1.3,critRate:15,critDamage:20,lifesteal:8}}
+    grimreaper:{name:'Grim Reaper',title:'Harbinger of the Last Breath',root:'secret',hp:2.85,damage:3.82,speed:1.68,defense:26,description:'A small hooded specter born from one hundred and fifty deaths. Its ivory face watches from beneath a drooping cowl while it carries an ancient wooden scythe.',passive:'Reaper\'s Toll',passiveDesc:'+30% damage, +15% critical chance, +20% critical damage, and +8% lifesteal.',passive2:'Soul Reap',passiveDesc2:'Every 4th basic attack sweeps the scythe for 200% bonus damage and restores 5% of maximum vitality. Enemies below 15% vitality are executed.',passive3:'Reaper\'s Evolution',passiveDesc3:'Slay 200 enemies to evolve into the Second Form (+25% damage, +10% critical chance, execute below 25%). The count resets; slay 1000 more for the Third Form (+30% damage, +10% critical chance, +30% critical damage, execute below 40%). Reset again; slay 5000 more for the Fourth Form (+40% damage, +15% critical chance, +20% critical damage, +20% attack pace, execute below 50%, Soul Reap heals 10%). Reset again; slay 15000 more for the Fifth Form (+50% damage, +20% critical chance, +30% critical damage, +10% lifesteal, execute below 60%, Soul Reap heals 12%). Reset again; slay 100 more for the Sixth Form (+60% damage, +25% critical chance, +40% critical damage, +15% lifesteal, execute below 70%, Soul Reap heals 15%). Reset again; slay 100 more for the Seventh Form (+70% damage, +30% critical chance, +50% critical damage, +20% lifesteal, +25% attack pace, execute below 80%, Soul Reap heals 20%). Reset again; slay 100 more for the Eighth Form (+80% damage, +35% critical chance, +60% critical damage, +25% lifesteal, +30% attack pace, execute below 90%, Soul Reap heals 25%). Reset again; slay 100 more for the Ninth Form (+90% damage, +40% critical chance, +70% critical damage, +30% lifesteal, +35% attack pace, execute below 95%, Soul Reap heals 30%).',bonus:{damage:1.3,critRate:15,critDamage:20,lifesteal:8}}
   };
   const SECRET_CLASS_IDS=['godmushroom','demonicmushroom','voidmushroom','cosmicmushroom','phoenix','grimreaper'];
   const SECRET_CLASS_LEVEL=150;
@@ -228,10 +228,11 @@
   const GRIM_REAPER_PERFECTION_KILLS=100;
   const GRIM_REAPER_CROWNING_KILLS=100;
   const GRIM_REAPER_EIGHTH_FORM_KILLS=100;
+  const GRIM_REAPER_NINTH_FORM_KILLS=100;
   function secretClassLevel(key){return key===PHOENIX_CLASS_ID||key===GRIM_REAPER_CLASS_ID?10:SECRET_CLASS_LEVEL}
   function phoenixUnlocked(){return rebirthData.count>=PHOENIX_REBIRTH_REQUIREMENT}
   function grimReaperUnlocked(){return deathData.count>=GRIM_REAPER_DEATH_REQUIREMENT}
-  function reaperStage(){return state.class===GRIM_REAPER_CLASS_ID?Math.max(0,Math.min(7,Math.floor(Number(state.reaperStage)||0))):0}
+  function reaperStage(){return state.class===GRIM_REAPER_CLASS_ID?Math.max(0,Math.min(8,Math.floor(Number(state.reaperStage)||0))):0}
   function reaperEvolutionReady(){return reaperStage()>=1}
   function reaperAscensionReady(){return reaperStage()>=2}
   function reaperTranscendedReady(){return reaperStage()>=3}
@@ -239,6 +240,7 @@
   function reaperPerfectedReady(){return reaperStage()>=5}
   function reaperCrownedReady(){return reaperStage()>=6}
   function reaperEighthReady(){return reaperStage()>=7}
+  function reaperNinthReady(){return reaperStage()>=8}
   function classPassiveList(cls){
     if(!cls)return [];
     const list=[{name:cls.passive,desc:cls.passiveDesc||''}];
@@ -362,7 +364,7 @@
   Object.keys(rebirthData.rewards).forEach(stat=>{rebirthData.rewards[stat]=Math.max(0,Math.floor(Number(rebirthData.rewards[stat])||0))});
   let state;
   try { state = Object.assign(structuredClone(base), JSON.parse(localStorage.getItem(STORE)||'{}')); } catch { state = structuredClone(base); }
-  state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0));state.reaperStage=Math.max(0,Math.min(7,Math.floor(Number(state.reaperStage)||0)));if(state.reaperStage===0&&state.reaperKills>=GRIM_REAPER_EVOLUTION_KILLS){state.reaperStage=1;state.reaperKills=0;}
+  state.upgrade = Object.assign({}, base.upgrade, state.upgrade); state.stats=Object.assign({},base.stats,state.stats);state.gear=state.gear||{};state.bag=state.bag||[];state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0));state.reaperStage=Math.max(0,Math.min(8,Math.floor(Number(state.reaperStage)||0)));if(state.reaperStage===0&&state.reaperKills>=GRIM_REAPER_EVOLUTION_KILLS){state.reaperStage=1;state.reaperKills=0;}
   function isInfinityRarity(rarity){
     const value=String(rarity||'').trim().toLowerCase();
     return value==='infinity'||value==='all for infinity';
@@ -621,7 +623,7 @@
       if(b.lifesteal)passiveLifesteal+=b.lifesteal;
     }
     const astral=cls.passive3==='Starfall Constellation'?Math.min(10,astralStacks):0;
-    if(reaperEvolutionReady()){passiveDamage*=1.25;passiveCrit+=10;}if(reaperAscensionReady()){passiveDamage*=1.3;passiveCrit+=10;passiveCritDamage+=30;}if(reaperTranscendedReady()){passiveDamage*=1.4;passiveCrit+=15;passiveCritDamage+=20;passiveSpeed*=1.2;}if(reaperMasteredReady()){passiveDamage*=1.5;passiveCrit+=20;passiveCritDamage+=30;passiveLifesteal+=10;}if(reaperPerfectedReady()){passiveDamage*=1.6;passiveCrit+=25;passiveCritDamage+=40;passiveLifesteal+=15;}if(reaperCrownedReady()){passiveDamage*=1.7;passiveCrit+=30;passiveCritDamage+=50;passiveLifesteal+=20;passiveSpeed*=1.25;}if(reaperEighthReady()){passiveDamage*=1.8;passiveCrit+=35;passiveCritDamage+=60;passiveLifesteal+=25;passiveSpeed*=1.3;}
+    if(reaperEvolutionReady()){passiveDamage*=1.25;passiveCrit+=10;}if(reaperAscensionReady()){passiveDamage*=1.3;passiveCrit+=10;passiveCritDamage+=30;}if(reaperTranscendedReady()){passiveDamage*=1.4;passiveCrit+=15;passiveCritDamage+=20;passiveSpeed*=1.2;}if(reaperMasteredReady()){passiveDamage*=1.5;passiveCrit+=20;passiveCritDamage+=30;passiveLifesteal+=10;}if(reaperPerfectedReady()){passiveDamage*=1.6;passiveCrit+=25;passiveCritDamage+=40;passiveLifesteal+=15;}if(reaperCrownedReady()){passiveDamage*=1.7;passiveCrit+=30;passiveCritDamage+=50;passiveLifesteal+=20;passiveSpeed*=1.25;}if(reaperEighthReady()){passiveDamage*=1.8;passiveCrit+=35;passiveCritDamage+=60;passiveLifesteal+=25;passiveSpeed*=1.3;}if(reaperNinthReady()){passiveDamage*=1.9;passiveCrit+=40;passiveCritDamage+=70;passiveLifesteal+=30;passiveSpeed*=1.35;}
     const infinitySet=slotNames.every(slot=>isInfinityRarity(state.gear?.[slot]?.rarity));
     let maxHp=Math.round((100+upgradeStatBonus('hp',15)+state.stats.hp*10+r.hp*25+gear.hp)*cls.hp*passiveHp)*(infinitySet?3:1);
     const warriorShieldDamage=state.class==='warrior'&&warriorShieldStacks>=8?1.20:1;
@@ -748,7 +750,7 @@
     addGearToBag(item);
   }
   function levelUp(){while(state.xp>=xpGoal()){state.xp-=xpGoal();state.level++;state.points+=3;state.hp=calc().maxHp;toast(`Level ${state.level}! +3 stat points · fully healed`);$('#statPointBadge').classList.remove('badge-hidden');const secretUnlock=state.level===SECRET_CLASS_LEVEL&&!state.initialClass&&!state.class;const normalMilestone=[10,20,40,60,100,200,500,1000].includes(state.level)&&state.initialClass!=='secret';if(normalMilestone||secretUnlock){currentTab='class';state.tab='class';toast(secretUnlock?'Level 150 reached — a hidden calling awakens!':state.level===10?'Level 10 reached — choose your calling!':`Level ${state.level} reached — choose an advancement!`);renderTab()}}}
-  function awardKill(){let defeatedEnemy=enemy;if(state.class===GRIM_REAPER_CLASS_ID){const rs=reaperStage();if(rs===0){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_EVOLUTION_KILLS){state.reaperStage=1;state.reaperKills=0;toast('Grim Reaper evolved — Second Form awakened! Kill count reset toward the Third Form.');floatText('EVOLVE',286,58,'#e7ecef');}}else if(rs===1){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_ASCENSION_KILLS){state.reaperStage=2;state.reaperKills=0;toast('Grim Reaper ascended — Third Form awakened! Kill count reset toward the Fourth Form.');floatText('ASCEND',286,58,'#f4f7fa');}}else if(rs===2){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_TRANSCENDENCE_KILLS){state.reaperStage=3;state.reaperKills=0;toast('Grim Reaper transcended — Fourth Form awakened! Kill count reset toward the Fifth Form.');floatText('TRANSCEND',286,58,'#bfeeff');}}else if(rs===3){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_MASTERY_KILLS){state.reaperStage=4;state.reaperKills=0;toast('Grim Reaper mastered — Fifth Form awakened! Kill count reset toward the Sixth Form.');floatText('MASTERED',286,58,'#ffd27a');}}else if(rs===4){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_PERFECTION_KILLS){state.reaperStage=5;state.reaperKills=0;toast('Grim Reaper perfected — Sixth Form awakened! Kill count reset toward the Seventh Form.');floatText('PERFECTED',286,58,'#8fe9ff');}}else if(rs===5){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_CROWNING_KILLS){state.reaperStage=6;state.reaperKills=0;toast('Grim Reaper crowned — Seventh Form awakened! Kill count reset toward the Eighth Form.');floatText('CROWNED',286,58,'#a9ffd9');}}else if(rs===6){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_EIGHTH_FORM_KILLS){state.reaperStage=7;state.reaperKills=0;toast('Grim Reaper ascended beyond the end — Eighth Form awakened!');floatText('EIGHTH FORM',286,58,'#f1ddff');}}}astralStacks=0;clearAssassinPoison();clearDruidBearProgress();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();let abyssGoldMultiplier=enemy.abyss?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*abyssGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?(defeatedEnemy.cosmic?'Cosmic Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!'):defeatedEnemy.dragon?(defeatedEnemy.cosmic?'Cosmic Dragon defeated · stardust claimed! · fully healed!':'Ancient Dragon defeated · gems claimed! · fully healed!'):(defeatedEnemy.cosmic?'Cosmic boss defeated · stardust claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!'))}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
+  function awardKill(){let defeatedEnemy=enemy;if(state.class===GRIM_REAPER_CLASS_ID){const rs=reaperStage();if(rs===0){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_EVOLUTION_KILLS){state.reaperStage=1;state.reaperKills=0;toast('Grim Reaper evolved — Second Form awakened! Kill count reset toward the Third Form.');floatText('EVOLVE',286,58,'#e7ecef');}}else if(rs===1){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_ASCENSION_KILLS){state.reaperStage=2;state.reaperKills=0;toast('Grim Reaper ascended — Third Form awakened! Kill count reset toward the Fourth Form.');floatText('ASCEND',286,58,'#f4f7fa');}}else if(rs===2){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_TRANSCENDENCE_KILLS){state.reaperStage=3;state.reaperKills=0;toast('Grim Reaper transcended — Fourth Form awakened! Kill count reset toward the Fifth Form.');floatText('TRANSCEND',286,58,'#bfeeff');}}else if(rs===3){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_MASTERY_KILLS){state.reaperStage=4;state.reaperKills=0;toast('Grim Reaper mastered — Fifth Form awakened! Kill count reset toward the Sixth Form.');floatText('MASTERED',286,58,'#ffd27a');}}else if(rs===4){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_PERFECTION_KILLS){state.reaperStage=5;state.reaperKills=0;toast('Grim Reaper perfected — Sixth Form awakened! Kill count reset toward the Seventh Form.');floatText('PERFECTED',286,58,'#8fe9ff');}}else if(rs===5){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_CROWNING_KILLS){state.reaperStage=6;state.reaperKills=0;toast('Grim Reaper crowned — Seventh Form awakened! Kill count reset toward the Eighth Form.');floatText('CROWNED',286,58,'#a9ffd9');}}else if(rs===6){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_EIGHTH_FORM_KILLS){state.reaperStage=7;state.reaperKills=0;toast('Grim Reaper ascended beyond the end — Eighth Form awakened! Kill count reset toward the Ninth Form.');floatText('EIGHTH FORM',286,58,'#f1ddff');}}else if(rs===7){state.reaperKills=Math.max(0,Math.floor(Number(state.reaperKills)||0))+1;if(state.reaperKills>=GRIM_REAPER_NINTH_FORM_KILLS){state.reaperStage=8;state.reaperKills=0;toast('Grim Reaper defied the final gate — Ninth Form awakened!');floatText('NINTH FORM',286,58,'#c8f8ff');}}}astralStacks=0;clearAssassinPoison();clearDruidBearProgress();clearWindrangerProgress();clearPrimalTitanProgress();clearGodMushroomProgress();clearDemonicMushroomProgress();clearVoidMushroomProgress();let abyssGoldMultiplier=enemy.abyss?(enemy.boss?5:enemy.elite?3:2):1;let gold=Math.round((8+state.wave*1.45)*(enemy.elite?2:enemy.boss?5:1)*abyssGoldMultiplier*rebirthGoldMultiplier());let gems=enemy.dragon?25:enemy.boss?12:enemy.elite?4:2+Math.floor(state.wave/30);gems=Math.max(1,gems);let levelFactor=1+Math.max(0,state.level-1)*.018;let xp=Math.round((30+state.wave*2.15)*levelFactor*(enemy.elite?1.65:enemy.boss?3.5:1));state.gold+=gold;state.gems+=gems;state.xp+=xp;state.kills++;levelUp();if(defeatedEnemy.boss){state.hp=calc().maxHp;toast(defeatedEnemy.secretBoss?(defeatedEnemy.cosmic?'Cosmic Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!':'Secret Sovereign defeated · Ultra Secret gear guaranteed! · fully healed!'):defeatedEnemy.dragon?(defeatedEnemy.cosmic?'Cosmic Dragon defeated · stardust claimed! · fully healed!':'Ancient Dragon defeated · gems claimed! · fully healed!'):(defeatedEnemy.cosmic?'Cosmic boss defeated · stardust claimed! · fully healed!':'Boss defeated · gems claimed! · fully healed!'))}const dropGranted=enemy.boss||enemy.elite||Math.random()<.35;rollLoot(dropGranted);victoryTimer=.65;enemyAttackClock=0;combatClock=0;$('#waveState').textContent=enemy.boss?'GATE BROKEN':'VICTORY';$('#sceneCaption').textContent=enemy.boss?'A chapter ends. The road opens.':'The path falls quiet — for a breath.';floatText(`+${gold}g`,298,78,'#f1d17b');floatText(`+${gems} ◆`,298,92,'#bfe4dc');if(enemy.local===30&&enemy.map<2){toast(`${palettes[enemy.map].sub} cleared — onward!`)}updateUI();save()}
   function allocate(stat,count=1){count=Number(count)||1;if(state.points<1)return;count=Math.min(count,state.points);for(let i=0;i<count;i++){state.points--;state.stats[stat]++;if(stat==='hp')state.hp=Math.min(calc().maxHp,state.hp+10)}updateUI();renderTab();save();toast(`${stat.toUpperCase()} improved ×${count}.`)}
   function upgradePurchaseMultiplier(resultRank){return resultRank>=100?2.5:resultRank>=10?1.5:1}
   function upgradeNextMultiplier(stat){return upgradePurchaseMultiplier((Number(state.upgrade[stat])||0)+1)}
@@ -802,7 +804,7 @@
         const shieldText=$('#warriorShieldText');
         if(shieldText)shieldText.textContent=`${warriorShieldStacks} / 8 · ${Math.ceil(warriorShieldHp)} shield HP`;
       }
-    }const cls=classes[state.class];const passives=classPassiveList(cls);if(state.class===GRIM_REAPER_CLASS_ID){const ep=passives.find(x=>x.name==='Reaper\'s Evolution');if(ep){const rc=Math.max(0,Math.floor(Number(state.reaperKills)||0));const rst=reaperStage();const progress=rst>=7?'EIGHTH FORM · MAX':rst===6?`${rc}/${GRIM_REAPER_EIGHTH_FORM_KILLS} kills to ascend`:rst===5?`${rc}/${GRIM_REAPER_CROWNING_KILLS} kills to crown`:rst===4?`${rc}/${GRIM_REAPER_PERFECTION_KILLS} kills to perfect`:rst===3?`${rc}/${GRIM_REAPER_MASTERY_KILLS} kills to master`:rst===2?`${rc}/${GRIM_REAPER_TRANSCENDENCE_KILLS} kills to transcend`:rst===1?`${rc}/${GRIM_REAPER_ASCENSION_KILLS} kills to ascend`:`${rc}/${GRIM_REAPER_EVOLUTION_KILLS} kills to evolve`;ep.desc=progress+' · '+ep.desc;}}if(hasInfinitySet())passives.push({...INFINITY_SET_PASSIVE,tag:'INFINITY SET'});$('#passiveName').textContent=passives[0]?.name||'—';$('#passiveDesc').textContent=passives[0]?.desc||'Choose a class to awaken a passive.';$('#passiveExtraList').innerHTML=passives.slice(1).map((p,i)=>`<div class="passive-skill"><span>${p.tag||'PASSIVE '+(['II','III','IV','V','VI'][i]||i+2)}</span><b>${p.name}</b>${p.tag==='INFINITY SET'?'':`<small>${p.desc}</small>`}</div>`).join('');const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;if(rebirthData.count<=0&&currentTab==='rebirth'){currentTab='inventory';state.tab='inventory'}$('#goldText').textContent=state.gold;$('#gemText').textContent=state.gems;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);updateEnemyHP();$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;}
+    }const cls=classes[state.class];const passives=classPassiveList(cls);if(state.class===GRIM_REAPER_CLASS_ID){const ep=passives.find(x=>x.name==='Reaper\'s Evolution');if(ep){const rc=Math.max(0,Math.floor(Number(state.reaperKills)||0));const rst=reaperStage();const progress=rst>=8?'NINTH FORM · MAX':rst===7?`${rc}/${GRIM_REAPER_NINTH_FORM_KILLS} kills to transcend`:rst===6?`${rc}/${GRIM_REAPER_EIGHTH_FORM_KILLS} kills to ascend`:rst===5?`${rc}/${GRIM_REAPER_CROWNING_KILLS} kills to crown`:rst===4?`${rc}/${GRIM_REAPER_PERFECTION_KILLS} kills to perfect`:rst===3?`${rc}/${GRIM_REAPER_MASTERY_KILLS} kills to master`:rst===2?`${rc}/${GRIM_REAPER_TRANSCENDENCE_KILLS} kills to transcend`:rst===1?`${rc}/${GRIM_REAPER_ASCENSION_KILLS} kills to ascend`:`${rc}/${GRIM_REAPER_EVOLUTION_KILLS} kills to evolve`;ep.desc=progress+' · '+ep.desc;}}if(hasInfinitySet())passives.push({...INFINITY_SET_PASSIVE,tag:'INFINITY SET'});$('#passiveName').textContent=passives[0]?.name||'—';$('#passiveDesc').textContent=passives[0]?.desc||'Choose a class to awaken a passive.';$('#passiveExtraList').innerHTML=passives.slice(1).map((p,i)=>`<div class="passive-skill"><span>${p.tag||'PASSIVE '+(['II','III','IV','V','VI'][i]||i+2)}</span><b>${p.name}</b>${p.tag==='INFINITY SET'?'':`<small>${p.desc}</small>`}</div>`).join('');const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;if(rebirthData.count<=0&&currentTab==='rebirth'){currentTab='inventory';state.tab='inventory'}$('#goldText').textContent=state.gold;$('#gemText').textContent=state.gems;$('#pointsText').textContent=state.points;$('#itemCount').textContent=state.bag.length;$('#statPointBadge').classList.toggle('badge-hidden',state.points===0);updateEnemyHP();$('#waveState').textContent=enemy.alive?(enemy.boss?'BOSS ENCOUNTER':enemy.elite?'ELITE ENCOUNTER':'IN COMBAT'):'SCOUTING';$('#speedBtn').textContent=`×${state.speedMode}`;}
   function renderTab(){const host=$('#contentPanel');if(currentTab==='rebirth'&&rebirthData.count<=0){currentTab='inventory';state.tab='inventory'}if(currentTab==='codex'){currentTab='inventory';state.tab='inventory'}const rebirthTab=document.querySelector('.tab[data-tab="rebirth"]');if(rebirthTab)rebirthTab.hidden=rebirthData.count<=0;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));if(currentTab==='inventory'){
       const slotHTML=slotNames.map(s=>{let it=state.gear[s],rarityClass=it?`rarity-${it.rarity.toLowerCase().replace(/\s+/g,'-')}`:'';return `<div class="slot ${it?rarityClass:''}"><div class="slot-art">${it?`<div class="gear-sprite gear-${s.toLowerCase()}" role="img" aria-label="${it.name} gear sprite">${gearSprite(it)}</div>`:`<span style="color:#7c8979">${slotGlyph(s)}</span>`}</div><label>${s.toUpperCase()}</label><b title="${it?`${it.name} · ${it.rarity}`:'Empty slot'}">${it?it.name:'— empty —'}</b>${it?`<small class="equipped-rarity ${rarityClass}">${it.rarity}</small><small class="equipped-stats">${itemStats(it)}</small>`:''}</div>`}).join('');
       let filtered=inventoryFilter?state.bag.filter(it=>it.slot===inventoryFilter):[...state.bag];
@@ -2262,6 +2264,452 @@
     c.restore();
     c.restore();
   }
+  function paintGrimReaperNinthForm(c,t,swing,walking){
+    // Ninth Form: the final death sovereign — a horned skull crown, wide
+    // skeletal bone wings, exposed glowing cyan ribs, spiked dark armor, a
+    // massive cyan-edged scythe, and a soul flame held in the free hand.
+    const ink='#06070b', hood='#262839', hoodDark='#131420', hoodHi='#464a68',
+          robe='#232334', robeDark='#11111b', robeHi='#3c3b58', violet='#3a2548', violetHi='#5d3a70',
+          bone='#e3d8b7', boneHi='#f6edd1', boneShade='#ada181', boneDeep='#756b52',
+          cyan='#7df4ff', cyanMid='#33d4e8', cyanCore='#f1ffff', cyanDeep='#117f9c',
+          metal='#242a38', metalHi='#596379', metalDark='#0f131b', metalEdge='#8490aa';
+    const bob=Math.sin(t*4.4)*1.15, pulse=.5+.5*Math.sin(t*3.1);
+    c.save();
+
+    // Outer cyan soul glow behind the whole silhouette.
+    c.save();
+    const aura=c.createRadialGradient(0,-47+bob,6,0,-47+bob,86);
+    aura.addColorStop(0,`rgba(110,246,255,${.32+.08*pulse})`);
+    aura.addColorStop(.42,`rgba(33,170,205,${.20+.05*pulse})`);
+    aura.addColorStop(.75,'rgba(62,43,108,0.12)');
+    aura.addColorStop(1,'rgba(10,14,35,0)');
+    c.fillStyle=aura;c.fillRect(-92,-134+bob,184,148);
+    c.globalAlpha=.20+.06*pulse;c.fillStyle='#36d7eb';
+    c.beginPath();c.ellipse(0,-40+bob,30+3*pulse,49+3*pulse,0,0,Math.PI*2);c.fill();
+    c.restore();
+
+    // Skeletal wings spreading behind the shoulders.
+    const wing=(side,phase)=>{
+      const beat=Math.sin(t*2.35+phase)*2.6;
+      c.save();c.translate(side*9,-42+bob);c.scale(side,1);
+      c.lineJoin='round';c.lineCap='round';
+      // Tattered dark wing membranes.
+      c.beginPath();
+      c.moveTo(2,5);
+      c.quadraticCurveTo(17,-18+beat,37,-27+beat);
+      c.lineTo(53,-27+beat);
+      c.lineTo(48,-17+beat);
+      c.lineTo(57,-12+beat);
+      c.lineTo(49,-5+beat);
+      c.lineTo(58,3+beat);
+      c.lineTo(49,7+beat);
+      c.lineTo(56,17+beat);
+      c.lineTo(45,17+beat);
+      c.lineTo(48,29);
+      c.lineTo(38,24);
+      c.lineTo(35,38);
+      c.lineTo(27,28);
+      c.lineTo(20,36);
+      c.lineTo(15,23);
+      c.lineTo(7,25);
+      c.closePath();
+      c.fillStyle='#0b0c15';c.fill();
+      c.strokeStyle=ink;c.lineWidth=2;c.stroke();
+      c.beginPath();
+      c.moveTo(8,-2);
+      c.quadraticCurveTo(20,-14+beat,36,-19+beat);
+      c.lineTo(46,-19+beat);c.lineTo(42,1+beat);c.lineTo(38,14);
+      c.lineTo(27,18);c.lineTo(19,10);c.closePath();
+      c.fillStyle=side<0?'#241d35':'#1b1a30';c.fill();
+      c.strokeStyle=violet;c.globalAlpha=.55;c.lineWidth=.9;c.stroke();c.globalAlpha=1;
+      // Beige skeletal wing arm and fingers.
+      const boneStroke=(pts,lw=3.1,col=bone)=>{
+        c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+        for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);
+        c.strokeStyle=ink;c.lineWidth=lw+2.8;c.stroke();
+        c.strokeStyle=col;c.lineWidth=lw;c.stroke();
+      };
+      boneStroke([[1,3],[17,-13+beat*0.6],[37,-24+beat],[52,-25+beat]],3.5);
+      boneStroke([[17,-13+beat*.6],[29,-16+beat],[47,-14+beat],[58,-11+beat]],2.6);
+      boneStroke([[24,-18+beat],[33,-8+beat],[48,-3+beat],[58,4+beat]],2.6);
+      boneStroke([[32,-22+beat],[39,-9+beat],[48,8+beat],[55,18+beat]],2.5);
+      boneStroke([[41,-24+beat],[44,-8+beat],[41,9+beat],[37,24]],2.4);
+      boneStroke([[48,-25+beat],[47,-9+beat],[41,10+beat],[33,30]],2.2,boneShade);
+      // Joint knobs and bone spur.
+      for(const [jx,jy,jr] of [[17,-13+beat*.6,2.6],[37,-24+beat,2.4],[52,-25+beat,2.1],[47,-14+beat,1.9],[48,-3+beat,1.8],[48,8+beat,1.7]]){
+        c.fillStyle=ink;c.beginPath();c.arc(jx,jy,jr+1.2,0,Math.PI*2);c.fill();
+        c.fillStyle=boneHi;c.beginPath();c.arc(jx,jy,jr,0,Math.PI*2);c.fill();
+      }
+      c.strokeStyle=ink;c.lineWidth=2.8;c.beginPath();c.moveTo(52,-25+beat);c.lineTo(58,-31+beat);c.stroke();
+      c.strokeStyle=boneHi;c.lineWidth=1.3;c.beginPath();c.moveTo(52,-25+beat);c.lineTo(58,-31+beat);c.stroke();
+      c.restore();
+    };
+    wing(-1,.4);wing(1,1.8);
+
+    // Spirit flames licking up around the reaper.
+    const flame=(x,y,rx,ry,phase,alpha=1)=>{
+      const sway=Math.sin(t*2.3+phase)*4;
+      c.save();
+      c.globalAlpha=.26*alpha*(.72+.28*Math.sin(t*3.7+phase));
+      c.fillStyle=cyanMid;
+      c.beginPath();c.ellipse(x+sway*.4,y+Math.sin(t*2.9+phase)*2,rx,ry,.1+Math.sin(t*1.2+phase)*.2,0,Math.PI*2);c.fill();
+      c.globalAlpha=.30*alpha*(.7+.3*Math.sin(t*4.4+phase*1.5));
+      c.fillStyle=cyan;
+      c.beginPath();c.ellipse(x+sway*.6,y-2+Math.cos(t*2.5+phase)*2,rx*.55,ry*.58,.2+Math.cos(t*1.4+phase)*.2,0,Math.PI*2);c.fill();
+      c.globalAlpha=.25*alpha;c.fillStyle=cyanCore;
+      c.beginPath();c.ellipse(x+sway,y-4,rx*.23,ry*.32,.2,0,Math.PI*2);c.fill();
+      c.restore();
+    };
+    flame(-34,-25+bob,10,14,1.2,.75);
+    flame(39,-36+bob,9,13,2.8,.7);
+    for(let i=0;i<10;i++){
+      const px=((i*41+t*9)%76)-38,py=((i*31-t*12)%86)-2+bob;
+      if(Math.abs(px)>24||py>-62)continue;
+      c.globalAlpha=.32+.25*Math.sin(t*4.2+i*1.5);
+      c.fillStyle=i%2?cyan:'#a9f7ff';
+      c.fillRect(Math.round(px),Math.round(py),2,3+(i%3));
+    }
+
+    // Long tattered violet-black cloak and jagged hem.
+    box(c,-25,-34+bob,50,25,ink);
+    box(c,13,-31+bob,17,27,ink);
+    box(c,-23,-32+bob,46,23,robeDark);
+    box(c,15,-29+bob,13,23,violet);
+    box(c,-26,-9+bob,10,7,ink);box(c,-22,-3+bob,12,5,ink);box(c,-12,-4+bob,12,5,ink);
+    box(c,-2,-3+bob,13,5,ink);box(c,9,-4+bob,12,5,ink);box(c,18,-2+bob,12,5,ink);
+    box(c,22,-10+bob,11,6,ink);box(c,24,-4+bob,9,4,violet);
+    box(c,-20,-11+bob,9,8,violet);box(c,-11,-8+bob,9,6,robe);box(c,-1,-9+bob,10,7,violet);
+    box(c,9,-10+bob,10,7,robe);box(c,18,-9+bob,9,8,violet);
+    box(c,-18,-5+bob,7,2,violetHi);box(c,6,-5+bob,6,2,violetHi);box(c,20,-6+bob,6,2,violetHi);
+
+    // Armored skeletal boots with bone knee guards.
+    const boot=(x,dir)=>{
+      box(c,x-3,-21+bob*.2,15,21,ink);
+      box(c,x-2,-20+bob*.2,13,18,metal);
+      box(c,x,-19+bob*.2,8,15,metalHi);
+      box(c,x-1,-16+bob*.2,11,2,metalDark);
+      box(c,x-2,-11+bob*.2,13,3,metalDark);
+      box(c,x+dir*1,-17+bob*.2,6,5,ink);
+      box(c,x+dir*2,-16+bob*.2,4,4,boneShade);
+      box(c,x+dir*2.5,-15+bob*.2,2,2,boneHi);
+      box(c,x-3,-5+bob*.2,15,5,ink);
+      box(c,x-2,-4+bob*.2,13,4,metal);
+      box(c,x-1,-4+bob*.2,10,1,metalEdge);
+      box(c,x+dir*3,-2,7,2,ink);
+    };
+    boot(-8,1);boot(9,-1);
+
+    // Robe torso and layered hip plates.
+    box(c,-17,-39+bob,33,5,ink);
+    box(c,-21,-35+bob,41,7,ink);
+    box(c,-23,-29+bob,45,12,ink);
+    box(c,-24,-18+bob,46,13,ink);
+    box(c,-16,-36+bob,25,4,robe);
+    box(c,-19,-32+bob,34,6,robe);
+    box(c,-21,-26+bob,39,10,robeDark);
+    box(c,-22,-17+bob,42,10,robe);
+    box(c,-12,-31+bob,4,18,robeHi);
+    box(c,-3,-29+bob,5,17,robeHi);
+    box(c,8,-30+bob,4,19,robe);
+    box(c,-18,-28+bob,3,20,robeDark);
+    box(c,-8,-29+bob,3,21,robeDark);
+    box(c,3,-31+bob,3,22,robeDark);
+    box(c,14,-28+bob,4,19,robeDark);
+    // Front tabard with violet trim.
+    box(c,-7,-24+bob,14,20,ink);
+    box(c,-5,-23+bob,10,18,violet);
+    box(c,-1,-23+bob,2,17,violetHi);
+    box(c,-4,-6+bob,8,3,ink);box(c,-2,-5+bob,4,2,violetHi);
+    // Hip armor plates.
+    const hip=(side)=>{
+      c.save();c.translate(side*14,-18+bob);c.scale(side,1);
+      c.beginPath();c.moveTo(0,-5);c.lineTo(13,-2);c.lineTo(15,5);c.lineTo(8,12);c.lineTo(1,10);c.closePath();
+      c.fillStyle=ink;c.lineWidth=2;c.strokeStyle=ink;c.stroke();c.fillStyle=metal;c.fill();
+      c.strokeStyle=metalEdge;c.lineWidth=.9;c.beginPath();c.moveTo(3,-2);c.lineTo(11,0);c.lineTo(11,6);c.stroke();
+      c.restore();
+    };
+    hip(-1);hip(1);
+    // Skull belt buckle.
+    box(c,-22,-23+bob,44,7,ink);
+    box(c,-21,-21+bob,42,4,metalDark);
+    box(c,-20,-21+bob,15,1,metalEdge);
+    box(c,-5,-25+bob,15,11,ink);
+    box(c,-4,-24+bob,13,9,bone);
+    box(c,-3,-22+bob,4,3,ink);box(c,4,-22+bob,4,3,ink);
+    box(c,-1,-19+bob,3,3,ink);
+    box(c,-2,-15+bob,9,2,boneShade);
+    box(c,-5,-16+bob,2,4,boneDeep);box(c,11,-16+bob,2,4,boneDeep);
+
+    // Exposed glowing cyan ribcage and soul core.
+    c.save();
+    const chestGlow=c.createRadialGradient(0,-29+bob,2,0,-29+bob,23);
+    chestGlow.addColorStop(0,`rgba(170,252,255,${.58+.10*pulse})`);
+    chestGlow.addColorStop(.45,'rgba(48,210,230,0.34)');
+    chestGlow.addColorStop(1,'rgba(10,120,150,0)');
+    c.fillStyle=chestGlow;c.fillRect(-25,-53+bob,50,48);
+    c.restore();
+    box(c,-10,-35+bob,20,17,ink);
+    box(c,-8,-34+bob,16,15,'#10212a');
+    box(c,-1,-35+bob,2,17,cyanMid);
+    box(c,-2,-36+bob,4,2,cyan);
+    box(c,-2,-21+bob,4,2,cyanMid);
+    for(let i=0;i<4;i++){
+      const ry=-33+i*3.2+bob, span=7.5-i*.8;
+      for(const side of [-1,1]){
+        c.save();c.lineCap='round';
+        c.strokeStyle=ink;c.lineWidth=4;
+        c.beginPath();c.moveTo(side*1,ry);c.quadraticCurveTo(side*(span*.7),ry-1.5,side*span,ry+1.2);c.stroke();
+        c.strokeStyle=i===0?cyanCore:cyan;c.lineWidth=2;
+        c.beginPath();c.moveTo(side*1,ry);c.quadraticCurveTo(side*(span*.7),ry-1.5,side*span,ry+1.2);c.stroke();
+        c.restore();
+      }
+    }
+    // Cyan soul core at the sternum.
+    c.save();
+    const core=c.createRadialGradient(0,-31+bob,1,0,-31+bob,9);
+    core.addColorStop(0,cyanCore);core.addColorStop(.42,cyan);core.addColorStop(1,'rgba(40,200,225,0)');
+    c.fillStyle=core;c.beginPath();c.arc(0,-31+bob,9,0,Math.PI*2);c.fill();
+    c.restore();
+    box(c,-2,-35+bob,4,2,cyanCore);box(c,-3,-33+bob,6,4,cyan);box(c,-2,-29+bob,4,4,cyanMid);box(c,-1,-25+bob,2,3,cyanCore);
+
+    // Dark jagged shoulder mantle and bone pauldrons.
+    box(c,-25,-43+bob,50,5,ink);
+    box(c,-29,-39+bob,58,8,ink);
+    box(c,-23,-42+bob,44,4,hoodHi);
+    box(c,-26,-39+bob,52,6,hood);
+    box(c,-21,-35+bob,38,4,hoodDark);
+    for(const side of [-1,1]){
+      c.save();c.translate(side*22,-37+bob);c.scale(side,1);
+      c.lineJoin='round';
+      const pauldronSpikes=[
+        [[-2,1],[-1,-12],[4,0]],
+        [[3,0],[9,-16],[11,-1]],
+        [[10,-1],[18,-12],[16,2]],
+        [[15,3],[23,-2],[18,8]]
+      ];
+      for(const pts of pauldronSpikes){
+        c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();
+        c.strokeStyle=ink;c.lineWidth=4;c.stroke();
+        c.fillStyle=metal;c.fill();
+      }
+      // Bone crest on top of the pauldron.
+      c.beginPath();c.moveTo(2,2);c.lineTo(7,-10);c.lineTo(10,-1);c.lineTo(15,-7);c.lineTo(15,4);c.lineTo(8,8);c.closePath();
+      c.strokeStyle=ink;c.lineWidth=3.5;c.stroke();
+      c.fillStyle=metal;c.fill();
+      c.strokeStyle=metalEdge;c.lineWidth=.9;c.beginPath();c.moveTo(5,0);c.lineTo(8,-5);c.lineTo(12,0);c.stroke();
+      c.fillStyle=bone;c.beginPath();c.arc(7,4,2.4,0,Math.PI*2);c.fill();
+      c.fillStyle=ink;c.beginPath();c.arc(6.4,4,1,0,Math.PI*2);c.fill();
+      c.restore();
+      box(c,side*14-2,-31+bob,12,6,ink);
+      box(c,side*14,-30+bob,8,3,metal);
+      box(c,side*14,-25+bob,7,3,metalDark);
+    }
+
+    // Hood and horned skull crown.
+    box(c,-12,-80+bob,18,4,ink);
+    box(c,-17,-77+bob,28,4,ink);
+    box(c,-21,-73+bob,36,5,ink);
+    box(c,-24,-67+bob,42,7,ink);
+    box(c,-26,-59+bob,46,9,ink);
+    box(c,-25,-51+bob,43,8,ink);
+    box(c,-28,-71+bob,8,6,ink);
+    box(c,-32,-67+bob,9,6,ink);
+    box(c,-34,-62+bob,8,6,ink);
+    box(c,-9,-79+bob,14,3,hoodHi);
+    box(c,-16,-76+bob,26,4,hood);
+    box(c,-20,-72+bob,34,4,hood);
+    box(c,-23,-66+bob,40,7,hood);
+    box(c,-25,-59+bob,43,8,hood);
+    box(c,-24,-52+bob,40,7,hood);
+    box(c,-30,-69+bob,7,4,hood);
+    box(c,-33,-64+bob,8,5,hood);
+    box(c,-33,-59+bob,7,4,hoodDark);
+    box(c,-18,-75+bob,11,2,hoodHi);
+    box(c,-12,-74+bob,3,12,hoodDark);
+    box(c,7,-65+bob,6,11,hoodDark);
+    box(c,-25,-59+bob,4,12,hoodDark);
+    box(c,9,-63+bob,4,10,ink);
+
+    // Bone horns crowning the hood.
+    const horn=(side,off,len,curve)=>{
+      c.save();c.translate(side*7+off,-74+bob);c.scale(side,1);
+      c.beginPath();c.moveTo(0,4);
+      c.quadraticCurveTo(curve,-len*.45,2,-len);
+      c.quadraticCurveTo(7,-len*.45,5,2);c.closePath();
+      c.strokeStyle=ink;c.lineWidth=4;c.lineJoin='round';c.stroke();
+      c.fillStyle=bone;c.fill();
+      c.strokeStyle=boneHi;c.lineWidth=1.4;c.beginPath();c.moveTo(1.5,0);c.quadraticCurveTo(curve*.55,-len*.42,1.8,-len*.82);c.stroke();
+      c.strokeStyle=boneDeep;c.lineWidth=1;c.beginPath();c.moveTo(4,1);c.lineTo(4.2,-len*.5);c.stroke();
+      c.restore();
+    };
+    horn(-1,0,19,7);horn(1,0,19,7);
+    horn(-1,-7,13,4);horn(1,-7,13,4);
+    // Center crown spike with cyan jewel.
+    box(c,-4,-92+bob,8,19,ink);
+    box(c,-2,-91+bob,4,17,bone);
+    box(c,-1,-94+bob,2,5,boneHi);
+    box(c,-5,-84+bob,10,5,ink);
+    box(c,-4,-83+bob,8,3,metal);
+    box(c,-2,-85+bob,4,6,cyanCore);
+    box(c,-3,-83+bob,6,2,cyan);
+
+    // Deep hood opening and ivory skull face.
+    box(c,-14,-69+bob,26,5,ink);
+    box(c,-18,-64+bob,33,6,ink);
+    box(c,-20,-58+bob,36,11,ink);
+    box(c,-18,-47+bob,32,9,ink);
+    box(c,-14,-38+bob,24,4,ink);
+    box(c,-10,-66+bob,18,2,boneHi);
+    box(c,-15,-64+bob,26,3,bone);
+    box(c,-17,-61+bob,30,4,bone);
+    box(c,-18,-57+bob,31,10,bone);
+    box(c,-17,-48+bob,30,8,bone);
+    box(c,-14,-41+bob,23,4,bone);
+    box(c,-10,-37+bob,15,2,boneShade);
+    box(c,-18,-55+bob,3,8,boneShade);
+    box(c,-17,-48+bob,5,5,boneShade);
+    box(c,-11,-39+bob,17,2,boneShade);
+    box(c,11,-55+bob,2,7,boneShade);
+    // Cyan eye glow.
+    c.save();
+    for(const [ex,ey] of [[-5,-51],[6,-51]]){
+      const g=c.createRadialGradient(ex,ey+bob,1,ex,ey+bob,11);
+      g.addColorStop(0,'rgba(175,252,255,0.92)');
+      g.addColorStop(.45,'rgba(43,205,230,0.45)');
+      g.addColorStop(1,'rgba(0,130,160,0)');
+      c.fillStyle=g;c.fillRect(ex-12,ey+bob-12,24,24);
+    }
+    c.restore();
+    box(c,-14,-59+bob,9,3,ink);box(c,-15,-56+bob,11,8,ink);box(c,-13,-48+bob,9,2,ink);
+    box(c,3,-59+bob,9,3,ink);box(c,2,-56+bob,11,8,ink);box(c,4,-48+bob,9,2,ink);
+    box(c,-10,-55+bob,6,5,cyan);box(c,-9,-54+bob,4,3,cyanCore);
+    box(c,4,-55+bob,6,5,cyan);box(c,5,-54+bob,4,3,cyanCore);
+    box(c,-3,-51+bob,5,2,ink);box(c,-2,-49+bob,3,3,ink);box(c,0,-47+bob,1,1,ink);
+    // Grinning teeth.
+    box(c,-10,-44+bob,21,7,ink);
+    box(c,-9,-43+bob,19,1,cyanMid);
+    box(c,-8,-43+bob,3,2,boneHi);box(c,-4,-43+bob,3,2,bone);box(c,0,-43+bob,3,2,boneHi);box(c,4,-43+bob,3,2,bone);box(c,8,-43+bob,2,2,boneHi);
+    box(c,-8,-40+bob,3,2,boneShade);box(c,-4,-40+bob,3,2,bone);box(c,0,-40+bob,3,2,boneShade);box(c,4,-40+bob,3,2,bone);box(c,8,-40+bob,2,2,boneShade);
+    box(c,-11,-43+bob,2,3,boneDeep);box(c,9,-43+bob,2,3,boneDeep);
+
+    // Layered cowl/scarf around the neck.
+    box(c,-24,-45+bob,44,5,ink);
+    box(c,-27,-41+bob,52,8,ink);
+    box(c,-22,-44+bob,40,4,hoodHi);
+    box(c,-25,-41+bob,48,6,hood);
+    box(c,-21,-37+bob,34,4,hoodDark);
+    box(c,-17,-43+bob,10,4,hoodHi);
+    box(c,-10,-38+bob,14,4,hood);
+    box(c,0,-42+bob,12,4,hoodHi);
+    box(c,7,-37+bob,13,5,hoodDark);
+    box(c,-25,-39+bob,6,12,ink);box(c,-23,-37+bob,4,9,hood);
+    box(c,-22,-31+bob,4,6,hoodHi);box(c,-26,-30+bob,5,5,ink);
+
+    // Viewer-left arm reaching to grip the scythe shaft.
+    box(c,-27,-38+bob,11,11,ink);
+    box(c,-30,-30+bob,11,14,ink);
+    box(c,-25,-36+bob,8,8,robe);
+    box(c,-28,-29+bob,8,11,robeHi);
+    box(c,-27,-16+bob,6,5,robeDark);box(c,-29,-12+bob,4,4,ink);
+    box(c,-19,-33+bob,10,8,ink);
+    box(c,-14,-31+bob,7,6,robe);
+
+    // Viewer-right arm and glowing skeletal hand holding a soul flame.
+    box(c,14,-35+bob,11,12,ink);
+    box(c,18,-26+bob,11,13,ink);
+    box(c,16,-33+bob,8,9,robe);
+    box(c,20,-25+bob,8,10,robeHi);
+    box(c,23,-16+bob,6,5,robeDark);box(c,26,-12+bob,4,4,ink);
+    c.save();
+    const handX=29,handY=-20+bob;
+    const handGlow=c.createRadialGradient(handX,handY,1,handX,handY,18);
+    handGlow.addColorStop(0,`rgba(145,250,255,${.56+.12*Math.sin(t*5)})`);
+    handGlow.addColorStop(.5,'rgba(45,210,230,0.26)');
+    handGlow.addColorStop(1,'rgba(0,140,170,0)');
+    c.fillStyle=handGlow;c.fillRect(handX-20,handY-20,40,40);
+    c.restore();
+    box(c,27,-25+bob,10,8,ink);
+    box(c,28,-24+bob,8,6,'#b9f7ff');
+    box(c,29,-23+bob,4,3,cyanCore);
+    box(c,28,-18+bob,2,8,ink);box(c,29,-18+bob,1,7,cyan);
+    box(c,31,-17+bob,2,9,ink);box(c,32,-17+bob,1,8,cyan);
+    box(c,34,-16+bob,2,8,ink);box(c,35,-16+bob,1,7,'#9af5ff');
+    box(c,37,-14+bob,2,7,ink);box(c,38,-14+bob,1,6,'#c8fbff');
+
+    // Floating cyan soul flame above the open hand.
+    c.save();
+    c.translate(43,-34+bob);
+    const flick=Math.sin(t*6.2)*1.5;
+    const fg=c.createRadialGradient(0,0,1,0,0,18);
+    fg.addColorStop(0,'rgba(190,253,255,0.58)');fg.addColorStop(.45,'rgba(42,210,235,0.30)');fg.addColorStop(1,'rgba(0,120,160,0)');
+    c.fillStyle=fg;c.fillRect(-20,-20,40,40);
+    c.globalAlpha=.85;
+    c.fillStyle=cyanMid;c.beginPath();c.moveTo(0,9);c.quadraticCurveTo(-8,5,-6,-2);c.quadraticCurveTo(-4,-9,-1+flick,-15);c.quadraticCurveTo(1,-8,4,-11+flick);c.quadraticCurveTo(8,-4,6,2);c.quadraticCurveTo(5,7,0,9);c.fill();
+    c.fillStyle=cyan;c.beginPath();c.moveTo(0,8);c.quadraticCurveTo(-5,4,-3,-2);c.quadraticCurveTo(-1,-7,0+flick*.5,-11);c.quadraticCurveTo(2,-6,4,-7);c.quadraticCurveTo(6,-2,4,3);c.quadraticCurveTo(3,6,0,8);c.fill();
+    c.fillStyle=cyanCore;c.beginPath();c.moveTo(0,7);c.quadraticCurveTo(-2,3,-1,-2);c.quadraticCurveTo(0+flick*.3,-4,1,-6);c.quadraticCurveTo(3,-2,1,3);c.quadraticCurveTo(1,5,0,7);c.fill();
+    c.restore();
+
+    // Massive cyan-edged scythe held on the viewer-left, sweeping overhead.
+    const staffRot=-.08+(swing>0?Math.sin((1-swing)*Math.PI)*1.6:Math.sin(t*1.9)*.025);
+    c.save();c.translate(-19,-31+bob);c.rotate(staffRot);
+    // Shaft.
+    box(c,-4,-64,9,106,ink);
+    box(c,-3,-63,7,104,metal);
+    box(c,-3,-63,2,104,metalHi);
+    box(c,2,-63,2,104,metalDark);
+    // Bone/metal wrappings.
+    for(const wy of [-48,-43,-38,-8,-2,4]){
+      box(c,-5,wy,11,3,ink);box(c,-4,wy+1,9,1,boneShade);box(c,-4,wy+1,3,1,boneHi);
+    }
+    box(c,-5,33,11,6,ink);box(c,-4,34,9,4,metalDark);box(c,-2,38,3,6,ink);box(c,-1,38,1,5,metalEdge);
+    // Ornate scythe head socket with cyan gem.
+    box(c,-6,-71,13,18,ink);
+    box(c,-5,-70,11,16,metal);
+    box(c,-5,-70,3,16,metalHi);
+    box(c,2,-70,3,16,metalDark);
+    box(c,-6,-65,13,2,ink);box(c,-6,-58,13,2,ink);
+    box(c,-2,-68,5,7,cyanCore);box(c,-3,-66,7,3,cyan);box(c,-1,-61,3,3,cyanDeep);
+    // Swept-back secondary prong.
+    c.save();c.lineJoin='round';
+    const backProng=()=>{c.beginPath();c.moveTo(-2,-59);c.lineTo(-10,-66);c.lineTo(-20,-69);c.lineTo(-29,-65);c.lineTo(-21,-61);c.lineTo(-14,-58);c.lineTo(-17,-53);c.lineTo(-11,-49);c.lineTo(-3,-53);c.closePath()};
+    c.strokeStyle=ink;c.lineWidth=5;backProng();c.stroke();
+    backProng();c.fillStyle=metal;c.fill();
+    c.strokeStyle=metalEdge;c.lineWidth=1.2;c.beginPath();c.moveTo(-5,-61);c.lineTo(-17,-66);c.lineTo(-26,-64);c.stroke();
+    c.strokeStyle=cyan;c.lineWidth=1;c.beginPath();c.moveTo(-7,-56);c.lineTo(-16,-62);c.stroke();
+    c.restore();
+    // Huge dark crescent blade with glowing cyan edge and runes.
+    c.save();c.lineJoin='round';
+    const mainBlade=()=>{c.beginPath();c.moveTo(3,-63);c.lineTo(11,-69);c.lineTo(25,-72);c.lineTo(41,-70);c.lineTo(56,-64);c.lineTo(69,-55);c.lineTo(79,-42);c.lineTo(72,-48);c.lineTo(63,-52);c.lineTo(54,-53);c.lineTo(45,-55);c.lineTo(35,-59);c.lineTo(23,-60);c.lineTo(12,-58);c.lineTo(4,-54);c.closePath()};
+    c.shadowColor='rgba(80,230,255,0.8)';c.shadowBlur=7;
+    c.strokeStyle=ink;c.lineWidth=5.5;mainBlade();c.stroke();
+    c.shadowBlur=0;
+    mainBlade();c.fillStyle='#1a2230';c.fill();
+    c.strokeStyle=metalEdge;c.lineWidth=2;c.lineCap='round';
+    c.beginPath();c.moveTo(8,-65);c.quadraticCurveTo(30,-74,55,-61);c.quadraticCurveTo(70,-52,77,-43);c.stroke();
+    c.strokeStyle=cyanMid;c.lineWidth=1.6;
+    c.beginPath();c.moveTo(10,-55);c.quadraticCurveTo(30,-64,52,-54);c.quadraticCurveTo(65,-48,74,-44);c.stroke();
+    c.strokeStyle=cyan;c.lineWidth=.9;c.globalAlpha=.8;
+    c.beginPath();c.moveTo(13,-59);c.quadraticCurveTo(34,-67,55,-57);c.quadraticCurveTo(67,-50,75,-43);c.stroke();
+    // Cyan lightning cracks across the blade.
+    c.strokeStyle=cyanCore;c.lineWidth=1.1;c.globalAlpha=.85;c.beginPath();
+    c.moveTo(18,-61);c.lineTo(24,-65);c.lineTo(27,-61);c.lineTo(35,-65);c.lineTo(40,-61);c.lineTo(49,-62);c.stroke();
+    c.globalAlpha=.55;c.beginPath();c.moveTo(29,-57);c.lineTo(35,-60);c.lineTo(39,-56);c.lineTo(47,-58);c.stroke();
+    c.restore();
+    // Grip hand around the shaft.
+    c.save();
+    const ghx=-2,ghy=0;
+    const gripGlow=c.createRadialGradient(ghx,ghy,1,ghx,ghy,15);
+    gripGlow.addColorStop(0,`rgba(145,250,255,${.54+.12*Math.sin(t*5)})`);
+    gripGlow.addColorStop(.5,'rgba(45,210,230,0.26)');
+    gripGlow.addColorStop(1,'rgba(0,140,170,0)');
+    c.fillStyle=gripGlow;c.fillRect(ghx-17,ghy-17,34,34);
+    c.restore();
+    box(c,-7,-5,12,12,ink);box(c,-6,-4,10,10,'#b9f7ff');box(c,-6,-1,10,1,cyanMid);
+    box(c,-2,-4,1,10,cyanMid);box(c,1,-4,1,10,cyanMid);
+    box(c,-6,3,10,1,cyanCore);
+    c.restore();
+    c.restore();
+  }
   function paintGrimReaperEighthForm(c,t,swing,walking){
     // Eighth Form: the crowned reaper is wrapped in a brighter celestial void,
     // with an orbital halo and drifting star shards beyond the teal spirit flame.
@@ -3561,7 +4009,8 @@
         return;
       }
       if(secretClass===GRIM_REAPER_CLASS_ID){
-        if(reaperEighthReady())paintGrimReaperEighthForm(c,t,swing,walking);
+        if(reaperNinthReady())paintGrimReaperNinthForm(c,t,swing,walking);
+        else if(reaperEighthReady())paintGrimReaperEighthForm(c,t,swing,walking);
         else if(reaperCrownedReady())paintGrimReaperSeventhForm(c,t,swing,walking);
         else if(reaperPerfectedReady())paintGrimReaperSixthForm(c,t,swing,walking);
         else if(reaperMasteredReady())paintGrimReaperFifthForm(c,t,swing,walking);
@@ -4889,9 +5338,9 @@
             reaperReapAnim=.48;
             reaperReapHit=mitigateEnemyDamage(enemy,stats.damage*2.0);
             const remaining=enemy.hp-hit-fatalGazeHit-windArrowHit-voidBackstabHit-voidRiftHit-reaperReapHit;
-            const executed=remaining>0&&remaining<=enemy.max*(reaperEighthReady()?.90:reaperCrownedReady()?.80:reaperPerfectedReady()?.70:reaperMasteredReady()?.60:reaperTranscendedReady()?.50:reaperAscensionReady()?.40:reaperEvolutionReady()?.25:.15);
+            const executed=remaining>0&&remaining<=enemy.max*(reaperNinthReady()?.95:reaperEighthReady()?.90:reaperCrownedReady()?.80:reaperPerfectedReady()?.70:reaperMasteredReady()?.60:reaperTranscendedReady()?.50:reaperAscensionReady()?.40:reaperEvolutionReady()?.25:.15);
             if(executed)reaperReapHit+=remaining;
-            state.hp=Math.min(stats.maxHp,state.hp+Math.round(stats.maxHp*(reaperEighthReady()?.25:reaperCrownedReady()?.20:reaperPerfectedReady()?.15:reaperMasteredReady()?.12:reaperTranscendedReady()?.10:reaperAscensionReady()?.08:.05)));
+            state.hp=Math.min(stats.maxHp,state.hp+Math.round(stats.maxHp*(reaperNinthReady()?.30:reaperEighthReady()?.25:reaperCrownedReady()?.20:reaperPerfectedReady()?.15:reaperMasteredReady()?.12:reaperTranscendedReady()?.10:reaperAscensionReady()?.08:.05)));
             passiveFloatText('reaper-reap',executed?'EXECUTE':'REAP',286,76,'#d9f2df');
           }
         }
