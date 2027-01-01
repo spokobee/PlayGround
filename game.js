@@ -2712,6 +2712,122 @@
     c.restore();
     c.restore();
   }
+  function paintGrimReaperTenthForm(c,t,swing,walking){
+    // Tenth Form: death eternal — the photo-matched sovereign of the Ninth Form
+    // crowned in a blazing turquoise soul-fire storm, with spectral wing flames,
+    // lightning-laced scythe, and burning soul wisps orbiting the whole figure.
+    const bob=Math.sin(t*4.4)*1.15, pulse=.5+.5*Math.sin(t*3.8);
+    c.save();
+    // Wide turquoise soul-fire halo filling the backdrop behind the silhouette.
+    const outer=c.createRadialGradient(-4,-52+bob,8,-4,-52+bob,112);
+    outer.addColorStop(0,`rgba(155,251,255,${.34+.08*pulse})`);
+    outer.addColorStop(.36,`rgba(49,207,235,${.25+.06*pulse})`);
+    outer.addColorStop(.72,'rgba(35,98,162,0.14)');
+    outer.addColorStop(1,'rgba(5,10,25,0)');
+    c.fillStyle=outer;c.fillRect(-116,-150+bob,232,176);
+    // Roiling spiritual fire clouds around the blade and wing tips.
+    const cloud=(x,y,rx,ry,phase,alpha=1)=>{
+      const wobble=Math.sin(t*2.6+phase)*3.2;
+      c.save();
+      c.globalAlpha=(.22+.10*Math.sin(t*4.1+phase))*alpha;
+      c.fillStyle='#27b9d6';
+      c.beginPath();c.ellipse(x+wobble,y+Math.sin(t*3.3+phase)*2,rx,ry,.12*Math.sin(t*1.5+phase),0,Math.PI*2);c.fill();
+      c.globalAlpha=(.26+.10*Math.sin(t*5.2+phase*1.7))*alpha;
+      c.fillStyle='#60e7f7';
+      c.beginPath();c.ellipse(x-wobble*.5,y-2+Math.cos(t*3.7+phase)*2,rx*.62,ry*.66,-.16,0,Math.PI*2);c.fill();
+      c.globalAlpha=(.25+.12*Math.sin(t*6+phase))*alpha;
+      c.fillStyle='#c5fcff';
+      c.beginPath();c.ellipse(x+wobble*.3,y-3,rx*.30,ry*.38,0,0,Math.PI*2);c.fill();
+      c.restore();
+    };
+    cloud(-40,-76+bob,34,20,.3,.9);
+    cloud(14,-90+bob,27,15,1.4,.75);
+    cloud(-58,-34+bob,20,26,2.1,.8);
+    cloud(60,-32+bob,20,25,3.2,.8);
+    cloud(-49,0+bob,16,18,4.4,.6);
+    cloud(54,4+bob,17,19,5.3,.65);
+    cloud(72,-17+bob,13,15,1.8,.75);
+    // Leaping soul-fire tongues behind the shoulders and scythe.
+    for(let i=0;i<12;i++){
+      const side=i%2?-1:1, baseX=side*(34+(i*7)%25);
+      const baseY=[-24,-47,-12,-62][i%4]+bob;
+      const height=13+(i*5)%15, sway=Math.sin(t*3.4+i*1.9)*4;
+      c.save();
+      c.globalAlpha=.23+.12*Math.sin(t*4.6+i);
+      c.fillStyle=i%3===0?'#c7fdff':i%3===1?'#5fe7f8':'#2dbfda';
+      c.beginPath();
+      c.moveTo(baseX-4,baseY);
+      c.quadraticCurveTo(baseX-5+sway*.4,baseY-height*.45,baseX+sway,baseY-height);
+      c.quadraticCurveTo(baseX+4+sway*.5,baseY-height*.48,baseX+4,baseY);
+      c.closePath();c.fill();
+      c.restore();
+    }
+    c.restore();
+
+    paintGrimReaperNinthForm(c,t,swing,walking);
+
+    c.save();
+    // Burning crown halo and flickering rays above the horned skull.
+    c.save();
+    c.globalAlpha=.48+.22*pulse;
+    c.strokeStyle='#b7fbff';c.lineWidth=1.6;
+    c.beginPath();c.ellipse(0,-96+bob,20,5.5,0,Math.PI*1.04,Math.PI*1.96);c.stroke();
+    c.globalAlpha=.30+.16*pulse;c.strokeStyle='#48d8ee';c.lineWidth=1;
+    c.beginPath();c.ellipse(0,-96+bob,27,9,0,Math.PI*1.08,Math.PI*1.92);c.stroke();
+    for(let i=0;i<5;i++){
+      const a=Math.PI*(1.18+i*.16),len=8+(i%2)*4+Math.sin(t*5+i)*2;
+      const x1=Math.cos(a)*20,y1=-96+bob+Math.sin(a)*5.5;
+      const x2=Math.cos(a)*(20+len),y2=-96+bob+Math.sin(a)*(5.5+len*.5);
+      c.globalAlpha=.38+.22*Math.sin(t*6+i);c.strokeStyle=i%2?'#8ff4ff':'#efffff';c.lineWidth=1.1;
+      c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+    }
+    c.restore();
+    // Radiant cyan core and eye flares over the photo-matched skeletal armor.
+    const flare=(x,y,r,phase,alpha)=>{
+      const g=c.createRadialGradient(x,y+bob,1,x,y+bob,r);
+      g.addColorStop(0,`rgba(215,254,255,${(alpha+.15*Math.sin(t*5+phase))})`);
+      g.addColorStop(.45,`rgba(67,222,241,${alpha*.52})`);
+      g.addColorStop(1,'rgba(0,130,175,0)');
+      c.fillStyle=g;c.fillRect(x-r,y+bob-r,r*2,r*2);
+    };
+    flare(-4,-52,12,.4,.55);
+    flare(6,-52,12,1.7,.55);
+    flare(0,-31,15,.9,.48);
+    flare(0,-84,11,2.4,.5);
+    flare(43,-34,17,1.2,.42);
+    // Crackling cyan lightning weaving across the great scythe blade.
+    c.save();
+    c.globalAlpha=.55+.30*pulse;c.strokeStyle='#d9feff';c.lineWidth=1.15;c.lineCap='round';
+    c.beginPath();
+    c.moveTo(-6,-56+bob);c.lineTo(4,-64+bob);c.lineTo(12,-60+bob);c.lineTo(23,-69+bob);
+    c.lineTo(32,-64+bob);c.lineTo(44,-68+bob);c.lineTo(53,-62+bob);c.lineTo(65,-57+bob);
+    c.stroke();
+    c.globalAlpha=.40+.20*Math.sin(t*7.3);c.strokeStyle='#7eeeff';c.lineWidth=.9;
+    c.beginPath();
+    c.moveTo(1,-52+bob);c.lineTo(15,-60+bob);c.lineTo(24,-55+bob);c.lineTo(37,-62+bob);
+    c.lineTo(47,-56+bob);c.lineTo(58,-51+bob);
+    c.stroke();
+    c.restore();
+    // Bright skeletal wing rim embers and drifting soul wisps.
+    for(let i=0;i<10;i++){
+      const phase=i*1.37, life=(t*.55+i*.17)%1;
+      const side=i%2?-1:1;
+      const startX=side*(38+(i*9)%20), startY=-34-((i*7)%30)+bob;
+      const x=startX+Math.sin(t*1.8+phase)*7;
+      const y=startY-life*28+Math.cos(t*2.2+phase)*4;
+      c.globalAlpha=(1-life)*(.55+.35*Math.sin(t*6+phase));
+      c.fillStyle=i%3===0?'#efffff':i%3===1?'#9cf6ff':'#48d8ee';
+      c.beginPath();c.arc(x,y,1.3+(i%3)*.55,0,Math.PI*2);c.fill();
+    }
+    // Flame crown at the free skeletal hand and tiny cyan embers rising from it.
+    for(let i=0;i<8;i++){
+      const px=41+Math.sin(t*4+i*1.8)*8, py=-42-bob-((t*15+i*9)%34);
+      c.globalAlpha=.28+.30*Math.abs(Math.sin(t*4.5+i));
+      c.fillStyle=i%2?'#9ff8ff':'#43d5ee';
+      c.fillRect(Math.round(px),Math.round(py),2,3+(i%3));
+    }
+    c.restore();
+  }
   function paintGrimReaperEighthForm(c,t,swing,walking){
     // Eighth Form: the crowned reaper is wrapped in a brighter celestial void,
     // with an orbital halo and drifting star shards beyond the teal spirit flame.
