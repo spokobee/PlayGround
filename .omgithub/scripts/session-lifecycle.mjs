@@ -42,11 +42,22 @@ function signalChild(proc, signal) {
   try { process.kill(-proc.pid, signal) } catch { try { proc.kill(signal) } catch {} }
 }
 
+// The receiver decodes the entire header. Stop only at a Unicode scalar boundary.
+function deploymentErrorHeader(error) {
+  let header = ''
+  for (const char of String(error).slice(0, 1001).toWellFormed()) {
+    const encoded = encodeURIComponent(char)
+    if (header.length + encoded.length > 1000) break
+    header += encoded
+  }
+  return header
+}
+
 export async function registerDeployment(env, state, generation, error = '', requestFetch = fetch) {
   const context = `run=${env.GITHUB_RUN_ID} attempt=${env.GITHUB_RUN_ATTEMPT || 1} state=${state} generation=${generation}`
   try {
     const response = await requestFetch(`${env.OMGITHUB_ORIGIN || 'https://omgithub.com'}/api/github/${env.GITHUB_REPOSITORY}/issues/${env.TRIGGER_ISSUE_NUMBER}/deployment`, {
-      method: 'POST', headers: { authorization: `Bearer ${env.OMGITHUB_CALLBACK_TOKEN || ''}`, 'x-omgithub-run': env.GITHUB_RUN_ID, 'x-omgithub-attempt': env.GITHUB_RUN_ATTEMPT || '1', 'x-omgithub-generation': String(generation), 'x-omgithub-state': state, 'x-omgithub-error': encodeURIComponent(error).slice(0, 1000) }, signal: AbortSignal.timeout(30000)
+      method: 'POST', headers: { authorization: `Bearer ${env.OMGITHUB_CALLBACK_TOKEN || ''}`, 'x-omgithub-run': env.GITHUB_RUN_ID, 'x-omgithub-attempt': env.GITHUB_RUN_ATTEMPT || '1', 'x-omgithub-generation': String(generation), 'x-omgithub-state': state, 'x-omgithub-error': deploymentErrorHeader(error) }, signal: AbortSignal.timeout(30000)
     })
     if (!response.ok) {
       const body = (await response.text()).slice(0, 2000).replace(/\s+/g, ' ').trim()
@@ -163,8 +174,7 @@ export function requestWorkerOrigin(webUrl, host) {
 
 export function v2PairPage(origin, sessionID) {
   const session = v2SessionUrl(origin, sessionID)
-  // OpenCode 2.2.2's web client persists its server registry in this key.
-  // Redeem in the embedded origin so storage partitioning matches the chat.
+  // Let the embedded 2.7 client redeem its own one-time pairing code.
   return `<!doctype html><meta name="viewport" content="width=device-width"><title>Connecting OpenCode</title>
     <p id="status" role="status">Connecting OpenCode…</p><button id="retry" hidden>Retry connection</button>
     <script>
@@ -176,18 +186,7 @@ export function v2PairPage(origin, sessionID) {
         if (!pairResponse.ok) throw new Error('Pairing unavailable');
         const { code } = await pairResponse.json();
         if (!/^[A-Za-z0-9_-]+$/.test(code || '')) throw new Error('Invalid pairing code');
-        const response = await fetch('/auth/connect/' + encodeURIComponent(code), { headers: { accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(12000) });
-        if (!response.ok) throw new Error('Pairing failed');
-        const { token } = await response.json();
-        if (typeof token !== 'string' || !token) throw new Error('Missing pairing token');
-        const key = 'opencode.global.dat:server';
-        let state = {}; try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
-        if (!state || typeof state !== 'object' || Array.isArray(state)) state = {};
-        const list = Array.isArray(state.list) ? state.list : [];
-        state.list = list.filter(item => item?.http?.url !== location.origin && item?.url !== location.origin && item !== location.origin);
-        state.list.push({ type: 'http', http: { url: location.origin, password: token } });
-        localStorage.setItem(key, JSON.stringify(state));
-        location.replace(${JSON.stringify(session)});
+        location.replace(${JSON.stringify(session)} + '#pair=' + encodeURIComponent(code));
       } catch {
         status.textContent = 'Could not connect to OpenCode.';
         retry.hidden = false; retry.onclick = connect;
@@ -248,7 +247,7 @@ async function serve() {
   let messageGate = Promise.resolve()
   const proxy = createServer(async (req, res) => {
     try {
-      if (req.method === 'GET' && req.url === '/omgithub/connect') {
+      if (req.method === 'GET' && (req.url === '/omgithub/chat' || req.url === '/omgithub/connect')) {
         const origin = requestWorkerOrigin(readFileSync(join(directory, 'web-url'), 'utf8').trim(), req.headers.host)
         const page = v2PairPage(origin, mainID())
         res.setHeader('content-type', 'text/html; charset=utf-8')
